@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md) and [Chapter 8](../tutorial/08-nextjs-search-interface.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md) and the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -55,13 +55,13 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `SEMANTIC_INDEX_PATH` | Rust backend | `<backend>/indexes/manufacturing-v1.json` | Optional semantic index override. |
 | `BM25_INDEX_PATH` | Rust backend | `<backend>/indexes/manufacturing-bm25-v1.json` | Optional BM25 index override. |
 | `SEMANTIC_CONCURRENCY` | Rust backend | `1` | Optional; accepted range is 1–64. |
-| `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. |
+| `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
 | `TEST_BASE_URL` | Playwright configuration | `http://127.0.0.1:13000` | Set to the Next.js address used by fixture or integration tests. |
 | `CHROME_PATH` | Playwright configuration | `/usr/bin/google-chrome` | Set to the Chrome/Chromium executable to launch. |
 
 There is no `NEXT_PUBLIC_BACKEND_URL` variable in this implementation, and Playwright does not read `PORT`. `BACKEND_URL` is the base address only; the proxy appends `/api/<route>`. A trailing slash is stripped, but an address ending in `/api` would produce `/api/api/...` and is wrong.
 
-No `.env` file is required. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment, and the Next.js server reads `BACKEND_URL` from its process environment.
+No environment file is required when the backend is on 8080. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment. The Next.js server reads `BACKEND_URL` from its process environment and can also load the optional, ignored `frontend/semanticbench-ui/.env.local` file. Use only `KEY=value` lines in that file, such as `BACKEND_URL=http://127.0.0.1:18080`; a shell command is not valid there. The tests and examples below set variables directly in the shell or in `.env.local`.
 
 The backend's default filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly.
 
@@ -207,6 +207,8 @@ The files are:
 
 Both are generated, ignored by Git, and must match the corpus and configuration the backend loads. The backend validates the corpus fingerprint, model revision, dimensions, chunking configuration, passage text and counts at startup.
 
+Hybrid retrieval adds no generated index file. It builds an in-memory identifier map from the semantic index's document IDs, titles and passage text at startup, and it uses the existing semantic and BM25 indexes unchanged.
+
 ### Build, rebuild and existing indexes
 
 `build` refuses to overwrite an existing index. If the file already exists it exits with an error after loading the model (semantic) or immediately (BM25):
@@ -292,7 +294,7 @@ Starting directory: `frontend/semanticbench-ui`.
 npm run dev
 ```
 
-With the backend on the default 8080, no other variable is needed. `BACKEND_URL` is read by the Next.js server, not by the browser. If the backend uses another port, set it when starting Next.js:
+With the backend on the default 8080, no other variable is needed. `BACKEND_URL` is read by the Next.js server, not by the browser. If the backend uses another port, set it when starting Next.js (or in the optional `.env.local` described above):
 
 ```sh
 BACKEND_URL=http://127.0.0.1:18080 PORT=3000 npm run dev
@@ -345,7 +347,7 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 2. **Verify backend readiness.** The sidebar status reads **Backend ready** and the top bar reads **SYSTEM ONLINE**. Independently confirm with `curl -sS http://127.0.0.1:8080/api/health` (or the configured port); expected `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`. The page fetches health once when it loads; reload after starting a backend that was previously unavailable.
 
-3. **Select comparison mode.** Use the **SEARCH METHOD** dropdown. Expected options: **Compare both**, **Semantic**, **BM25**. **Compare both** is the default. In comparison mode both result columns and the overlap panel appear after a search.
+3. **Select comparison mode.** Use the **SEARCH METHOD** dropdown. Expected options: **Compare both**, **Compare all three**, **Semantic**, **BM25**, **Hybrid**. **Compare both** is the default. **Compare both** shows the semantic and BM25 columns with one overlap summary; **Compare all three** adds the hybrid column and pairwise overlap summaries.
 
 4. **Enter a search query.** Type a query in **SEARCH QUERY**, or click an example button. Expected: an example only fills the input and focuses it; it does not run a search. Queries are limited to 2,048 UTF-8 bytes by the API and the input `maxLength` is 2048.
 
@@ -373,15 +375,25 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 16. **Test backend connection failure.** Stop the Rust terminal with `Ctrl-C`, then reload the browser. Expected: the sidebar shows **Backend unavailable** and the top bar **OFFLINE**. Submit a search; expected alert: **Backend connection unavailable** (the Next.js proxy returns HTTP 503). Restart the backend and reload; expected **Backend ready** again. The health status is not periodically polled, so a page that was already open when the backend stopped can still show the old status until reloaded.
 
+17. **Compare all three with an exact identifier.** Select **Compare all three** and search `SPEC-482`. Expected: three columns appear; hybrid shows `QIN-001` with an **EXACT ID** badge and `Exact identifier match: SPEC-482`; the semantic and BM25 columns remain visible; the overlap panel shows three pairwise summaries. The hybrid card also shows the RRF score and its semantic/BM25 component ranks.
+
+18. **Test a missing identifier.** Search `SPEC-452` in **Compare all three**. Expected: the hybrid column shows `No exact identifier match for SPEC-452 in the indexed collection.` and no cards; the semantic column still shows its nearest results; the BM25 column is empty. The hybrid response has `identifier.found: false`.
+
+19. **Test mixed and document-ID identifiers.** Search `inspection requirements for SPEC-482`; expected: the hybrid column returns `QIN-001` under the mixed-mode identifier constraint. Search `CAL-002`; expected: hybrid returns the `CAL-002` document itself (document ID match) while BM25 returns no results and semantic returns nearest passages. `CAL-SPEC-17` and lowercase `spec-482` are also recognized exactly.
+
 Representative screenshots from the verified run:
 
 ![Desktop comparison of semantic and BM25 results](screenshots/chapter-08-comparison.png)
 
 ![Narrow-screen stacked results](screenshots/chapter-08-mobile.png)
 
+![Compare all three for SPEC-482](screenshots/chapter-09-compare-all.png)
+
+![Missing identifier message with semantic results retained](screenshots/chapter-09-missing-identifier.png)
+
 ## E. Recommended test queries
 
-The following table lists the nine example queries offered by the interface. Results are the top five returned by the recorded integration run (see [chapter-08-observations.json](../benchmarks/chapter-08-observations.json)); an empty cell means the method returned no results. They are exploratory observations, not relevance measurements, and timings/scores are not guaranteed across machines.
+The following table lists the original nine example queries. Results are the top five returned by the recorded Chapter 8 integration run (see [chapter-08-observations.json](../benchmarks/chapter-08-observations.json)); an empty cell means the method returned no results. They are exploratory observations, not relevance measurements, and timings/scores are not guaranteed across machines.
 
 | Search query | Purpose | Expected qualitative behavior | Previously observed results (top five) | Known limitations |
 |---|---|---|---|---|
@@ -394,6 +406,8 @@ The following table lists the nine example queries offered by the interface. Res
 | `T-118` | Equipment identifier | BM25 should match the procedure containing the tag; semantic may find it semantically. | Semantic: CAL-004, CAL-003, RCV-002, RCV-001, RCV-003. BM25: CAL-004. | Search is over passages, not structured metadata fields. |
 | `CAL-002` | Document ID that is not document text | BM25 should return no match; semantic returns nearest passages; the document remains browsable. | Semantic: CAL-003, RCV-002, CAL-004, RCV-003, RCV-001. BM25: none. | Document IDs and titles are not part of BM25’s indexed text. Semantic does not know the ID as an ID. |
 | `how to cook pasta` | Unrelated query | Both methods return nearest/lexical results; no relevance threshold means there is no automatic “no answer.” | Semantic: RCV-003, WI-004, TRN-003, SAF-001, TRN-002. BM25: RCV-003, SAF-004, CAPA-002, CAPA-003, CAPA-004. | Low semantic similarity can still look like a result; do not treat retrieval as an answer or as calibrated confidence. |
+
+The interface now also offers `SPEC-452`, `CAL-SPEC-17`, `G-204` and `inspection requirements for SPEC-482`. The Phase 09 identifier-aware scenarios, hybrid rankings, exact-match checks and measured comparison are in [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md) and [chapter-09-comparison.json](../benchmarks/chapter-09-comparison.json).
 
 ## F. Direct API testing
 
@@ -418,7 +432,7 @@ curl -sS http://127.0.0.1:8080/api/info
 ```
 
 ```json
-{"bm25_parameters":{"b":0.75,"k1":1.2},"dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_format_versions":{"bm25":1,"semantic":1},"methods":["semantic","bm25"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","version":"0.1.0"}
+{"bm25_parameters":{"b":0.75,"k1":1.2},"dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_format_versions":{"bm25":1,"semantic":1},"methods":["semantic","bm25","hybrid"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","version":"0.1.0"}
 ```
 
 Document list (the actual response is an array of 48 entries; the first two are shown):
@@ -586,6 +600,152 @@ curl -sS -X POST http://127.0.0.1:8080/api/search/compare \
 }
 ```
 
+Hybrid search for an exact identifier:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8080/api/search/hybrid \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"SPEC-482","top_k":5}'
+```
+
+```json
+{
+  "query": "SPEC-482",
+  "method": "hybrid",
+  "top_k": 5,
+  "returned_count": 1,
+  "score_meaning": "RRF score (k=60, higher is better)",
+  "identifier": {
+    "mode": "identifier_only",
+    "identifiers": ["SPEC-482"],
+    "found": true,
+    "message": null
+  },
+  "results": [
+    {
+      "rank": 1,
+      "document_id": "QIN-001",
+      "passage_id": "QIN-001:0",
+      "title": "Incoming Dimensional Inspection",
+      "passage_text": "Measure the diameter of received shafts against drawing SPEC-482 and record results on the inspection sheet.",
+      "score": 0.032266458495966696,
+      "identifier_match": true,
+      "semantic_rank": 3,
+      "bm25_rank": 1
+    }
+  ],
+  "timings": {
+    "query_processing_ms": 8.15584,
+    "query_embedding_ms": 51.050021,
+    "ranking_ms": 0.104631,
+    "total_ms": 65.20978600000001
+  }
+}
+```
+
+Hybrid search for an absent identifier:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8080/api/search/hybrid \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"SPEC-452","top_k":5}'
+```
+
+```json
+{
+  "query": "SPEC-452",
+  "method": "hybrid",
+  "top_k": 5,
+  "returned_count": 0,
+  "score_meaning": "RRF score (k=60, higher is better)",
+  "identifier": {
+    "mode": "identifier_only",
+    "identifiers": ["SPEC-452"],
+    "found": false,
+    "message": "No exact identifier match for SPEC-452 in the indexed collection."
+  },
+  "results": [],
+  "timings": {
+    "query_processing_ms": 10.249496,
+    "query_embedding_ms": null,
+    "ranking_ms": 0.0,
+    "total_ms": 15.512291
+  }
+}
+```
+
+Compare all three (`top_k=1` to keep the example short):
+
+```sh
+curl -sS -X POST http://127.0.0.1:8080/api/search/compare-all \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"SPEC-452","top_k":1}'
+```
+
+```json
+{
+  "query": "SPEC-452",
+  "semantic": {
+    "query": "SPEC-452",
+    "method": "semantic",
+    "top_k": 1,
+    "returned_count": 1,
+    "score_meaning": "cosine similarity",
+    "results": [
+      {
+        "rank": 1,
+        "document_id": "CAL-003",
+        "passage_id": "CAL-003:0",
+        "title": "Gauge G-204 Verification",
+        "passage_text": "Verify gauge G-204 with certified reference blocks at the start and end of each shift. Record the results under specification CAL-SPEC-17.",
+        "score": 0.4301302134990692
+      }
+    ],
+    "timings": {
+      "query_processing_ms": 11.06099,
+      "query_embedding_ms": 56.744636,
+      "ranking_ms": 0.07467299999999999,
+      "total_ms": 67.910133
+    }
+  },
+  "bm25": {
+    "query": "SPEC-452",
+    "method": "bm25",
+    "top_k": 1,
+    "returned_count": 0,
+    "score_meaning": "BM25 relevance score",
+    "results": [],
+    "timings": {
+      "query_processing_ms": 0.00758,
+      "query_embedding_ms": null,
+      "ranking_ms": 0.005888,
+      "total_ms": 0.045524
+    }
+  },
+  "hybrid": {
+    "query": "SPEC-452",
+    "method": "hybrid",
+    "top_k": 1,
+    "returned_count": 0,
+    "score_meaning": "RRF score (k=60, higher is better)",
+    "identifier": {
+      "mode": "identifier_only",
+      "identifiers": ["SPEC-452"],
+      "found": false,
+      "message": "No exact identifier match for SPEC-452 in the indexed collection."
+    },
+    "results": [],
+    "timings": {
+      "query_processing_ms": 11.067178,
+      "query_embedding_ms": null,
+      "ranking_ms": 0.0,
+      "total_ms": 14.619747
+    }
+  },
+  "total_ms": 88.044128
+}
+```
+
 The exact `timings` values differ on every run and depend on the machine. They are not prompts for a benchmark. Scores are raw method-specific values.
 
 ### Verifying the backend without the frontend
@@ -612,11 +772,14 @@ The API uses JSON error bodies of the form `{"error":"..."}`. Most of the follow
 | Query longer than 2,048 UTF-8 bytes | 400 | `{"error":"query exceeds 2048 UTF-8 bytes"}` |
 | Semantic query longer than 256 model tokens | 400 | `{"error":"semantic query exceeds 256 tokens"}` |
 | BM25 query with no searchable terms, e.g. `!!!` | 400 | `{"error":"query has no searchable terms"}` |
+| Hybrid query with no searchable terms, e.g. `!!!` | 400 | `{"error":"query has no searchable terms"}` |
 | Unknown document ID | 404 | `{"error":"document not found"}` |
 | Unknown endpoint | 404 | `{"error":"endpoint not found"}` |
 | Wrong method, e.g. POST `/api/health` | 405 | `{"error":"method not allowed"}` |
 | Semantic capacity exhausted | 503 | `{"error":"semantic inference capacity is full"}` |
 | A search component unavailable | 503 | `{"error":"search component unavailable"}` |
+
+An identifier that is not in the collection is not an HTTP error. `POST /api/search/hybrid` returns 200 with `returned_count: 0`, `identifier.found: false` and an explicit `identifier.message`. `POST /api/search/compare-all` returns the same hybrid object alongside the semantic and BM25 responses.
 
 Examples:
 
@@ -711,6 +874,16 @@ HF_HOME=/tmp/semanticbench-empty-hf HF_HUB_OFFLINE=1 \
 
 Observed: 4 tests passed. (Create the empty directory or use any empty path.)
 
+### Hybrid retrieval tests
+
+Does not require the model, generated indexes or a server. It checks identifier extraction, query modes and the identifier map over a small synthetic passage list:
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test hybrid
+```
+
+Observed: 3 tests passed. The real `/api/search/hybrid` and `/api/search/compare-all` endpoints, including the missing-identifier path, are covered by `--test api`.
+
 ### HTTP API tests
 
 Requires the cached model and both indexes. Does not require a running backend; it uses the router directly.
@@ -719,7 +892,7 @@ Requires the cached model and both indexes. Does not require a running backend; 
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test api
 ```
 
-Observed: 3 tests passed, including startup rejection of missing/incompatible indexes and a concurrency-capacity check.
+Observed: 4 tests passed, including startup rejection of missing/incompatible indexes, hybrid identifier and compare-all contracts, and a concurrency-capacity check.
 
 ### Complete Rust test suite
 
@@ -729,7 +902,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **12 tests passed** (3 API + 4 BM25 + 1 embeddings + 2 parity + 2 search). Tests do not skip missing model or index files; they fail instead.
+Observed: **16 tests passed** (4 API + 4 BM25 + 1 embeddings + 3 hybrid + 2 parity + 2 search). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -742,6 +915,16 @@ cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets
 
 Observed: both exited 0. `cargo fmt --check` printed no formatting differences; Clippy reported no warnings. The verified Clippy command used the developer profile; it does not require `--release`.
 
+### Hybrid benchmark comparison
+
+Requires the cached model and both indexes; no server is required.
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example benchmark_hybrid
+```
+
+The command evaluates semantic, BM25 and hybrid retrieval over `datasets/manufacturing/chapter-09-queries.json` and writes `benchmarks/chapter-09-comparison.json`. It runs 10 iterations per query after a warm-up and records recall, MRR, identifier checks and latency. See [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md) for the measured results and methodology.
+
 ### What needs what
 
 | Test command | Model cache | Generated indexes | Running server | Python environment |
@@ -751,7 +934,9 @@ Observed: both exited 0. `cargo fmt --check` printed no formatting differences; 
 | `--test parity` | Yes | No | No | No |
 | `--test search` | Yes | No (uses temp indexes) | No | No |
 | `--test bm25` | No | No | No | No |
+| `--test hybrid` | No | No | No | No |
 | `--test api` | Yes | Yes | No (in-process router) | No |
+| `benchmark_hybrid` example | Yes | Yes | No | No |
 | Full `cargo test` | Yes | Yes | No | No |
 | `cargo fmt` / `cargo clippy` | No | No | No | No |
 
@@ -765,7 +950,7 @@ Run these from `frontend/semanticbench-ui`. Use a browser executable at `/usr/bi
 | `npm run lint` | ESLint over the frontend. | No |
 | `npm run build` | Optimized Next.js production build, including type checking and route analysis. Stop `next dev` first because both use `.next/`. | No |
 | `npm run test:fixtures` | Playwright unit checks and fixture-based browser tests (`tests/unit.spec.ts`, `tests/fixture.spec.ts`). Mocks `/api/backend/**` in the browser, so the Rust backend is not needed. | **Yes — Next.js at `TEST_BASE_URL`** (default `http://127.0.0.1:13000`) |
-| `npm run test:integration` | Playwright browser test (`tests/integrated.spec.ts`) against the real Rust backend. | **Yes — Next.js and Rust backend at the integration ports** |
+| `npm run test:integration` | Two Playwright browser tests (`tests/integrated.spec.ts`) against the real Rust backend. | **Yes — Next.js and Rust backend at the integration ports** |
 
 The commands:
 
@@ -784,7 +969,7 @@ Fixture and unit tests:
 npm run test:fixtures
 ```
 
-The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **8 tests passed** (6 fixture + 2 unit) against both the development and production servers.
+The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons, identifier indicators, compare-all columns and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **10 tests passed** (8 fixture + 2 unit) against both the development and production servers.
 
 The Next.js development server must allow the browser origin. `next.config.ts` sets `allowedDevOrigins: ["127.0.0.1"]`; without it, Next.js 16's development server can block its own `/_next/hmr` resource when the browser uses `127.0.0.1` instead of `localhost`, so the page never hydrates. This was found and corrected during verification. If you use another hostname for the dev server, add that host to `allowedDevOrigins` and restart it.
 
@@ -796,11 +981,11 @@ Actual backend integration:
 npm run test:integration
 ```
 
-This one test performs the nine example searches against the real API, compares displayed result counts/IDs/scores with the API responses, opens a complete source document, checks the direct backend document request, captures screenshots into `docs/screenshots/` and writes observations to `benchmarks/chapter-08-observations.json`. It does not silently skip a missing backend. Observed: **1 test passed**.
+The first integrated test performs the nine original example searches against the real API, compares displayed result counts/IDs/scores with the API responses, opens a complete source document, checks the direct backend document request, captures screenshots into `docs/screenshots/` and writes observations to `benchmarks/chapter-08-observations.json`. The second integrated test exercises `SPEC-482` and `SPEC-452` through **Compare all three**, verifies that the semantic results remain visible when hybrid rejects an identifier, and exercises hybrid-only `CAL-SPEC-17`; it captures the two Phase 09 screenshots. Neither test silently skips a missing backend. Observed: **2 tests passed**.
 
 **Server requirements for the integrated test are strict:** Rust on `127.0.0.1:18080` (the test contains a direct request to `http://127.0.0.1:18080/api/documents/QIN-001`), Next.js on `127.0.0.1:13000` by default with `BACKEND_URL=http://127.0.0.1:18080`, and Chrome at `CHROME_PATH`. The frontend server can be either development or production; both were verified. `TEST_BASE_URL` only changes where the browser goes; it does not change the hardcoded direct backend URL. The full sequence is in Section I.
 
-Playwright artifacts under `test-results/` and `playwright-report/` are ignored by Git. The integrated test intentionally updates the tracked screenshots and observations file.
+Playwright artifacts under `test-results/` and `playwright-report/` are ignored by Git. The integrated tests intentionally update the tracked screenshots and observations files.
 
 ## I. Complete integration testing procedure
 
@@ -883,12 +1068,13 @@ TEST_BASE_URL=http://127.0.0.1:13000 CHROME_PATH=/usr/bin/google-chrome npm run 
 Expected:
 
 ```text
-Running 1 test using 1 worker
+Running 2 tests using 1 worker
   ✓  1 tests/integrated.spec.ts:4:1 › real backend comparison, examples, documents and mobile
-  1 passed
+  ✓  2 tests/integrated.spec.ts:135:1 › hybrid identifier constraints through compare-all and hybrid-only
+  2 passed
 ```
 
-The test requires all three pieces to be ready; it fails rather than skipping if the backend or the pages are unavailable. If it fails, use Section J and check both health URLs above.
+The tests require all three pieces to be ready; they fail rather than skipping if the backend or the pages are unavailable. If a test fails, use Section J and check both health URLs above.
 
 ### Changing ports safely
 
@@ -986,7 +1172,7 @@ A Rust bind conflict appears as:
 Error: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
 ```
 
-This happened on the recorded machine for 8080 because another local service used it. For the normal app, choose a free backend port and tell Next.js:
+This occurred during an earlier verification of the project when an unrelated local service held 8080. For the normal app, choose a free backend port and tell Next.js:
 
 ```sh
 PORT=18080 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
@@ -1000,7 +1186,7 @@ For the integration test, port 18080 is required by the test's hardcoded direct 
 
 ### Backend connection unavailable
 
-The browser status says **Backend unavailable** and a search alert says **Backend connection unavailable**. The Next.js proxy returns HTTP 503 when it cannot reach the Rust API. Confirm the backend is running and healthy using `curl` on its port; confirm `BACKEND_URL` in the Next.js process matches that port. Restart Next.js after changing `BACKEND_URL`, and reload the page because health is not polled. Also check for a local frontend `.env` or `.env.local` file (both are gitignored). Each line must be a `KEY=value` assignment. A line containing a shell command, such as `BACKEND_URL=... PORT=3000 npm run dev`, is not valid in `.env`; it becomes an invalid backend address while the backend itself remains healthy. This application needs no `.env` file; if you use one, set only `BACKEND_URL=http://127.0.0.1:8080` (or the actual backend port) and restart Next.js.
+The browser status says **Backend unavailable** and a search alert says **Backend connection unavailable**. The Next.js proxy returns HTTP 503 when it cannot reach the Rust API. Confirm the backend is running and healthy using `curl` on its port; confirm `BACKEND_URL` in the Next.js process matches that port. Restart Next.js after changing `BACKEND_URL`, and reload the page because health is not polled. Also check for a local frontend `.env` or `.env.local` file (both are gitignored). Each line must be a `KEY=value` assignment. A line containing a shell command, such as `BACKEND_URL=... PORT=3000 npm run dev`, is not valid in either file; it becomes an invalid backend address while the backend itself remains healthy. The application needs no environment file when the backend is on 8080; if you use `.env.local`, set only `BACKEND_URL=http://127.0.0.1:8080` (or the actual backend port) and restart Next.js.
 
 ### Incorrect backend URL
 
@@ -1092,20 +1278,23 @@ The verification on 2026-12-14 included:
 
 - Creating both indexes from an empty `backend/indexes/` directory, observing the existing-index error on `build`, replacing them with `rebuild`, and starting the backend against the reused files.
 - Downloading the pinned model into a fresh temporary `HF_HOME` (88 MB cache) with the `simple` example, then using the cache with `HF_HUB_OFFLINE=1`.
-- Compiling the Rust release build and running the full Rust suite (12 tests passed), each individual Rust test target, `cargo fmt --check` and Clippy with `-D warnings`.
+- Compiling the Rust release build and running the full Rust suite (16 tests passed), each individual Rust test target, `cargo fmt --check` and Clippy with `-D warnings`.
 - Installing the Python reference dependencies into a fresh temporary virtual environment using the `--without-pip` workaround and running the four Python tests successfully.
 - Installing the frontend dependency set with `npm ci` (352 packages, 0 vulnerabilities; ESLint peer warnings), then running typecheck, lint and the production build successfully.
 - Starting the Rust backend in offline mode on `127.0.0.1:18080` and exercising all API endpoints directly, including malformed, empty, oversized, long-token, unknown-document, wrong-method and unknown-endpoint requests.
-- Starting Next.js in development and production modes, verifying the same-origin proxy health endpoint, and running the fixture tests (8 passed) and the real-backend integration test (1 passed) with the documented ports. Development integration used 18080/13000; production integration also passed on the same ports. The integrated test regenerated the tracked screenshots and observations.
+- Starting the normal application with the backend on `127.0.0.1:8080` and Next.js on `127.0.0.1:3000` with `BACKEND_URL` supplied by `.env.local`, then verifying the `SPEC-482` and `SPEC-452` compare-all behavior in a browser.
+- Running the Phase 09 benchmark comparison (`benchmark_hybrid`) over the 18 scenario queries and writing `benchmarks/chapter-09-comparison.json`.
+- Starting Next.js in development and production modes, verifying the same-origin proxy health endpoint, and running the fixture tests (10 passed) and the real-backend integration tests (2 passed) with the documented ports. Development integration used 18080/13000; production integration also passed on the same ports. The integrated tests regenerated the tracked screenshots and observations.
 - Stopping the backend while the frontend was running and observing **Backend unavailable** and the search alert **Backend connection unavailable**, then restoring the backend.
 - Confirming that `npm run test:fixtures` initially failed in development mode when the browser used `127.0.0.1` because Next.js blocked its development resources. Adding `allowedDevOrigins: ["127.0.0.1"]` to `frontend/semanticbench-ui/next.config.ts` fixed the verified testing defect; the tests then passed.
 
 Remaining limitations of this verification and documentation:
 
-- Port 8080 was already in use by an unrelated local service during verification. Backend startup with the default port 8080 could therefore not be observed; startup with `PORT=18080` was verified, and the bind-conflict error was reproduced. The default-port command itself is unchanged from the implementation described in the repository.
+- The earlier Chapter 8A verification found port 8080 occupied by an unrelated local service. During the Phase 09 verification, the normal backend was started on the default port 8080 and verified; the integration tests continued to use 18080/13000.
 - The integration test's direct document request hardcodes `http://127.0.0.1:18080`; changing the backend port for that test is not supported through an environment variable.
 - The frontend health status is fetched on page load, not polled continuously.
 - The tests use a system Chrome executable from `CHROME_PATH`; Playwright-managed browser downloads are not configured by the test config.
 - Timings and small numerical values vary by machine and run. The rankings in this guide are observations for the pinned model and corpus, not guarantees or relevance labels. There is no relevance threshold, no automatic abstention and no production security or load testing.
+- Hybrid retrieval uses RRF with fixed `k=60` and hard identifier constraints; the measured comparison and its small-sample limitations are documented in [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md).
 - Python is optional for normal operation. The Python lock and virtual environment were verified on the recorded environment; other operating systems, Python versions and GPU configurations are not covered.
 - No network-interface-level isolation was performed to prove offline operation; offline model/index/backend commands were verified with `HF_HUB_OFFLINE=1` and Cargo's `--offline`.

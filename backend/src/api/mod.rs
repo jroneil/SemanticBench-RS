@@ -1,5 +1,5 @@
 use crate::{
-    bm25,
+    bm25, hybrid,
     search::{self, ChunkConfig, Corpus},
     Embedder, Result, MODEL, REVISION,
 };
@@ -31,6 +31,7 @@ struct Inner {
     model: Mutex<Embedder>,
     semantic: search::Index,
     bm25: bm25::Index,
+    hybrid: hybrid::HybridIndex,
     permits: Arc<Semaphore>,
 }
 #[derive(Debug, Serialize)]
@@ -76,6 +77,7 @@ impl AppState {
             &fingerprint,
             bm25::Parameters::default(),
         )?;
+        let hybrid = hybrid::HybridIndex::build(&semantic);
         let indexes_ms = millis(t);
         let same = semantic.passages.len() == bm25.passages.len()
             && semantic.passages.iter().zip(&bm25.passages).all(|(a, b)| {
@@ -93,6 +95,7 @@ impl AppState {
                     model: Mutex::new(model),
                     semantic,
                     bm25,
+                    hybrid,
                     permits: Arc::new(Semaphore::new(max_inflight)),
                 }),
             },
@@ -161,6 +164,25 @@ struct CompareResponse {
     query: String,
     semantic: SearchResponse,
     bm25: SearchResponse,
+    total_ms: f64,
+}
+#[derive(Serialize)]
+struct HybridResponse {
+    query: String,
+    method: &'static str,
+    top_k: usize,
+    returned_count: usize,
+    score_meaning: &'static str,
+    identifier: hybrid::IdentifierInfo,
+    results: Vec<hybrid::Hit>,
+    timings: Timings,
+}
+#[derive(Serialize)]
+struct CompareAllResponse {
+    query: String,
+    semantic: SearchResponse,
+    bm25: SearchResponse,
+    hybrid: HybridResponse,
     total_ms: f64,
 }
 fn validate(r: &SearchRequest) -> std::result::Result<(), ApiError> {
@@ -302,6 +324,57 @@ async fn lexical(s: AppState, r: SearchRequest) -> std::result::Result<SearchRes
     .await
     .map_err(|_| internal())?
 }
+fn hybrid_error(error: hybrid::Error) -> ApiError {
+    match error {
+        hybrid::Error::EmptyQuery => bad("query must not be empty"),
+        hybrid::Error::QueryTooManyTokens => bad("semantic query exceeds 256 tokens"),
+        hybrid::Error::NoSearchableTerms => bad("query has no searchable terms"),
+        hybrid::Error::Search(_) => internal(),
+    }
+}
+async fn hybrid_search(
+    s: AppState,
+    r: SearchRequest,
+) -> std::result::Result<HybridResponse, ApiError> {
+    let total = Instant::now();
+    let permit = s.inner.permits.clone().try_acquire_owned().map_err(|_| {
+        ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "semantic inference capacity is full",
+        )
+    })?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let model = s.inner.model.lock().map_err(|_| internal())?;
+        let outcome = hybrid::search(
+            &s.inner.semantic,
+            &s.inner.bm25,
+            &s.inner.hybrid,
+            &model,
+            &r.query,
+            r.top_k,
+        )
+        .map_err(hybrid_error)?;
+        drop(model);
+        Ok(HybridResponse {
+            query: r.query,
+            method: "hybrid",
+            top_k: r.top_k,
+            returned_count: outcome.results.len(),
+            score_meaning: "RRF score (k=60, higher is better)",
+            identifier: outcome.identifier,
+            results: outcome.results,
+            timings: Timings {
+                query_processing_ms: outcome.timings.query_processing_ms,
+                query_embedding_ms: outcome.timings.query_embedding_ms,
+                ranking_ms: outcome.timings.ranking_ms,
+                total_ms: millis(total),
+            },
+        })
+    })
+    .await
+    .map_err(|_| internal())?
+}
 async fn health(State(_): State<AppState>) -> Json<serde_json::Value> {
     Json(
         serde_json::json!({"status":"ok","semantic_ready":true,"bm25_ready":true,"model_ready":true}),
@@ -310,7 +383,7 @@ async fn health(State(_): State<AppState>) -> Json<serde_json::Value> {
 async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
     let x = &s.inner;
     Json(
-        serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"model":MODEL,"revision":REVISION,"dimensions":384,"dataset_id":x.corpus.dataset_id,"document_count":x.corpus.documents.len(),"passage_count":x.semantic.passages.len(),"methods":["semantic","bm25"],"bm25_parameters":x.bm25.parameters,"index_format_versions":{"semantic":x.semantic.format_version,"bm25":x.bm25.format_version}}),
+        serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"model":MODEL,"revision":REVISION,"dimensions":384,"dataset_id":x.corpus.dataset_id,"document_count":x.corpus.documents.len(),"passage_count":x.semantic.passages.len(),"methods":["semantic","bm25","hybrid"],"bm25_parameters":x.bm25.parameters,"index_format_versions":{"semantic":x.semantic.format_version,"bm25":x.bm25.format_version}}),
     )
 }
 async fn documents(State(s): State<AppState>) -> Json<serde_json::Value> {
@@ -347,6 +420,12 @@ async fn bm25_handler(
 ) -> std::result::Result<Json<SearchResponse>, ApiError> {
     Ok(Json(lexical(s, body(v)?).await?))
 }
+async fn hybrid_handler(
+    State(s): State<AppState>,
+    v: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<Json<HybridResponse>, ApiError> {
+    Ok(Json(hybrid_search(s, body(v)?).await?))
+}
 async fn compare_handler(
     State(s): State<AppState>,
     v: std::result::Result<Json<SearchRequest>, JsonRejection>,
@@ -359,6 +438,23 @@ async fn compare_handler(
         query: r.query,
         semantic: sem,
         bm25: bm,
+        total_ms: millis(t),
+    }))
+}
+async fn compare_all_handler(
+    State(s): State<AppState>,
+    v: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<Json<CompareAllResponse>, ApiError> {
+    let t = Instant::now();
+    let r = body(v)?;
+    let sem = semantic(s.clone(), r.clone()).await?;
+    let bm = lexical(s.clone(), r.clone()).await?;
+    let hyb = hybrid_search(s, r.clone()).await?;
+    Ok(Json(CompareAllResponse {
+        query: r.query,
+        semantic: sem,
+        bm25: bm,
+        hybrid: hyb,
         total_ms: millis(t),
     }))
 }
@@ -376,7 +472,9 @@ pub fn router(state: AppState) -> Router {
         .route("/api/documents/{id}", get(document))
         .route("/api/search/semantic", post(semantic_handler))
         .route("/api/search/bm25", post(bm25_handler))
+        .route("/api/search/hybrid", post(hybrid_handler))
         .route("/api/search/compare", post(compare_handler))
+        .route("/api/search/compare-all", post(compare_all_handler))
         .method_not_allowed_fallback(method_not_allowed)
         .fallback(not_found)
         .layer(DefaultBodyLimit::max(MAX_BODY))

@@ -9,7 +9,7 @@ async function forward(
   const allowed =
     request.method === "GET"
       ? /^(health|info|documents(?:\/[A-Za-z0-9-]+)?)$/.test(route)
-      : /^(search\/(semantic|bm25|compare))$/.test(route);
+      : /^(search\/(semantic|bm25|hybrid|compare|compare-all))$/.test(route);
   if (!allowed)
     return Response.json({ error: "Unknown API endpoint" }, { status: 404 });
   try {

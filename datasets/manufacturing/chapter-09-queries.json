@@ -1,0 +1,132 @@
+{
+  "dataset_id": "synthetic-manufacturing-v1",
+  "description": "Phase 09 identifier-aware hybrid retrieval scenarios. Labels for the conceptual queries reuse the frozen exploratory judgments in chapter-06-exploratory-queries.json; identifier and negative labels were assigned from direct inspection of documents.json. This file does not replace queries.json.",
+  "queries": [
+    {
+      "id": "H01",
+      "text": "SPEC-482",
+      "category": "identifier",
+      "relevant_document_ids": ["QIN-001"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H02",
+      "text": "SPEC-452",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    },
+    {
+      "id": "H03",
+      "text": "PX-482",
+      "category": "identifier",
+      "relevant_document_ids": ["RCV-002"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H04",
+      "text": "CAL-SPEC-17",
+      "category": "identifier",
+      "relevant_document_ids": ["CAL-003"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H05",
+      "text": "spec-482",
+      "category": "identifier",
+      "relevant_document_ids": ["QIN-001"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H06",
+      "text": "vendor sent us bad parts",
+      "category": "conceptual",
+      "relevant_document_ids": ["SUP-004", "NCR-001", "RCV-001"],
+      "identifier_expectation": "not_applicable"
+    },
+    {
+      "id": "H07",
+      "text": "equipment giving incorrect readings",
+      "category": "conceptual",
+      "relevant_document_ids": ["CAL-001", "CAL-002"],
+      "identifier_expectation": "not_applicable"
+    },
+    {
+      "id": "H08",
+      "text": "calibration failure",
+      "category": "lexical",
+      "relevant_document_ids": ["CAL-002"],
+      "identifier_expectation": "not_applicable"
+    },
+    {
+      "id": "H09",
+      "text": "inspection requirements for SPEC-482",
+      "category": "mixed",
+      "relevant_document_ids": ["QIN-001"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H10",
+      "text": "how to cook pasta",
+      "category": "unrelated",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_applicable"
+    },
+    {
+      "id": "H11",
+      "text": "CAL-002",
+      "category": "identifier",
+      "relevant_document_ids": ["CAL-002"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H12",
+      "text": "G-204",
+      "category": "identifier",
+      "relevant_document_ids": ["CAL-003"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H13",
+      "text": "T-118",
+      "category": "identifier",
+      "relevant_document_ids": ["CAL-004"],
+      "identifier_expectation": "match"
+    },
+    {
+      "id": "H14",
+      "text": "SPEC-48",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    },
+    {
+      "id": "H15",
+      "text": "PX-48",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    },
+    {
+      "id": "H16",
+      "text": "CAL-SPEC-1",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    },
+    {
+      "id": "H17",
+      "text": "SPEC-4820",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    },
+    {
+      "id": "H18",
+      "text": "CAL-999",
+      "category": "identifier_missing",
+      "relevant_document_ids": [],
+      "identifier_expectation": "not_found"
+    }
+  ]
+}

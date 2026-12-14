@@ -486,6 +486,9 @@ kbd {
 .result-grid.single {
   grid-template-columns: 1fr;
 }
+.result-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .column-head {
   display: flex;
   justify-content: space-between;
@@ -505,6 +508,9 @@ kbd {
 .dot.bm25 {
   background: #ca9852;
 }
+.dot.hybrid {
+  background: #5d7fa3;
+}
 .count,
 .timing {
   color: #92a69a;
@@ -515,6 +521,15 @@ kbd {
   color: #93a59b;
   font-size: 10px;
   margin: 7px 0 12px;
+}
+.identifier-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: #eef6f0;
+  color: #3f715c;
+  font-size: 10px;
+  line-height: 1.5;
 }
 .cards {
   display: grid;
@@ -542,6 +557,15 @@ kbd {
   font-weight: bold;
   color: #48866f;
 }
+.identifier-badge {
+  color: #3f715c;
+  border: 1px solid #b8d7c5;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
 .score {
   margin-left: auto;
   color: #456759;
@@ -567,6 +591,11 @@ kbd {
   font-size: 11px;
   line-height: 1.6;
   margin: 8px 0 12px;
+}
+.card-detail {
+  color: #93a59b;
+  font-size: 9px;
+  margin: -4px 0 10px;
 }
 .card-foot {
   border-top: 1px solid #edf2ee;
@@ -783,6 +812,7 @@ footer b {
     font-size: 30px;
   }
   .result-grid,
+  .result-grid.three,
   .browser-grid,
   .info-grid {
     grid-template-columns: 1fr;

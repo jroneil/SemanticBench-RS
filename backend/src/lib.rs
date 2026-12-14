@@ -115,4 +115,6 @@ pub mod search;
 
 pub mod bm25;
 
+pub mod hybrid;
+
 pub mod api;

@@ -18,16 +18,16 @@
       "shared": 1,
       "union": 7,
       "semantic_timings": {
-        "query_processing_ms": 7.892277,
-        "query_embedding_ms": 49.167375,
-        "ranking_ms": 0.053406,
-        "total_ms": 57.138576
+        "query_processing_ms": 8.253119,
+        "query_embedding_ms": 34.265367999999995,
+        "ranking_ms": 0.029667,
+        "total_ms": 42.697317
       },
       "bm25_timings": {
-        "query_processing_ms": 0.008877,
+        "query_processing_ms": 0.005918,
         "query_embedding_ms": null,
-        "ranking_ms": 0.011066999999999999,
-        "total_ms": 0.036327
+        "ranking_ms": 0.011063,
+        "total_ms": 0.027356000000000002
       }
     },
     {
@@ -49,16 +49,16 @@
       "shared": 2,
       "union": 8,
       "semantic_timings": {
-        "query_processing_ms": 9.861364,
-        "query_embedding_ms": 50.082311,
-        "ranking_ms": 0.030657,
-        "total_ms": 60.015710999999996
+        "query_processing_ms": 9.115312000000001,
+        "query_embedding_ms": 57.742202999999996,
+        "ranking_ms": 0.038946,
+        "total_ms": 66.96700299999999
       },
       "bm25_timings": {
-        "query_processing_ms": 0.007781000000000001,
+        "query_processing_ms": 0.017962,
         "query_embedding_ms": null,
-        "ranking_ms": 0.015891000000000002,
-        "total_ms": 0.041208999999999996
+        "ranking_ms": 0.016019000000000002,
+        "total_ms": 0.052636999999999996
       }
     },
     {
@@ -77,16 +77,16 @@
       "shared": 1,
       "union": 6,
       "semantic_timings": {
-        "query_processing_ms": 13.332625,
-        "query_embedding_ms": 57.20408200000001,
-        "ranking_ms": 0.029339,
-        "total_ms": 70.60992200000001
+        "query_processing_ms": 10.095011,
+        "query_embedding_ms": 62.999187,
+        "ranking_ms": 0.071638,
+        "total_ms": 73.202957
       },
       "bm25_timings": {
-        "query_processing_ms": 0.0047090000000000005,
+        "query_processing_ms": 0.007837,
         "query_embedding_ms": null,
-        "ranking_ms": 0.009898,
-        "total_ms": 0.030846000000000002
+        "ranking_ms": 0.011742,
+        "total_ms": 0.044077
       }
     },
     {
@@ -105,16 +105,16 @@
       "shared": 2,
       "union": 5,
       "semantic_timings": {
-        "query_processing_ms": 10.160936000000001,
-        "query_embedding_ms": 44.389913,
-        "ranking_ms": 0.044069000000000004,
-        "total_ms": 54.647008
+        "query_processing_ms": 9.934731000000001,
+        "query_embedding_ms": 45.254956,
+        "ranking_ms": 0.07188900000000001,
+        "total_ms": 55.308452
       },
       "bm25_timings": {
-        "query_processing_ms": 0.0062770000000000005,
+        "query_processing_ms": 0.008691,
         "query_embedding_ms": null,
-        "ranking_ms": 0.008006,
-        "total_ms": 0.034236
+        "ranking_ms": 0.008225,
+        "total_ms": 0.040654
       }
     },
     {
@@ -132,16 +132,16 @@
       "shared": 1,
       "union": 5,
       "semantic_timings": {
-        "query_processing_ms": 10.697769,
-        "query_embedding_ms": 58.653895999999996,
-        "ranking_ms": 0.07998100000000001,
-        "total_ms": 69.474248
+        "query_processing_ms": 9.822529,
+        "query_embedding_ms": 42.374664,
+        "ranking_ms": 0.048127,
+        "total_ms": 52.287982
       },
       "bm25_timings": {
-        "query_processing_ms": 0.005045999999999999,
+        "query_processing_ms": 0.004514000000000001,
         "query_embedding_ms": null,
-        "ranking_ms": 0.00462,
-        "total_ms": 0.028565
+        "ranking_ms": 0.005072,
+        "total_ms": 0.023178999999999998
       }
     },
     {
@@ -159,16 +159,16 @@
       "shared": 1,
       "union": 5,
       "semantic_timings": {
-        "query_processing_ms": 10.426453,
-        "query_embedding_ms": 56.852695000000004,
-        "ranking_ms": 0.07185,
-        "total_ms": 67.501474
+        "query_processing_ms": 12.358337,
+        "query_embedding_ms": 49.146143,
+        "ranking_ms": 0.036367,
+        "total_ms": 61.581503000000005
       },
       "bm25_timings": {
-        "query_processing_ms": 0.006116000000000001,
+        "query_processing_ms": 0.004157,
         "query_embedding_ms": null,
-        "ranking_ms": 0.006690000000000001,
-        "total_ms": 0.083341
+        "ranking_ms": 0.007699,
+        "total_ms": 0.030972
       }
     },
     {
@@ -186,16 +186,16 @@
       "shared": 1,
       "union": 5,
       "semantic_timings": {
-        "query_processing_ms": 9.273259000000001,
-        "query_embedding_ms": 58.571221,
-        "ranking_ms": 0.048981,
-        "total_ms": 67.926509
+        "query_processing_ms": 10.829146,
+        "query_embedding_ms": 55.750724,
+        "ranking_ms": 0.059685,
+        "total_ms": 66.687783
       },
       "bm25_timings": {
-        "query_processing_ms": 0.004435,
+        "query_processing_ms": 0.004767,
         "query_embedding_ms": null,
-        "ranking_ms": 0.0046559999999999995,
-        "total_ms": 0.028906
+        "ranking_ms": 0.005599,
+        "total_ms": 0.027985
       }
     },
     {
@@ -211,16 +211,16 @@
       "shared": 0,
       "union": 5,
       "semantic_timings": {
-        "query_processing_ms": 12.680399999999999,
-        "query_embedding_ms": 47.197551999999995,
-        "ranking_ms": 0.07085200000000001,
-        "total_ms": 59.993262
+        "query_processing_ms": 11.304653,
+        "query_embedding_ms": 52.400604,
+        "ranking_ms": 0.051859,
+        "total_ms": 63.790938000000004
       },
       "bm25_timings": {
-        "query_processing_ms": 0.004913,
+        "query_processing_ms": 0.004495,
         "query_embedding_ms": null,
-        "ranking_ms": 0.003914,
-        "total_ms": 0.024555
+        "ranking_ms": 0.002856,
+        "total_ms": 0.022055
       }
     },
     {
@@ -242,16 +242,16 @@
       "shared": 1,
       "union": 9,
       "semantic_timings": {
-        "query_processing_ms": 11.886902,
-        "query_embedding_ms": 57.987431,
-        "ranking_ms": 0.029201,
-        "total_ms": 69.94777
+        "query_processing_ms": 9.732123,
+        "query_embedding_ms": 39.644996,
+        "ranking_ms": 0.07178699999999999,
+        "total_ms": 49.534801
       },
       "bm25_timings": {
-        "query_processing_ms": 0.0045260000000000005,
+        "query_processing_ms": 0.007476,
         "query_embedding_ms": null,
-        "ranking_ms": 0.017772,
-        "total_ms": 0.046373
+        "ranking_ms": 0.013667,
+        "total_ms": 0.046053000000000004
       }
     }
   ]

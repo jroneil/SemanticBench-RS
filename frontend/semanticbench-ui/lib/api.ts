@@ -1,4 +1,4 @@
-export type Method = "semantic" | "bm25" | "compare";
+export type Method = "semantic" | "bm25" | "hybrid" | "compare" | "compare-all";
 export interface Health {
   status: string;
   semantic_ready: boolean;
@@ -47,10 +47,38 @@ export interface SearchResponse {
   results: SearchResult[];
   timings: Timings;
 }
+export interface IdentifierInfo {
+  mode: "none" | "identifier_only" | "mixed";
+  identifiers: string[];
+  found: boolean | null;
+  message: string | null;
+}
+export interface HybridResult extends SearchResult {
+  identifier_match: boolean;
+  semantic_rank: number | null;
+  bm25_rank: number | null;
+}
+export interface HybridSearchResponse {
+  query: string;
+  method: "hybrid";
+  top_k: number;
+  returned_count: number;
+  score_meaning: string;
+  identifier: IdentifierInfo;
+  results: HybridResult[];
+  timings: Timings;
+}
 export interface Comparison {
   query: string;
   semantic: SearchResponse;
   bm25: SearchResponse;
+  total_ms: number;
+}
+export interface ComparisonAll {
+  query: string;
+  semantic: SearchResponse;
+  bm25: SearchResponse;
+  hybrid: HybridSearchResponse;
   total_ms: number;
 }
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -85,6 +113,36 @@ const info = (v: unknown): v is Info =>
   object(v.index_format_versions) &&
   num(v.index_format_versions.semantic) &&
   num(v.index_format_versions.bm25);
+const timings = (v: unknown): v is Timings =>
+  object(v) &&
+  num(v.query_processing_ms) &&
+  (v.query_embedding_ms === null || num(v.query_embedding_ms)) &&
+  num(v.ranking_ms) &&
+  num(v.total_ms);
+const result = (v: unknown): v is SearchResult =>
+  object(v) &&
+  num(v.rank) &&
+  str(v.document_id) &&
+  str(v.passage_id) &&
+  str(v.title) &&
+  str(v.passage_text) &&
+  num(v.score);
+const identifier = (v: unknown): v is IdentifierInfo =>
+  object(v) &&
+  (v.mode === "none" ||
+    v.mode === "identifier_only" ||
+    v.mode === "mixed") &&
+  Array.isArray(v.identifiers) &&
+  v.identifiers.every(str) &&
+  (typeof v.found === "boolean" || v.found === null) &&
+  (typeof v.message === "string" || v.message === null);
+const hybridResult = (v: unknown): v is HybridResult =>
+  result(v) &&
+  typeof (v as HybridResult).identifier_match === "boolean" &&
+  ((v as HybridResult).semantic_rank === null ||
+    num((v as HybridResult).semantic_rank)) &&
+  ((v as HybridResult).bm25_rank === null ||
+    num((v as HybridResult).bm25_rank));
 const search = (v: unknown): v is SearchResponse =>
   object(v) &&
   str(v.query) &&
@@ -93,22 +151,19 @@ const search = (v: unknown): v is SearchResponse =>
   num(v.returned_count) &&
   str(v.score_meaning) &&
   Array.isArray(v.results) &&
-  v.results.every(
-    (x) =>
-      object(x) &&
-      num(x.rank) &&
-      str(x.document_id) &&
-      str(x.passage_id) &&
-      str(x.title) &&
-      str(x.passage_text) &&
-      num(x.score),
-  ) &&
-  object(v.timings) &&
-  num(v.timings.query_processing_ms) &&
-  (v.timings.query_embedding_ms === null ||
-    num(v.timings.query_embedding_ms)) &&
-  num(v.timings.ranking_ms) &&
-  num(v.timings.total_ms);
+  v.results.every(result) &&
+  timings(v.timings);
+const hybrid = (v: unknown): v is HybridSearchResponse =>
+  object(v) &&
+  str(v.query) &&
+  v.method === "hybrid" &&
+  num(v.top_k) &&
+  num(v.returned_count) &&
+  str(v.score_meaning) &&
+  identifier(v.identifier) &&
+  Array.isArray(v.results) &&
+  v.results.every(hybridResult) &&
+  timings(v.timings);
 const comparison = (v: unknown): v is Comparison =>
   object(v) &&
   str(v.query) &&
@@ -116,6 +171,16 @@ const comparison = (v: unknown): v is Comparison =>
   v.semantic.method === "semantic" &&
   search(v.bm25) &&
   v.bm25.method === "bm25" &&
+  num(v.total_ms);
+const comparisonAll = (v: unknown): v is ComparisonAll =>
+  object(v) &&
+  str(v.query) &&
+  search(v.semantic) &&
+  v.semantic.method === "semantic" &&
+  search(v.bm25) &&
+  v.bm25.method === "bm25" &&
+  hybrid(v.hybrid) &&
+  v.hybrid.method === "hybrid" &&
   num(v.total_ms);
 async function call<T>(
   path: string,
@@ -170,17 +235,21 @@ export const api = {
     query: string,
     top_k: number,
     signal?: AbortSignal,
-  ) =>
-    call<SearchResponse | Comparison>(
-      `search/${method}`,
-      method === "compare" ? comparison : search,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ query, top_k }),
-        signal,
-      },
-    ),
+  ): Promise<
+    SearchResponse | HybridSearchResponse | Comparison | ComparisonAll
+  > => {
+    const options: RequestInit = {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ query, top_k }),
+      signal,
+    };
+    if (method === "compare") return call(`search/${method}`, comparison, options);
+    if (method === "compare-all")
+      return call(`search/${method}`, comparisonAll, options);
+    if (method === "hybrid") return call(`search/${method}`, hybrid, options);
+    return call(`search/${method}`, search, options);
+  },
 };
 export function overlap(a: SearchResult[], b: SearchResult[]) {
   const left = new Set(a.map((x) => x.document_id)),

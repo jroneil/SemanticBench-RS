@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 1–8 complete; chapters 9–10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval and an initial comparison implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -12,7 +12,7 @@ Status: Chapters 1–8 complete; chapters 9–10 planned. Complete one chapter a
 | 06 BM25 | Index the same passage text with native BM25 | Complete: [chapter and comparison](../tutorial/06-bm25-keyword-search.md) |
 | 07 Axum API | Expose health, model, documents and both search methods | Complete: [HTTP API and tests](../tutorial/07-axum-rest-api.md) |
 | 08 Next.js | Build minimal search comparison and document browser | Complete: [frontend and browser tests](../tutorial/08-nextjs-search-interface.md) |
-| 09 Evaluation | Run labeled benchmark; save report | Reproducible metrics and documented limitations |
+| 09 Identifier-aware hybrid retrieval | Add exact identifier constraints and RRF hybrid ranking; compare semantic, BM25 and hybrid | Implemented: [Phase 09 guide and measured comparison](../docs/09-identifier-aware-hybrid-retrieval.md); broader evaluation remains planned |
 | 10 Publishing | Review licenses, README, tutorial, dataset and Docker Space | Fresh checkout walkthrough; owner approves publication |
 
 ## Chapter workflow

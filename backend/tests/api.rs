@@ -148,6 +148,121 @@ async fn contracts_errors_and_search_rankings() -> Result<()> {
     }
     Ok(())
 }
+#[tokio::test]
+async fn hybrid_identifiers_and_compare_all() -> Result<()> {
+    let _guard = TEST_LOCK.lock().await;
+    let (status, info) = request("GET", "/api/info", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(info["methods"]
+        .as_array()
+        .unwrap()
+        .contains(&serde_json::json!("hybrid")));
+
+    for (query, expected) in [
+        ("SPEC-482", "QIN-001"),
+        ("spec-482", "QIN-001"),
+        ("PX-482", "RCV-002"),
+        ("CAL-SPEC-17", "CAL-003"),
+        ("G-204", "CAL-003"),
+        ("CAL-002", "CAL-002"),
+    ] {
+        let body = serde_json::json!({"query": query, "top_k": 5}).to_string();
+        let (status, response) = request("POST", "/api/search/hybrid", &body).await;
+        assert_eq!(status, StatusCode::OK, "{query}");
+        assert_eq!(response["method"], "hybrid");
+        assert_eq!(response["identifier"]["mode"], "identifier_only", "{query}");
+        assert_eq!(response["identifier"]["found"], true, "{query}");
+        assert_eq!(response["results"][0]["document_id"], expected, "{query}");
+        assert_eq!(response["results"][0]["identifier_match"], true, "{query}");
+        assert!(
+            response["results"][0]["semantic_rank"].is_number(),
+            "{query}"
+        );
+    }
+
+    for query in [
+        "SPEC-452",
+        "SPEC-48",
+        "PX-48",
+        "CAL-SPEC-1",
+        "SPEC-4820",
+        "CAL-999",
+    ] {
+        let body = serde_json::json!({"query": query, "top_k": 5}).to_string();
+        let (status, response) = request("POST", "/api/search/hybrid", &body).await;
+        assert_eq!(status, StatusCode::OK, "{query}");
+        assert_eq!(response["identifier"]["found"], false, "{query}");
+        assert_eq!(response["returned_count"], 0, "{query}");
+        assert!(
+            response["identifier"]["message"]
+                .as_str()
+                .unwrap()
+                .contains(query),
+            "{query}"
+        );
+    }
+
+    let (status, mixed) = request(
+        "POST",
+        "/api/search/hybrid",
+        r#"{"query":"inspection requirements for SPEC-482","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(mixed["identifier"]["mode"], "mixed");
+    assert_eq!(mixed["identifier"]["found"], true);
+    assert_eq!(mixed["results"][0]["document_id"], "QIN-001");
+
+    let (status, no_identifier) = request(
+        "POST",
+        "/api/search/hybrid",
+        r#"{"query":"vendor sent us bad parts","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(no_identifier["identifier"]["mode"], "none");
+    assert!(no_identifier["identifier"]["found"].is_null());
+    assert!(no_identifier["returned_count"].as_u64().unwrap() > 0);
+    assert!(no_identifier["results"][0]["identifier_match"].is_boolean());
+    assert_eq!(no_identifier["results"][0]["identifier_match"], false);
+
+    let (status, all) = request(
+        "POST",
+        "/api/search/compare-all",
+        r#"{"query":"SPEC-452","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(all["semantic"]["returned_count"].as_u64().unwrap() > 0);
+    assert_eq!(all["hybrid"]["returned_count"], 0);
+    assert_eq!(all["hybrid"]["identifier"]["found"], false);
+    assert!(all["hybrid"]["identifier"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("SPEC-452"));
+    assert!(all["bm25"]["method"].is_string());
+
+    let (status, all) = request(
+        "POST",
+        "/api/search/compare-all",
+        r#"{"query":"SPEC-482","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(all["hybrid"]["results"][0]["document_id"], "QIN-001");
+    assert_eq!(all["semantic"]["method"], "semantic");
+    assert_eq!(all["bm25"]["method"], "bm25");
+
+    let (status, both) = request(
+        "POST",
+        "/api/search/compare",
+        r#"{"query":"SPEC-452","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(both.get("hybrid").is_none());
+    Ok(())
+}
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn concurrency_is_bounded() {
     let _guard = TEST_LOCK.lock().await;

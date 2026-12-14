@@ -2,11 +2,11 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–8 complete. Formal retrieval benchmarks are not yet available.
+> Project status: Chapters 1–8 complete. Phase 09 identifier-aware hybrid retrieval and an initial measured retrieval comparison are implemented; broader evaluation remains planned.
 
 ## About
 
-SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, and compare semantic retrieval with traditional keyword search.
+SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, compare semantic retrieval with traditional keyword search, and test an identifier-aware hybrid strategy.
 
 The goal is not to build an enterprise search platform. The goal is to understand the technology, reproduce the results, and share what we learn through a public tutorial and working reference implementation.
 
@@ -41,14 +41,19 @@ export HF_HUB_OFFLINE=1
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Start the Next.js frontend in a second terminal:
+Start the Next.js frontend in a second terminal. `BACKEND_URL` is read by the Next.js server, not by the browser, and the optional `frontend/semanticbench-ui/.env.local` file is the recommended place to set it. Use only `KEY=value` lines, never a shell command:
 
 ```sh
 cd frontend/semanticbench-ui
+cat > .env.local <<'EOF'
+BACKEND_URL=http://127.0.0.1:8080
+EOF
 npm run dev
 ```
 
-Open <http://localhost:3000>. Both terminals must remain running. Keep the backend on its default port 8080 unless it is occupied; if you use `PORT=18080`, start Next.js with `BACKEND_URL=http://127.0.0.1:18080`. `BACKEND_URL` is a server-side variable, not a browser variable. For an optimized frontend build, stop development mode and run `npm run build` followed by `BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start` in `frontend/semanticbench-ui`.
+The default backend address is already `http://127.0.0.1:8080`, so this file is optional for the default. If the backend uses `PORT=18080`, set `BACKEND_URL=http://127.0.0.1:18080` instead and restart Next.js.
+
+Open <http://localhost:3000>. Both terminals must remain running. For an optimized frontend build, stop development mode and run `npm run build` followed by `BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start` in `frontend/semanticbench-ui`.
 
 The `18080` backend and `13000` frontend ports in the automated integration-testing instructions are test ports, not the normal application defaults.
 
@@ -60,11 +65,41 @@ curl -sS http://127.0.0.1:8080/api/health
 
 Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`.
 
-Port 8080 is the API backend and has no page at its root. Opening <http://127.0.0.1:8080/> returns `{"error":"endpoint not found"}`; use <http://localhost:3000> for the interface and <http://127.0.0.1:8080/api/health> for the readiness check. No `.env` file is required; if you create one in `frontend/semanticbench-ui`, use only `KEY=value` lines such as `BACKEND_URL=http://127.0.0.1:8080`, not a shell command.
+Port 8080 is the API backend and has no page at its root. Opening <http://127.0.0.1:8080/> returns `{"error":"endpoint not found"}`; use <http://localhost:3000> for the interface and <http://127.0.0.1:8080/api/health> for the readiness check.
 
-First demonstration query: **Compare both**, **Top 5**, query `vendor sent us bad parts`. On the recorded corpus, semantic search ranks **NCR-004** first and BM25 ranks **MNT-004** first. The interface also offers example queries and a document browser.
+First hybrid demonstration: select **Compare all three**, leave **Top 5**, and search `SPEC-482`. The hybrid column should rank **QIN-001** with an **EXACT ID** badge, while the semantic and BM25 columns remain visible. Search `SPEC-452` to see the explicit no-exact-match message in the hybrid column while semantic results remain visible. For the original two-method comparison, **Compare both** with `vendor sent us bad parts` still places **NCR-004** first in semantic and **MNT-004** first in BM25 on the recorded corpus. The interface also offers example queries and a document browser.
 
 The complete setup, manual acceptance test, API reference, automated test commands, three-terminal integration procedure and troubleshooting are in [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md). Implementation details are in [Chapter 8](tutorial/08-nextjs-search-interface.md).
+
+### Test and benchmark
+
+From the repository root, with the cached model and both indexes present:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline
+cargo fmt --manifest-path backend/Cargo.toml --check
+cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets -- -D warnings
+```
+
+From `frontend/semanticbench-ui` (stop a running development server before the production build):
+
+```sh
+npm run typecheck
+npm run lint
+npm run build
+```
+
+The fixture and browser test commands need running servers; use the complete instructions in [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md) Section I. The Phase 09 benchmark comparison is reproducible from the repository root:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example benchmark_hybrid
+```
+
+It writes per-query rankings and summary metrics to [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Design, ground truth, measured results and limitations are in [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md).
 
 ## What you will learn
 
@@ -73,6 +108,7 @@ The complete setup, manual acceptance test, API reference, automated test comman
 - Execute an embedding model locally in Rust using Candle.
 - Validate Rust embeddings against the Python reference.
 - Implement cosine similarity search and a BM25 keyword baseline.
+- Add identifier-aware hybrid retrieval using reciprocal rank fusion and exact reference constraints.
 - Expose retrieval through an Axum REST API and a minimal Next.js interface.
 - Measure retrieval quality and performance using reproducible experiments.
 - Prepare a public dataset and demonstration for Hugging Face.
@@ -93,7 +129,15 @@ The same interface at a narrow viewport:
 
 <img src="docs/screenshots/chapter-08-mobile.png" width="320" alt="Narrow-screen layout with stacked semantic and BM25 results">
 
-Screenshots are produced by the Playwright integration test against the local Rust backend; see [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md) for the browser testing procedure.
+The identifier-aware comparison for `SPEC-482`: semantic, BM25 and hybrid columns, pairwise overlap, the RRF score and the exact-identifier badge.
+
+![Compare all three for SPEC-482](docs/screenshots/chapter-09-compare-all.png)
+
+The missing-identifier case for `SPEC-452`: the hybrid column shows the explicit message while the semantic results remain visible.
+
+![Missing identifier message with semantic results retained](docs/screenshots/chapter-09-missing-identifier.png)
+
+Screenshots are produced by the Playwright integration tests against the local Rust backend; see [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md) for the browser testing procedure.
 
 ## Technology stack
 
@@ -108,20 +152,24 @@ Screenshots are produced by the Playwright integration test against the local Ru
 | Initial model | sentence-transformers/all-MiniLM-L6-v2 |
 | Keyword retrieval | Native Rust BM25 |
 | Semantic retrieval | In-memory cosine similarity |
+| Hybrid retrieval | Reciprocal rank fusion with exact identifier constraints |
 | Data | Local text, Markdown, or JSON fixtures |
 | Packaging | Docker Compose (later chapter) |
 
-## Planned architecture
+## Architecture
 
 ```mermaid
 flowchart TD
     UI[Next.js interface] --> API[Axum REST API]
     API --> BM25[BM25 keyword search]
     API --> SEM[Semantic search]
+    API --> HYB[Hybrid RRF + identifier constraint]
     SEM --> CANDLE[Candle inference]
     CANDLE --> MODEL[Hugging Face model files]
     BM25 --> DOCS[Local document corpus]
     SEM --> DOCS
+    BM25 --> HYB
+    SEM --> HYB
     PY[Python reference] -. numerical parity tests .-> CANDLE
 ```
 
@@ -139,35 +187,35 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 | 06 | [BM25 keyword search](tutorial/06-bm25-keyword-search.md) | Complete |
 | 07 | [Axum REST API](tutorial/07-axum-rest-api.md) | Complete |
 | 08 | [Next.js frontend](tutorial/08-nextjs-search-interface.md) | Complete |
-| 09 | Retrieval evaluation and benchmarks | Planned |
+| 09 | Identifier-aware hybrid retrieval and initial comparison ([guide](docs/09-identifier-aware-hybrid-retrieval.md)) | Implemented; broader evaluation planned |
 | 10 | Publishing the tutorial and demonstration | Planned |
 
 Chapters will be published incrementally in `tutorial/`. Each chapter will explain the concepts, implementation steps, expected and observed results, verification commands, and troubleshooting. Git checkpoints will allow readers to follow the implementation progressively.
 
 ## Detailed setup and verification
 
-The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
+The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [Phase 09 guide](docs/09-identifier-aware-hybrid-retrieval.md) explains the hybrid strategy, identifier ground truth and measured comparison. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
 
-See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the proposed protocol.
+See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the protocol.
 
 ## Evaluation methodology
 
-Both retrieval methods will use the same document corpus and labeled queries. The initial benchmark will report:
+All retrieval methods use the same document corpus and labeled queries. The Phase 09 identifier-aware comparison reports:
 
-- Recall@5 and Recall@10.
-- Mean reciprocal rank (MRR).
-- Indexing time and query latency.
-- Numerical agreement between Python and Rust embeddings.
+- Recall@1, Recall@3 and Recall@5.
+- Mean reciprocal rank (MRR@10).
+- Exact identifier detection and false-positive behavior for missing identifiers.
+- Query execution latency for semantic, BM25 and hybrid retrieval.
 
-Model revisions, dataset versions, hardware, execution settings, and measurement procedures will be recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results will be published only after the experiments have been executed.
+The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json).
 
 ## Scope boundaries
 
 The core tutorial starts with one model, CPU inference, a small document corpus, and no more than three frontend screens. It deliberately excludes databases, authentication, administration, RAG, chatbots, fine-tuning, GPU acceleration, and enterprise infrastructure.
 
-Additional models such as BGE-small and E5-small, hybrid retrieval, and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial.
+Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy is implemented; it is not a production search platform.
 
-## Planned repository layout
+## Repository layout
 
 ```text
 semanticbench-rs/

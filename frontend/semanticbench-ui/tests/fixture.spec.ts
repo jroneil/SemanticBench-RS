@@ -23,6 +23,50 @@ const result = (method: string, id = "CAL-002") => ({
     total_ms: 3,
   },
 });
+const hybridResult = (id = "QIN-001") => ({
+  query: "SPEC-482",
+  method: "hybrid",
+  top_k: 5,
+  returned_count: 1,
+  score_meaning: "RRF score (k=60, higher is better)",
+  identifier: {
+    mode: "identifier_only",
+    identifiers: ["SPEC-482"],
+    found: true,
+    message: null,
+  },
+  results: [
+    {
+      rank: 1,
+      document_id: id,
+      passage_id: `${id}:0`,
+      title: "Incoming Dimensional Inspection",
+      passage_text: "Measure received shafts against drawing SPEC-482.",
+      score: 0.0328,
+      identifier_match: true,
+      semantic_rank: 3,
+      bm25_rank: 1,
+    },
+  ],
+  timings: {
+    query_processing_ms: 1,
+    query_embedding_ms: 2,
+    ranking_ms: 0.1,
+    total_ms: 3,
+  },
+});
+const missingHybrid = (query = "SPEC-452") => ({
+  ...hybridResult(),
+  query,
+  returned_count: 0,
+  identifier: {
+    mode: "identifier_only",
+    identifiers: [query],
+    found: false,
+    message: `No exact identifier match for ${query} in the indexed collection.`,
+  },
+  results: [],
+});
 async function mock(page: Page) {
   await page.route("**/api/backend/**", async (route) => {
     const url = new URL(route.request().url());
@@ -44,7 +88,7 @@ async function mock(page: Page) {
         dataset_id: "synthetic",
         document_count: 1,
         passage_count: 1,
-        methods: ["semantic", "bm25"],
+        methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
         index_format_versions: { semantic: 1, bm25: 1 },
       };
@@ -63,6 +107,15 @@ async function mock(page: Page) {
         bm25: result("bm25"),
         total_ms: 5,
       };
+    else if (path === "search/compare-all")
+      value = {
+        query: "SPEC-482",
+        semantic: result("semantic", "QIN-001"),
+        bm25: result("bm25", "QIN-001"),
+        hybrid: hybridResult(),
+        total_ms: 5,
+      };
+    else if (path === "search/hybrid") value = hybridResult();
     else if (path === "search/semantic") value = result("semantic");
     else if (path === "search/bm25") value = result("bm25");
     else return route.fulfill({ status: 404, json: { error: "not found" } });
@@ -202,4 +255,74 @@ test("empty comparison defines zero overlap", async ({ page }) => {
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("0 shared of 0 unique documents")).toBeVisible();
   await expect(page.getByText(/0% \(both empty\)/)).toBeVisible();
+});
+test("hybrid identifier indicators and compare-all columns", async ({ page }) => {
+  let posted: Record<string, unknown> | undefined;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/search/hybrid"))
+      posted = request.postDataJSON();
+  });
+  await page.getByLabel("SEARCH METHOD").selectOption("hybrid");
+  await page.getByLabel("SEARCH QUERY").fill("SPEC-482");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("QIN-001");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("Exact identifier match: SPEC-482");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("EXACT ID");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("Semantic rank 3 · BM25 rank 1");
+  expect(posted).toEqual({ query: "SPEC-482", top_k: 5 });
+  await page.getByLabel("SEARCH METHOD").selectOption("compare-all");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "BM25 results" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Semantic ↔ BM25: 1 shared of 1 unique documents"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Semantic ↔ Hybrid: 1 shared of 1 unique documents"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("BM25 ↔ Hybrid: 1 shared of 1 unique documents"),
+  ).toBeVisible();
+});
+test("missing identifier keeps semantic results visible", async ({ page }) => {
+  await page.route("**/api/backend/search/compare-all", (route) =>
+    route.fulfill({
+      json: {
+        query: "SPEC-452",
+        semantic: { ...result("semantic"), query: "SPEC-452" },
+        bm25: { ...result("bm25"), query: "SPEC-452" },
+        hybrid: missingHybrid(),
+        total_ms: 5,
+      },
+    }),
+  );
+  await page.getByLabel("SEARCH METHOD").selectOption("compare-all");
+  await page.getByLabel("SEARCH QUERY").fill("SPEC-452");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toContainText("CAL-002");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("No exact identifier match for SPEC-452");
+  await expect(
+    page
+      .getByRole("region", { name: "Hybrid results" })
+      .locator(".result-card"),
+  ).toHaveCount(0);
 });

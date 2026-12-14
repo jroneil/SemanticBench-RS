@@ -132,3 +132,95 @@ test("real backend comparison, examples, documents and mobile", async ({
     fullPage: true,
   });
 });
+test("hybrid identifier constraints through compare-all and hybrid-only", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const evidence = resolve(process.cwd(), "../../docs/screenshots");
+  mkdirSync(evidence, { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.getByText("Backend ready")).toBeVisible();
+
+  await page.getByLabel("SEARCH METHOD").selectOption("compare-all");
+  await page.getByLabel("SEARCH QUERY").fill("SPEC-482");
+  const comparison = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/backend/search/compare-all") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const comparisonBody = await (await comparison).json();
+  expect(comparisonBody.hybrid.identifier.mode).toBe("identifier_only");
+  expect(comparisonBody.hybrid.identifier.found).toBe(true);
+  expect(comparisonBody.hybrid.results[0].document_id).toBe("QIN-001");
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "BM25 results" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Semantic results" })
+      .locator(".result-card")
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("QIN-001");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("EXACT ID");
+  await page.screenshot({
+    path: resolve(evidence, "chapter-09-compare-all.png"),
+    fullPage: true,
+  });
+
+  await page.getByLabel("SEARCH QUERY").fill("SPEC-452");
+  const missing = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/backend/search/compare-all") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const missingBody = await (await missing).json();
+  expect(missingBody.hybrid.results).toHaveLength(0);
+  expect(missingBody.hybrid.identifier.found).toBe(false);
+  await expect(
+    page
+      .getByRole("region", { name: "Semantic results" })
+      .locator(".result-card")
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("No exact identifier match for SPEC-452");
+  await expect(
+    page
+      .getByRole("region", { name: "Hybrid results" })
+      .locator(".result-card"),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: resolve(evidence, "chapter-09-missing-identifier.png"),
+    fullPage: true,
+  });
+
+  await page.getByLabel("SEARCH METHOD").selectOption("hybrid");
+  await page.getByLabel("SEARCH QUERY").fill("CAL-SPEC-17");
+  const hybridOnly = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/backend/search/hybrid") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const hybridBody = await (await hybridOnly).json();
+  expect(hybridBody.identifier.mode).toBe("identifier_only");
+  expect(hybridBody.results[0].document_id).toBe("CAL-003");
+  await expect(
+    page.getByRole("region", { name: "Hybrid results" }),
+  ).toContainText("CAL-003");
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toHaveCount(0);
+});

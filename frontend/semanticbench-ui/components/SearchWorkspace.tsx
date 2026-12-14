@@ -5,16 +5,29 @@ import {
   api,
   overlap,
   type Comparison,
+  type ComparisonAll,
   type Document,
   type DocumentSummary,
   type Health,
+  type HybridResult,
+  type HybridSearchResponse,
   type Info,
   type Method,
   type SearchResponse,
   type SearchResult,
 } from "@/lib/api";
 
-type SearchData = SearchResponse | Comparison;
+type SearchData =
+  | SearchResponse
+  | HybridSearchResponse
+  | Comparison
+  | ComparisonAll;
+type ResultsResponse = SearchResponse | HybridSearchResponse;
+type AnyResult = SearchResult | HybridResult;
+interface Peer {
+  title: string;
+  response: ResultsResponse;
+}
 const examples = [
   {
     group: "Semantic paraphrases",
@@ -36,8 +49,25 @@ const examples = [
   },
   {
     group: "Exact identifiers",
-    description: "Parts, equipment and document IDs",
-    queries: ["SPEC-482", "PX-482", "T-118", "CAL-002"],
+    description: "Parts, equipment, document and compound IDs",
+    queries: [
+      "SPEC-482",
+      "PX-482",
+      "T-118",
+      "CAL-002",
+      "CAL-SPEC-17",
+      "G-204",
+    ],
+  },
+  {
+    group: "Identifier not found",
+    description: "Verify that no exact match is claimed",
+    queries: ["SPEC-452"],
+  },
+  {
+    group: "Mixed identifier and meaning",
+    description: "An identifier constraint plus natural language",
+    queries: ["inspection requirements for SPEC-482"],
   },
   {
     group: "Unrelated query",
@@ -46,20 +76,36 @@ const examples = [
   },
 ];
 function isComparison(v: SearchData): v is Comparison {
-  return "semantic" in v;
+  return "semantic" in v && !("hybrid" in v);
+}
+function isComparisonAll(v: SearchData): v is ComparisonAll {
+  return "semantic" in v && "hybrid" in v;
+}
+function methodTitle(method: "semantic" | "bm25" | "hybrid") {
+  return method === "semantic"
+    ? "Semantic"
+    : method === "bm25"
+      ? "BM25"
+      : "Hybrid";
 }
 function ResultColumn({
   title,
   response,
-  other,
+  peers = [],
   open,
 }: {
   title: string;
-  response: SearchResponse;
-  other?: SearchResponse;
+  response: ResultsResponse;
+  peers?: Peer[];
   open: (id: string) => void;
 }) {
-  const otherIds = new Set(other?.results.map((x) => x.document_id));
+  const peerRows = peers.map((peer) => ({
+    ...peer,
+    byId: new Map(
+      peer.response.results.map((result) => [result.document_id, result.rank]),
+    ),
+  }));
+  const hybridResponse = response.method === "hybrid" ? response : null;
   return (
     <section className="result-column" aria-label={`${title} results`}>
       <div className="column-head">
@@ -74,43 +120,92 @@ function ResultColumn({
       <p className="column-meta">
         {response.method === "semantic"
           ? "Cosine similarity · local embeddings"
-          : "BM25 score · lexical matching"}{" "}
+          : response.method === "bm25"
+            ? "BM25 score · lexical matching"
+            : "RRF k=60 · semantic + BM25 ranks"}{" "}
         <span>· ranking {response.timings.ranking_ms.toFixed(2)} ms</span>
       </p>
+      {hybridResponse &&
+        hybridResponse.identifier.mode !== "none" &&
+        hybridResponse.identifier.found && (
+          <div className="identifier-note">
+            Exact identifier match:{" "}
+            {hybridResponse.identifier.identifiers.join(", ")}
+          </div>
+        )}
       {response.results.length === 0 ? (
-        <div className="empty-card">No results returned by {title}.</div>
+        <div className="empty-card">
+          {hybridResponse?.identifier.message ??
+            `No results returned by ${title}.`}
+        </div>
       ) : (
         <div className="cards">
-          {response.results.map((r: SearchResult) => (
-            <article className="result-card" key={r.passage_id}>
-              <div className="card-top">
-                <span className="rank">{String(r.rank).padStart(2, "0")}</span>
-                <span className="doc-id">{r.document_id}</span>
-                <span className="score">{r.score.toFixed(4)}</span>
-              </div>
-              <button
-                className="result-title"
-                onClick={() => open(r.document_id)}
-              >
-                {r.title} <span aria-hidden="true">↗</span>
-              </button>
-              <p>{r.passage_text}</p>
-              <div className="card-foot">
-                <span>PASSAGE {r.passage_id}</span>
-                {other && (
-                  <span
-                    className={
-                      otherIds.has(r.document_id) ? "shared" : "unique"
-                    }
-                  >
-                    {otherIds.has(r.document_id)
-                      ? `In both · other rank ${other.results.find((x) => x.document_id === r.document_id)?.rank}`
-                      : `Only ${title}`}
+          {(response.results as AnyResult[]).map((r) => {
+            const exact = hybridResponse
+              ? (r as HybridResult)
+              : null;
+            const presentPeers = peerRows.filter((peer) =>
+              peer.byId.has(r.document_id),
+            );
+            let overlapLabel = "";
+            if (peerRows.length === 1) {
+              const peer = peerRows[0];
+              overlapLabel = peer.byId.has(r.document_id)
+                ? `In both · other rank ${peer.byId.get(r.document_id)}`
+                : `Only ${title}`;
+            } else if (peerRows.length > 1) {
+              overlapLabel =
+                presentPeers.length === 0
+                  ? `Only ${title}`
+                  : `Also in ${presentPeers
+                      .map(
+                        (peer) =>
+                          `${peer.title} #${peer.byId.get(r.document_id)}`,
+                      )
+                      .join(" · ")}`;
+            }
+            return (
+              <article className="result-card" key={r.passage_id}>
+                <div className="card-top">
+                  <span className="rank">
+                    {String(r.rank).padStart(2, "0")}
                   </span>
+                  <span className="doc-id">{r.document_id}</span>
+                  {exact?.identifier_match && (
+                    <span className="identifier-badge">EXACT ID</span>
+                  )}
+                  <span className="score">
+                    {r.score.toFixed(response.method === "hybrid" ? 6 : 4)}
+                  </span>
+                </div>
+                <button
+                  className="result-title"
+                  onClick={() => open(r.document_id)}
+                >
+                  {r.title} <span aria-hidden="true">↗</span>
+                </button>
+                <p>{r.passage_text}</p>
+                {exact && (
+                  <div className="card-detail">
+                    Semantic rank {exact.semantic_rank ?? "—"} · BM25 rank{" "}
+                    {exact.bm25_rank ?? "—"}
+                  </div>
                 )}
-              </div>
-            </article>
-          ))}
+                <div className="card-foot">
+                  <span>PASSAGE {r.passage_id}</span>
+                  {overlapLabel && (
+                    <span
+                      className={
+                        presentPeers.length > 0 ? "shared" : "unique"
+                      }
+                    >
+                      {overlapLabel}
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
@@ -222,6 +317,23 @@ export default function SearchWorkspace() {
     data && isComparison(data)
       ? overlap(data.semantic.results, data.bm25.results)
       : null;
+  const comparedAll =
+    data && isComparisonAll(data)
+      ? [
+          {
+            label: "Semantic ↔ BM25",
+            value: overlap(data.semantic.results, data.bm25.results),
+          },
+          {
+            label: "Semantic ↔ Hybrid",
+            value: overlap(data.semantic.results, data.hybrid.results),
+          },
+          {
+            label: "BM25 ↔ Hybrid",
+            value: overlap(data.bm25.results, data.hybrid.results),
+          },
+        ]
+      : null;
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -303,14 +415,15 @@ export default function SearchWorkspace() {
                   <em>Compare the difference.</em>
                 </h1>
                 <p>
-                  Explore how semantic and keyword search retrieve the same
-                  collection of manufacturing documents.
+                  Explore how semantic, keyword and identifier-aware hybrid
+                  search retrieve the same collection of manufacturing
+                  documents.
                 </p>
               </div>
               <div className="dataset-note">
                 <div className="note-icon">⌁</div>
                 <div>
-                  <strong>One dataset. Two approaches.</strong>
+                  <strong>One dataset. Three approaches.</strong>
                   <p>
                     Compare rankings, inspect source passages, and see where
                     each method succeeds or falls short.
@@ -350,8 +463,10 @@ export default function SearchWorkspace() {
                       onChange={(e) => setMethod(e.target.value as Method)}
                     >
                       <option value="compare">Compare both</option>
+                      <option value="compare-all">Compare all three</option>
                       <option value="semantic">Semantic</option>
                       <option value="bm25">BM25</option>
+                      <option value="hybrid">Hybrid</option>
                     </select>
                   </label>
                   <label>
@@ -421,33 +536,80 @@ export default function SearchWorkspace() {
                         </small>
                       </div>
                     )}
+                    {comparedAll && (
+                      <div className="overlap">
+                        <span>RESULT OVERLAP</span>
+                        {comparedAll.map(({ label, value }) => (
+                          <strong key={label}>
+                            {label}: {value.shared.length} shared of{" "}
+                            {value.union} unique documents
+                          </strong>
+                        ))}
+                        <small>
+                          Pairwise intersection ÷ union · descriptive, not
+                          accuracy
+                        </small>
+                      </div>
+                    )}
                     <div
                       className={
-                        isComparison(data)
+                        isComparisonAll(data)
+                          ? "result-grid three"
+                          : isComparison(data)
                           ? "result-grid"
                           : "result-grid single"
                       }
                     >
-                      {isComparison(data) ? (
+                      {isComparisonAll(data) ? (
                         <>
                           <ResultColumn
                             title="Semantic"
                             response={data.semantic}
-                            other={data.bm25}
+                            peers={[
+                              { title: "BM25", response: data.bm25 },
+                              { title: "Hybrid", response: data.hybrid },
+                            ]}
                             open={open}
                           />
                           <ResultColumn
                             title="BM25"
                             response={data.bm25}
-                            other={data.semantic}
+                            peers={[
+                              { title: "Semantic", response: data.semantic },
+                              { title: "Hybrid", response: data.hybrid },
+                            ]}
+                            open={open}
+                          />
+                          <ResultColumn
+                            title="Hybrid"
+                            response={data.hybrid}
+                            peers={[
+                              { title: "Semantic", response: data.semantic },
+                              { title: "BM25", response: data.bm25 },
+                            ]}
+                            open={open}
+                          />
+                        </>
+                      ) : isComparison(data) ? (
+                        <>
+                          <ResultColumn
+                            title="Semantic"
+                            response={data.semantic}
+                            peers={[{ title: "BM25", response: data.bm25 }]}
+                            open={open}
+                          />
+                          <ResultColumn
+                            title="BM25"
+                            response={data.bm25}
+                            peers={[
+                              { title: "Semantic", response: data.semantic },
+                            ]}
                             open={open}
                           />
                         </>
                       ) : (
                         <ResultColumn
-                          title={
-                            data.method === "semantic" ? "Semantic" : "BM25"
-                          }
+                          title={methodTitle(data.method)}
                           response={data}
                           open={open}
                         />
@@ -484,7 +646,8 @@ export default function SearchWorkspace() {
                 <div className="disclaimer">
                   ⓘ{" "}
                   <span>
-                    Scores use different scales and are not confidence levels.
+                    Scores use different scales, including rank-fusion scores,
+                    and are not confidence levels.
                   </span>
                 </div>
               </aside>
@@ -564,8 +727,9 @@ export default function SearchWorkspace() {
             </h1>
             <p>
               Semantic search uses local neural inference. BM25 uses traditional
-              mathematical information retrieval. Both retrieve existing
-              content; neither generates answers.
+              mathematical information retrieval. Hybrid search fuses semantic
+              and BM25 ranks with exact identifier constraints. None of them
+              generates answers.
             </p>
             {info ? (
               <dl className="info-grid">
@@ -578,6 +742,7 @@ export default function SearchWorkspace() {
                   Documents: info.document_count,
                   Passages: info.passage_count,
                   Methods: info.methods.join(", "),
+                  "Hybrid strategy": "RRF k=60 + exact identifier constraint",
                   "BM25 k1 / b": `${info.bm25_parameters.k1} / ${info.bm25_parameters.b}`,
                   "Index versions": `semantic ${info.index_format_versions.semantic} · BM25 ${info.index_format_versions.bm25}`,
                   Readiness: ready ? "Ready" : "Unavailable",
