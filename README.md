@@ -50,6 +50,8 @@ npm run dev
 
 Open <http://localhost:3000>. Both terminals must remain running. Keep the backend on its default port 8080 unless it is occupied; if you use `PORT=18080`, start Next.js with `BACKEND_URL=http://127.0.0.1:18080`. `BACKEND_URL` is a server-side variable, not a browser variable. For an optimized frontend build, stop development mode and run `npm run build` followed by `BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start` in `frontend/semanticbench-ui`.
 
+The `18080` backend and `13000` frontend ports in the automated integration-testing instructions are test ports, not the normal application defaults.
+
 Check backend readiness:
 
 ```sh

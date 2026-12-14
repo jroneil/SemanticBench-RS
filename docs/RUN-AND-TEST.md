@@ -260,13 +260,13 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin 
 
 Required variables: `HF_HOME` and `HF_HUB_OFFLINE=1` (after the model is cached). The default port is 8080; set `PORT=18080` before the command if 8080 is occupied.
 
-Expected startup message (timings vary; with defaults the address ends in `:8080`):
+Expected startup message (timings vary; with defaults the final address ends in `:8080`):
 
 ```text
-startup: model 120.30 ms; indexes 225.17 ms; total 345.73 ms; listening 127.0.0.1:18080
+startup: model <milliseconds> ms; indexes <milliseconds> ms; total <milliseconds> ms; listening 127.0.0.1:<port>
 ```
 
-The verification run used `127.0.0.1:18080` because port 8080 was occupied on that machine. With the default configuration the line reads `listening 127.0.0.1:8080`. The process stays in the foreground; `Ctrl-C` stops it gracefully.
+The default port is 8080. The automated integration procedure in Section I deliberately uses 18080; use that port only when the backend was started with `PORT=18080` and the frontend has a matching `BACKEND_URL`. The process stays in the foreground; `Ctrl-C` stops it gracefully.
 
 Verify readiness:
 

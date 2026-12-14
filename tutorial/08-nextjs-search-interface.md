@@ -141,7 +141,7 @@ npm run lint
 npm run build
 ```
 
-The browser tests need running servers and are covered by the complete three-terminal procedure in [docs/RUN-AND-TEST.md](../docs/RUN-AND-TEST.md): `npm run test:fixtures` needs a Next.js server, while `npm run test:integration` needs the Rust backend on 18080 and Next.js on 13000 with `BACKEND_URL=http://127.0.0.1:18080`. The recorded Chapter 8 verification used backend 18080 and frontend 13000 because port 8080 was occupied. This is a local educational tool, not a public service.
+The browser tests need running servers and are covered by the complete three-terminal procedure in [docs/RUN-AND-TEST.md](../docs/RUN-AND-TEST.md): `npm run test:fixtures` needs a Next.js server, while `npm run test:integration` needs the Rust backend on 18080 and Next.js on 13000 with `BACKEND_URL=http://127.0.0.1:18080`. Those are test ports, not the normal application defaults of 8080 and 3000. The recorded Chapter 8 verification also used 18080 and 13000 because port 8080 was occupied on that machine. This is a local educational tool, not a public service.
 
 ## Same-origin proxy and API contracts
 
