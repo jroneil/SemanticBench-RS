@@ -32,7 +32,7 @@ Success means a reader can follow the tutorial, understand the implementation, a
 | Model retrieval | hf-hub |
 | Tokenization | Hugging Face Tokenizers |
 | Reference implementation | Python, sentence-transformers |
-| Keyword retrieval | Tantivy / BM25 |
+| Keyword retrieval | Native Rust BM25 |
 | Semantic retrieval | In-memory cosine similarity |
 | Data | Small local text, Markdown, or JSON fixtures |
 | Local deployment | Docker Compose, after native execution works |

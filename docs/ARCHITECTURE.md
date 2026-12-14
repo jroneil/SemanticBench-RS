@@ -8,7 +8,7 @@ flowchart TD
   HF[Hugging Face Hub] --> Cache[Local model cache]
   Cache --> Candle[Rust Candle inference]
   Corpus[Local JSON corpus] --> Candle
-  Corpus --> BM25[Tantivy BM25]
+  Corpus --> BM25[Native Rust BM25]
   Candle --> Vectors[In-memory vectors]
   Vectors --> API[Axum API]
   BM25 --> API

@@ -1,0 +1,15 @@
+{
+  "dataset_id": "synthetic-manufacturing-v1",
+  "description": "Exploratory qualitative judgments assigned from source descriptions before the Chapter 6 runs; not a replacement for the original labels or a validated evaluation set.",
+  "queries": [
+    {"text":"equipment giving incorrect readings","relevant_document_ids":["CAL-001","CAL-002"]},
+    {"text":"how to handle defective incoming material","relevant_document_ids":["SUP-004","NCR-001","NCR-002"]},
+    {"text":"vendor sent us bad parts","relevant_document_ids":["SUP-004","NCR-001","RCV-001"]},
+    {"text":"calibration failure","relevant_document_ids":["CAL-002"]},
+    {"text":"SPEC-482","relevant_document_ids":["QIN-001"]},
+    {"text":"PX-482","relevant_document_ids":["RCV-002"]},
+    {"text":"T-118","relevant_document_ids":["CAL-004"]},
+    {"text":"CAL-002","relevant_document_ids":["CAL-002"]},
+    {"text":"how to cook pasta","relevant_document_ids":[]}
+  ]
+}

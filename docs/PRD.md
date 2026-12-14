@@ -1,6 +1,6 @@
 # SemanticBench-RS — Project requirements
 
-Status: Chapters 1–5 complete; CPU inference, parity checks and local semantic retrieval are implemented. BM25, API, UI and formal evaluation remain planned.
+Status: Chapters 1–6 complete; CPU inference, parity checks, semantic retrieval and native BM25 are implemented. API, UI and formal evaluation remain planned.
 
 ## Purpose
 Teach developers how to obtain Hugging Face models, execute embeddings locally in Rust with Candle, and evaluate retrieval against BM25. The public tutorial is the primary deliverable; the application is its reference implementation.
@@ -12,7 +12,7 @@ Developers familiar with APIs but new to ML inference should be able to reproduc
 - One model: sentence-transformers/all-MiniLM-L6-v2, pinned to a verified revision.
 - CPU inference, Python reference fixtures, Rust numerical parity tests.
 - Small synthetic manufacturing corpus with labeled queries, including paraphrases, exact identifiers and irrelevant distractors.
-- In-memory cosine retrieval and Tantivy BM25 over identical retrieval units.
+- In-memory cosine retrieval and native Rust BM25 over identical retrieval units.
 - Axum API and Next.js UI: search comparison, benchmark results, model information (at most three screens).
 - Markdown tutorial, reproducible commands and measured results; public dataset and Docker Space as publication goals.
 

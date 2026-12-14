@@ -1,0 +1,217 @@
+//! Model-independent, exact BM25 keyword retrieval over document text.
+use crate::{search::Corpus, Result};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs, io,
+    path::Path,
+};
+
+fn invalid(s: &str) -> Box<dyn std::error::Error + Send + Sync> {
+    io::Error::new(io::ErrorKind::InvalidData, s.to_owned()).into()
+}
+pub const TOKENIZER: &str = "unicode-alphanumeric-lowercase-internal-ascii-hyphen-v1";
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Parameters {
+    pub k1: f64,
+    pub b: f64,
+}
+impl Default for Parameters {
+    fn default() -> Self {
+        Self { k1: 1.2, b: 0.75 }
+    }
+}
+impl Parameters {
+    pub fn validate(self) -> Result<()> {
+        if !self.k1.is_finite()
+            || self.k1 < 0.0
+            || !self.b.is_finite()
+            || !(0.0..=1.0).contains(&self.b)
+        {
+            return Err(invalid("BM25 requires finite k1 >= 0 and 0 <= b <= 1"));
+        }
+        Ok(())
+    }
+}
+/// Lowercase Unicode alphanumeric runs; preserve ASCII hyphens only between alphanumerics.
+pub fn tokenize(text: &str) -> Vec<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = Vec::new();
+    let mut word = String::new();
+    for (i, c) in chars.iter().copied().enumerate() {
+        if c.is_alphanumeric() {
+            word.extend(c.to_lowercase());
+        } else if c == '-'
+            && i > 0
+            && i + 1 < chars.len()
+            && chars[i - 1].is_alphanumeric()
+            && chars[i + 1].is_alphanumeric()
+        {
+            word.push(c);
+        } else if !word.is_empty() {
+            out.push(std::mem::take(&mut word));
+        }
+    }
+    if !word.is_empty() {
+        out.push(word);
+    }
+    out
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Passage {
+    pub document_id: String,
+    pub title: String,
+    pub passage_id: String,
+    pub ordinal: usize,
+    pub text: String,
+    pub length: usize,
+    pub frequencies: BTreeMap<String, usize>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Posting {
+    pub passage: usize,
+    pub frequency: usize,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Index {
+    pub format_version: u32,
+    pub dataset_id: String,
+    pub fingerprint: String,
+    pub tokenizer: String,
+    pub parameters: Parameters,
+    pub document_count: usize,
+    pub passages: Vec<Passage>,
+    pub document_frequencies: BTreeMap<String, usize>,
+    pub inverted_index: BTreeMap<String, Vec<Posting>>,
+    pub average_length: f64,
+}
+#[derive(Debug)]
+pub struct Hit<'a> {
+    pub passage: &'a Passage,
+    pub score: f64,
+}
+impl Index {
+    /// Current corpus has one semantic passage per document: index text only.
+    pub fn build(corpus: &Corpus, fingerprint: String, parameters: Parameters) -> Result<Self> {
+        parameters.validate()?;
+        crate::search::validate_corpus(corpus)?;
+        let mut passages = Vec::new();
+        let mut postings: BTreeMap<String, Vec<Posting>> = BTreeMap::new();
+        for (i, d) in corpus.documents.iter().enumerate() {
+            let words = tokenize(&d.text);
+            if words.is_empty() {
+                return Err(invalid("document has no searchable terms"));
+            }
+            let mut frequencies = BTreeMap::new();
+            for word in &words {
+                *frequencies.entry(word.clone()).or_insert(0) += 1;
+            }
+            for (term, &frequency) in &frequencies {
+                postings.entry(term.clone()).or_default().push(Posting {
+                    passage: i,
+                    frequency,
+                });
+            }
+            passages.push(Passage {
+                document_id: d.id.clone(),
+                title: d.title.clone(),
+                passage_id: format!("{}:0", d.id),
+                ordinal: 0,
+                text: d.text.clone(),
+                length: words.len(),
+                frequencies,
+            });
+        }
+        let document_frequencies = postings
+            .iter()
+            .map(|(term, p)| (term.clone(), p.len()))
+            .collect();
+        let average_length =
+            passages.iter().map(|p| p.length).sum::<usize>() as f64 / passages.len() as f64;
+        Ok(Self {
+            format_version: 1,
+            dataset_id: corpus.dataset_id.clone(),
+            fingerprint,
+            tokenizer: TOKENIZER.into(),
+            parameters,
+            document_count: corpus.documents.len(),
+            passages,
+            document_frequencies,
+            inverted_index: postings,
+            average_length,
+        })
+    }
+    pub fn save(&self, path: &Path) -> Result<()> {
+        if let Some(p) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            fs::create_dir_all(p)?;
+        }
+        fs::write(path, serde_json::to_vec(self)?)?;
+        Ok(())
+    }
+    pub fn load(
+        path: &Path,
+        corpus: &Corpus,
+        fingerprint: &str,
+        parameters: Parameters,
+    ) -> Result<Self> {
+        let index: Self = serde_json::from_slice(&fs::read(path)?)?;
+        let expected = Self::build(corpus, fingerprint.to_owned(), parameters)?;
+        if index != expected {
+            return Err(invalid(
+                "stale, malformed, or incompatible BM25 index; rebuild it",
+            ));
+        }
+        Ok(index)
+    }
+    pub fn search<'a>(&'a self, query: &str, k: usize) -> Result<Vec<Hit<'a>>> {
+        self.parameters.validate()?;
+        if self.passages.is_empty()
+            || !self.average_length.is_finite()
+            || self.average_length <= 0.0
+        {
+            return Err(invalid("empty or invalid BM25 index"));
+        }
+        let terms: BTreeSet<String> = tokenize(query).into_iter().collect();
+        if terms.is_empty() {
+            return Err(invalid("query has no searchable terms"));
+        }
+        let mut scores = vec![0.0; self.passages.len()];
+        for term in terms {
+            if let Some(postings) = self.inverted_index.get(&term) {
+                let df = *self
+                    .document_frequencies
+                    .get(&term)
+                    .ok_or_else(|| invalid("missing document frequency"))?;
+                let idf =
+                    (1.0 + (self.passages.len() as f64 - df as f64 + 0.5) / (df as f64 + 0.5)).ln();
+                for posting in postings {
+                    let p = self
+                        .passages
+                        .get(posting.passage)
+                        .ok_or_else(|| invalid("invalid posting"))?;
+                    let tf = posting.frequency as f64;
+                    let denom = tf
+                        + self.parameters.k1
+                            * (1.0 - self.parameters.b
+                                + self.parameters.b * p.length as f64 / self.average_length);
+                    scores[posting.passage] += idf * tf * (self.parameters.k1 + 1.0) / denom;
+                }
+            }
+        }
+        let mut hits: Vec<_> = self
+            .passages
+            .iter()
+            .zip(scores)
+            .filter(|(_, s)| *s > 0.0)
+            .map(|(passage, score)| Hit { passage, score })
+            .collect();
+        hits.sort_by(|a, b| {
+            b.score
+                .total_cmp(&a.score)
+                .then_with(|| a.passage.document_id.cmp(&b.passage.document_id))
+                .then_with(|| a.passage.ordinal.cmp(&b.passage.ordinal))
+        });
+        hits.truncate(k);
+        Ok(hits)
+    }
+}

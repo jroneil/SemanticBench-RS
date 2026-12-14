@@ -2,7 +2,7 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–5 complete. Formal retrieval benchmarks are not yet available.
+> Project status: Chapters 1–6 complete. Formal retrieval benchmarks are not yet available.
 
 ## About
 
@@ -38,7 +38,7 @@ The evaluation will also include exact identifiers, part numbers, and specificat
 | Tokenization | Hugging Face Tokenizers |
 | Reference implementation | Python, sentence-transformers |
 | Initial model | sentence-transformers/all-MiniLM-L6-v2 |
-| Keyword retrieval | Tantivy / BM25 |
+| Keyword retrieval | Native Rust BM25 |
 | Semantic retrieval | In-memory cosine similarity |
 | Data | Local text, Markdown, or JSON fixtures |
 | Packaging | Docker Compose (later chapter) |
@@ -68,7 +68,7 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 | 03 | [Rust and Candle inference](tutorial/03-rust-candle-inference.md) | Complete |
 | 04 | [Embedding correctness and parity](tutorial/04-embedding-correctness-and-parity.md) | Complete |
 | 05 | [Semantic search](tutorial/05-semantic-document-search.md) | Complete |
-| 06 | BM25 keyword search | Planned |
+| 06 | [BM25 keyword search](tutorial/06-bm25-keyword-search.md) | Complete |
 | 07 | Axum REST API | Planned |
 | 08 | Next.js frontend | Planned |
 | 09 | Retrieval evaluation and benchmarks | Planned |

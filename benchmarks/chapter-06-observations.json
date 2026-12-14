@@ -1,0 +1,618 @@
+{
+  "dataset_id": "synthetic-manufacturing-v1",
+  "fingerprint": "fnv1a64:6c3fb6484bcf9bab",
+  "equivalent_indexed_content": true,
+  "indexed_documents": 48,
+  "indexed_passages": 48,
+  "environment": {
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "architecture": "x86_64",
+    "rustc": "1.100.0",
+    "execution": "CPU release build, cached indexes; sequential single runs; offline"
+  },
+  "bm25": {
+    "parameters": {
+      "k1": 1.2,
+      "b": 0.75
+    },
+    "tokenization_policy": "unicode-alphanumeric-lowercase-internal-ascii-hyphen-v1",
+    "vocabulary_size": 415,
+    "index_size_bytes": 53040,
+    "index_creation_ms": 0.69,
+    "index_creation_scope": "build only, excludes source load and save",
+    "model_required": false
+  },
+  "limitations": "Exploratory synthetic examples and one timing per query; no controlled benchmark or general retrieval conclusion. BM25 returns only matching passages. Similarity and BM25 scores use different scales. Document IDs and titles are metadata and are not indexed by either method.",
+  "queries": [
+    {
+      "query": "equipment giving incorrect readings",
+      "relevant_document_ids": [
+        "CAL-001",
+        "CAL-002"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "CAL-002",
+            "title": "Calibration Failure Procedure",
+            "passage_id": "CAL-002:0",
+            "score": 0.5777
+          },
+          {
+            "document_id": "CAL-001",
+            "title": "Out-of-Tolerance Instrument Disposition",
+            "passage_id": "CAL-001:0",
+            "score": 0.502
+          },
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 0.3965
+          },
+          {
+            "document_id": "MNT-003",
+            "title": "Conveyor Belt Alignment",
+            "passage_id": "MNT-003:0",
+            "score": 0.3924
+          },
+          {
+            "document_id": "RCV-001",
+            "title": "Material Receiving Check",
+            "passage_id": "RCV-001:0",
+            "score": 0.3663
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 55.83,
+          "ranking": 0.03
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "CAL-002",
+            "title": "Calibration Failure Procedure",
+            "passage_id": "CAL-002:0",
+            "score": 3.0338
+          },
+          {
+            "document_id": "MNT-004",
+            "title": "Emergency Machine Repair",
+            "passage_id": "MNT-004:0",
+            "score": 2.965
+          },
+          {
+            "document_id": "SAF-002",
+            "title": "Chemical Spill Response",
+            "passage_id": "SAF-002:0",
+            "score": 2.895
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 0.89,
+          "search": 0.01
+        }
+      }
+    },
+    {
+      "query": "how to handle defective incoming material",
+      "relevant_document_ids": [
+        "SUP-004",
+        "NCR-001",
+        "NCR-002"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "SUP-004",
+            "title": "Supplier Material Rejection",
+            "passage_id": "SUP-004:0",
+            "score": 0.5229
+          },
+          {
+            "document_id": "NCR-004",
+            "title": "Rework Authorization",
+            "passage_id": "NCR-004:0",
+            "score": 0.497
+          },
+          {
+            "document_id": "CAPA-001",
+            "title": "Corrective Action Root Cause",
+            "passage_id": "CAPA-001:0",
+            "score": 0.4504
+          },
+          {
+            "document_id": "SUP-001",
+            "title": "Supplier Quality Review",
+            "passage_id": "SUP-001:0",
+            "score": 0.4323
+          },
+          {
+            "document_id": "NCR-003",
+            "title": "Scrap Disposition",
+            "passage_id": "NCR-003:0",
+            "score": 0.4292
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 65.49,
+          "ranking": 0.04
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "SUP-004",
+            "title": "Supplier Material Rejection",
+            "passage_id": "SUP-004:0",
+            "score": 5.1013
+          },
+          {
+            "document_id": "QIN-003",
+            "title": "Sampling Plan for Fasteners",
+            "passage_id": "QIN-003:0",
+            "score": 4.2241
+          },
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 3.8867
+          },
+          {
+            "document_id": "NCR-004",
+            "title": "Rework Authorization",
+            "passage_id": "NCR-004:0",
+            "score": 3.6507
+          },
+          {
+            "document_id": "INV-002",
+            "title": "First In First Out",
+            "passage_id": "INV-002:0",
+            "score": 3.3742
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 3.07,
+          "search": 0.04
+        }
+      }
+    },
+    {
+      "query": "vendor sent us bad parts",
+      "relevant_document_ids": [
+        "SUP-004",
+        "NCR-001",
+        "RCV-001"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "NCR-004",
+            "title": "Rework Authorization",
+            "passage_id": "NCR-004:0",
+            "score": 0.5115
+          },
+          {
+            "document_id": "QIN-002",
+            "title": "Final Visual Inspection",
+            "passage_id": "QIN-002:0",
+            "score": 0.5094
+          },
+          {
+            "document_id": "RCV-001",
+            "title": "Material Receiving Check",
+            "passage_id": "RCV-001:0",
+            "score": 0.4908
+          },
+          {
+            "document_id": "RCV-004",
+            "title": "Damaged Delivery",
+            "passage_id": "RCV-004:0",
+            "score": 0.4689
+          },
+          {
+            "document_id": "SUP-001",
+            "title": "Supplier Quality Review",
+            "passage_id": "SUP-001:0",
+            "score": 0.4579
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 75.72,
+          "ranking": 0.06
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "MNT-004",
+            "title": "Emergency Machine Repair",
+            "passage_id": "MNT-004:0",
+            "score": 2.965
+          },
+          {
+            "document_id": "QIN-002",
+            "title": "Final Visual Inspection",
+            "passage_id": "QIN-002:0",
+            "score": 2.895
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 1.38,
+          "search": 0.02
+        }
+      }
+    },
+    {
+      "query": "calibration failure",
+      "relevant_document_ids": [
+        "CAL-002"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "CAL-002",
+            "title": "Calibration Failure Procedure",
+            "passage_id": "CAL-002:0",
+            "score": 0.6197
+          },
+          {
+            "document_id": "CAL-001",
+            "title": "Out-of-Tolerance Instrument Disposition",
+            "passage_id": "CAL-001:0",
+            "score": 0.408
+          },
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 0.3792
+          },
+          {
+            "document_id": "MNT-003",
+            "title": "Conveyor Belt Alignment",
+            "passage_id": "MNT-003:0",
+            "score": 0.352
+          },
+          {
+            "document_id": "CAL-003",
+            "title": "Gauge G-204 Verification",
+            "passage_id": "CAL-003:0",
+            "score": 0.2925
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 55.21,
+          "ranking": 0.07
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 2.965
+          },
+          {
+            "document_id": "CAL-002",
+            "title": "Calibration Failure Procedure",
+            "passage_id": "CAL-002:0",
+            "score": 2.5893
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 1.31,
+          "search": 0.01
+        }
+      }
+    },
+    {
+      "query": "SPEC-482",
+      "relevant_document_ids": [
+        "QIN-001"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "RCV-002",
+            "title": "Receiving Part PX-482",
+            "passage_id": "RCV-002:0",
+            "score": 0.4215
+          },
+          {
+            "document_id": "CAL-003",
+            "title": "Gauge G-204 Verification",
+            "passage_id": "CAL-003:0",
+            "score": 0.4056
+          },
+          {
+            "document_id": "QIN-001",
+            "title": "Incoming Dimensional Inspection",
+            "passage_id": "QIN-001:0",
+            "score": 0.376
+          },
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 0.2807
+          },
+          {
+            "document_id": "WI-001",
+            "title": "Assembly Work Instruction",
+            "passage_id": "WI-001:0",
+            "score": 0.2562
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 58.71,
+          "ranking": 0.07
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "QIN-001",
+            "title": "Incoming Dimensional Inspection",
+            "passage_id": "QIN-001:0",
+            "score": 3.5602
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 1.52,
+          "search": 0.01
+        }
+      }
+    },
+    {
+      "query": "PX-482",
+      "relevant_document_ids": [
+        "RCV-002"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "RCV-002",
+            "title": "Receiving Part PX-482",
+            "passage_id": "RCV-002:0",
+            "score": 0.5924
+          },
+          {
+            "document_id": "QIN-001",
+            "title": "Incoming Dimensional Inspection",
+            "passage_id": "QIN-001:0",
+            "score": 0.2953
+          },
+          {
+            "document_id": "CAL-003",
+            "title": "Gauge G-204 Verification",
+            "passage_id": "CAL-003:0",
+            "score": 0.2468
+          },
+          {
+            "document_id": "WI-001",
+            "title": "Assembly Work Instruction",
+            "passage_id": "WI-001:0",
+            "score": 0.2283
+          },
+          {
+            "document_id": "NCR-003",
+            "title": "Scrap Disposition",
+            "passage_id": "NCR-003:0",
+            "score": 0.2084
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 80.43,
+          "ranking": 0.07
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "RCV-002",
+            "title": "Receiving Part PX-482",
+            "passage_id": "RCV-002:0",
+            "score": 3.5602
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 2.1,
+          "search": 0.02
+        }
+      }
+    },
+    {
+      "query": "T-118",
+      "relevant_document_ids": [
+        "CAL-004"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 0.4516
+          },
+          {
+            "document_id": "CAL-003",
+            "title": "Gauge G-204 Verification",
+            "passage_id": "CAL-003:0",
+            "score": 0.2917
+          },
+          {
+            "document_id": "RCV-002",
+            "title": "Receiving Part PX-482",
+            "passage_id": "RCV-002:0",
+            "score": 0.2173
+          },
+          {
+            "document_id": "RCV-001",
+            "title": "Material Receiving Check",
+            "passage_id": "RCV-001:0",
+            "score": 0.1988
+          },
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 0.1933
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 69.53,
+          "ranking": 0.08
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 3.4741
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 1.79,
+          "search": 0.02
+        }
+      }
+    },
+    {
+      "query": "CAL-002",
+      "relevant_document_ids": [
+        "CAL-002"
+      ],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "CAL-003",
+            "title": "Gauge G-204 Verification",
+            "passage_id": "CAL-003:0",
+            "score": 0.293
+          },
+          {
+            "document_id": "RCV-002",
+            "title": "Receiving Part PX-482",
+            "passage_id": "RCV-002:0",
+            "score": 0.2745
+          },
+          {
+            "document_id": "CAL-004",
+            "title": "Thermometer Calibration",
+            "passage_id": "CAL-004:0",
+            "score": 0.2391
+          },
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 0.2363
+          },
+          {
+            "document_id": "RCV-001",
+            "title": "Material Receiving Check",
+            "passage_id": "RCV-001:0",
+            "score": 0.2129
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 68.88,
+          "ranking": 0.05
+        }
+      },
+      "bm25": {
+        "rankings": [],
+        "timing_ms": {
+          "index_load_and_validation": 1.63,
+          "search": 0.0
+        }
+      }
+    },
+    {
+      "query": "how to cook pasta",
+      "relevant_document_ids": [],
+      "semantic": {
+        "rankings": [
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 0.141
+          },
+          {
+            "document_id": "WI-004",
+            "title": "Cleaning Before Assembly",
+            "passage_id": "WI-004:0",
+            "score": 0.1209
+          },
+          {
+            "document_id": "TRN-003",
+            "title": "Training Record Review",
+            "passage_id": "TRN-003:0",
+            "score": 0.1064
+          },
+          {
+            "document_id": "SAF-001",
+            "title": "Lockout Tagout Safety",
+            "passage_id": "SAF-001:0",
+            "score": 0.1008
+          },
+          {
+            "document_id": "TRN-002",
+            "title": "Operator Qualification",
+            "passage_id": "TRN-002:0",
+            "score": 0.1
+          }
+        ],
+        "timing_ms": {
+          "query_embedding": 97.31,
+          "ranking": 0.03
+        }
+      },
+      "bm25": {
+        "rankings": [
+          {
+            "document_id": "RCV-003",
+            "title": "Raw Material Certificates",
+            "passage_id": "RCV-003:0",
+            "score": 1.8738
+          },
+          {
+            "document_id": "SAF-004",
+            "title": "Emergency Evacuation",
+            "passage_id": "SAF-004:0",
+            "score": 1.7568
+          },
+          {
+            "document_id": "CAPA-002",
+            "title": "Corrective Action Effectiveness",
+            "passage_id": "CAPA-002:0",
+            "score": 1.4305
+          },
+          {
+            "document_id": "CAPA-003",
+            "title": "Customer Complaint Investigation",
+            "passage_id": "CAPA-003:0",
+            "score": 1.395
+          },
+          {
+            "document_id": "CAPA-004",
+            "title": "Preventive Action Review",
+            "passage_id": "CAPA-004:0",
+            "score": 1.395
+          }
+        ],
+        "timing_ms": {
+          "index_load_and_validation": 1.42,
+          "search": 0.02
+        }
+      }
+    }
+  ]
+}
