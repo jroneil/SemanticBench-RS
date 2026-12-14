@@ -30,6 +30,74 @@ python3 -m pip --python reference-python/.venv/bin/python install --extra-index-
 
 Alternatively, install your distribution's Python venv support using its instructions. The first run needs network access; the public model requires no token. Once cached, set `HF_HUB_OFFLINE=1` to prevent network access.
 
+## Your First Local Hugging Face Model
+
+After completing the setup above, try this small example from [simple.py](../reference-python/simple.py):
+
+```python
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer(
+    "sentence-transformers/all-MiniLM-L6-v2",
+    device="cpu"
+)
+
+sentences = [
+    "The machine needs maintenance.",
+    "The equipment requires servicing.",
+    "The dog is playing outside."
+]
+
+embeddings = model.encode(
+    sentences,
+    normalize_embeddings=True
+)
+
+print("Embedding dimensions:", embeddings.shape)
+
+print("\nFirst five values:")
+print(embeddings[0][:5])
+
+print("\nCosine similarity:")
+print(embeddings @ embeddings.T)
+```
+
+Run it from the repository root using the existing virtual environment and the `HF_HOME` setting from setup:
+
+```sh
+reference-python/.venv/bin/python reference-python/simple.py
+```
+
+On the first run, `SentenceTransformer` finds the public model on the Hugging Face Hub and automatically downloads the files it needs. By default the Hub caches model files under `~/.cache/huggingface/hub`; the setup above sets `HF_HOME`, so this chapter uses `reference-python/.cache/huggingface/hub` instead. Later runs reuse cached files; an online run may still check the Hub for an updated revision. `device="cpu"` runs inference locally on your computer's CPU after the files are loaded. It does not send the sentences to a hosted inference service.
+
+Each sentence becomes a 384-dimensional embedding: a list of 384 numbers representing the model's learned description of the sentence. The individual numbers are not simple labels; together, they locate the sentence in a space learned during training. `normalize_embeddings=True` makes each vector have length one, so `embeddings @ embeddings.T` calculates all pairwise cosine similarities as dot products. The model is trained to place related meanings in similar directions, so similar sentences often receive higher scores, though this is not guaranteed.
+
+The actual output below was observed on the Chapter 2 development environment with one OpenMP thread. The loading progress and Hub status messages are omitted; small numerical differences may occur on other systems.
+
+```text
+Embedding dimensions: (3, 384)
+
+First five values:
+[-0.052898    0.02143855  0.06014181  0.01871132 -0.01763036]
+
+Cosine similarity:
+[[1.         0.6569412  0.09155612]
+ [0.6569412  1.0000005  0.0207254 ]
+ [0.09155612 0.0207254  0.9999999 ]]
+```
+
+Rows and columns follow the order of the three sentences. The two maintenance sentences scored `0.6569412`; the first sentence and the dog sentence scored `0.09155612`. Each diagonal compares a sentence with itself and is approximately one; rounding can put it slightly above or below one.
+
+Once the model is cached, demonstrate local execution without a Hub connection:
+
+```sh
+HF_HUB_OFFLINE=1 reference-python/.venv/bin/python reference-python/simple.py
+```
+
+The offline run succeeded and printed the same numerical output shown above. It also reported that offline mode was enabled and it was using a cached commit hash. Offline execution requires the necessary model files and revision information to have been cached beforehand; it cannot perform the initial download.
+
+This example deliberately omits a model revision, so an online first run can use a newer version of the model. The reference implementation below pins an immutable revision, records tokenizer settings and full vectors, and provides tests and fixtures for reproducibility and the upcoming Rust numerical parity work. The simple example does not establish parity.
+
 ## Load and encode
 
 The complete runnable program is [reference.py](../reference-python/reference.py). Its central steps are small:
