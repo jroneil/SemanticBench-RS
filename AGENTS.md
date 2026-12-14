@@ -116,7 +116,7 @@ If model compatibility is uncertain, perform a minimal compatibility experiment 
 
 ## 8. Retrieval and benchmark methodology
 
-Use a small, versioned, publicly shareable corpus. Start with approximately 30–50 short synthetic manufacturing documents and 20–30 labeled queries; adjust only when justified by learning objectives.
+Use a small, versioned, publicly shareable corpus. Start with approximately 50–100 short synthetic manufacturing documents and 20–30 labeled queries; adjust only when justified by learning objectives.
 
 Include exact identifiers, ordinary keyword queries, paraphrases with low lexical overlap, ambiguous queries, and irrelevant distractor documents. Include cases where BM25 is expected to outperform semantic retrieval. Do not construct a benchmark solely to favor embeddings.
 
@@ -153,8 +153,10 @@ semanticbench-rs/
   LICENSE
   backend/
   frontend/
+    semanticbench-ui/
   reference-python/
   datasets/
+  docs/
   benchmarks/
   tutorial/
 ```
@@ -180,7 +182,7 @@ Run relevant formatting, linting, build, and test commands for each changed laye
 
 The intended public deliverables are a GitHub repository, Markdown tutorial, consolidated downloadable tutorial document, Hugging Face dataset, and a Hugging Face Space.
 
-MIT is the proposed source-code license, subject to owner approval. Model weights, datasets, and third-party materials retain their own licenses. Verify and document redistribution requirements; prefer downloading pinned weights rather than committing them to Git.
+The repository contains an MIT license; public release is subject to owner approval. Model weights, datasets, and third-party materials retain their own licenses. Verify and document redistribution requirements; prefer downloading pinned weights rather than committing them to Git.
 
 Do not include employer or customer code, documents, credentials, private data, or proprietary manufacturing procedures. Use original synthetic examples or appropriately licensed public data.
 

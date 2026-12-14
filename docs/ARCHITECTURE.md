@@ -32,4 +32,4 @@ Corpus records: stable id, title, text. Query records: id, text, relevant docume
 Validate input length and k; return clear errors. Use same-origin proxy for the UI where practical. Public demo uses only bundled synthetic data; do not expose local files or accept arbitrary model downloads. No secrets in source.
 
 ## Repository boundaries
-`backend/`, `frontend/`, `reference-python/`, `datasets/`, `benchmarks/`, `docs/`, `tutorial/` are siblings. Keep engineering decisions in docs and reader-facing explanations in tutorial. Use Docker only after local execution is verified.
+`backend/`, `frontend/`, `reference-python/`, `datasets/`, `benchmarks/`, `docs/`, `tutorial/` are siblings; the existing Next.js app is in `frontend/semanticbench-ui/`. Keep engineering decisions in docs and reader-facing explanations in tutorial. Use Docker only after local execution is verified.

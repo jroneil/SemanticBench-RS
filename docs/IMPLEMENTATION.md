@@ -1,10 +1,10 @@
 # Implementation roadmap
 
-Status: all chapters planned. Complete one chapter at a time and stop for owner review.
+Status: Chapter 1 complete; chapters 2–10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
-| 01 Hugging Face | Explain Hub, model cards, revisions, licenses and artifacts; select MiniLM | Record verified revision and files |
+| 01 Hugging Face | Explain Hub, model cards, revisions, licenses and artifacts; select MiniLM | Complete: [chapter and verified revision](../tutorial/01-hugging-face.md) |
 | 02 Python reference | Create isolated environment; generate fixtures for short, padded, batched and truncated inputs | Reproduce fixtures with pinned dependencies |
 | 03 Rust Candle | Load model and tokenizer; run CPU inference | Correct dimensions and finite values |
 | 04 Embedding correctness | Match reference preprocessing, pooling and normalization | Numerical parity and ranking tests |

@@ -1,0 +1,41 @@
+# SemanticBench-RS tutorial
+
+This tutorial helps software developers who know how to build applications but are new to machine learning learn how model artifacts become local embeddings, and how to evaluate retrieval. The goal is to understand Hugging Face, reproduce a Python reference, implement CPU inference in Rust, verify parity, compare semantic search with BM25, and report actual results.
+
+## Prerequisites and setup
+
+You should be comfortable with a terminal, Git, basic Rust and Python, HTTP APIs, and JavaScript/TypeScript for the later frontend chapter. No prior ML experience is assumed. Chapter 1 needs a web browser and internet access; it downloads no model weights and needs no account. To reproduce later chapters, you will need Git, Rust and Cargo, Python with pip and virtual environment support, Node.js and npm, and internet access for dependencies and the initial model download. Install these using their official instructions if missing; this chapter does not install software. Docker is optional for later packaging. A GPU, paid API, and Ollama are not required.
+
+From a checkout, enter the repository and open `tutorial/01-hugging-face.md`; follow its browser exercise. Verify local tools when needed:
+
+```sh
+rustc --version
+cargo --version
+python3 --version
+python3 -m pip --version
+python3 -m venv --help
+node --version
+npm --version
+git --version
+```
+
+On 2026-12-14 the development machine reported Ubuntu 26.04.1 LTS; rustc 1.100.0, Cargo 1.100.0; Python 3.14.4, pip 25.1.1; Node.js 24.18.0, npm 12.1.0; Git 2.53.0; Docker 29.9.3. The listed executables were available; Python virtual environment creation and compatibility of these versions with future dependencies have not yet been verified. These are observations, not minimum versions or a claim that future chapters run. Docker daemon availability was not tested.
+
+## Chapters
+
+| Chapter | Topic | Status |
+|---|---|---|
+| 01 | [Hugging Face fundamentals](01-hugging-face.md) | Complete |
+| 02 | Python reference embeddings | Planned |
+| 03 | Rust and Candle inference | Planned |
+| 04 | Embedding correctness and parity | Planned |
+| 05 | Semantic search | Planned |
+| 06 | BM25 keyword search | Planned |
+| 07 | Axum REST API | Planned |
+| 08 | Next.js frontend | Planned |
+| 09 | Retrieval evaluation and benchmarks | Planned |
+| 10 | Publishing the tutorial and demonstration | Planned |
+
+Reproduce a completed chapter by checking out its `chapter-NN` Git tag in a separate checkout, reading its prerequisites, and following its commands and verification steps. Chapter 1 has a browser-only exercise. Future chapters will document their own pinned dependencies, model revision, inputs, expected results and troubleshooting as they are completed; planned chapters have no reproducible implementation yet.
+
+The project is deliberately small: one embedding model, CPU inference, synthetic data, in-memory retrieval and a minimal UI. It excludes databases, authentication, GPU support, RAG and production infrastructure. Synthetic benchmark results will not establish general real-world performance. See the [project requirements](../docs/PRD.md) and [benchmark methodology](../docs/BENCHMARK-METHODOLOGY.md).

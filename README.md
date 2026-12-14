@@ -2,7 +2,7 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Planned tutorial and reference implementation. Implementation and benchmark results are not yet available.
+> Project status: Chapter 1 complete. The reference implementation and benchmark results are not yet available.
 
 ## About
 
@@ -63,7 +63,7 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 
 | Chapter | Topic | Status |
 |---|---|---|
-| 01 | Hugging Face fundamentals | Planned |
+| 01 | [Hugging Face fundamentals](tutorial/01-hugging-face.md) | Complete |
 | 02 | Python reference embeddings | Planned |
 | 03 | Rust and Candle inference | Planned |
 | 04 | Embedding correctness and parity | Planned |
@@ -80,7 +80,9 @@ Chapters will be published incrementally in `tutorial/`. Each chapter will expla
 
 The planned prerequisites are a stable Rust toolchain with Cargo, Python with a virtual environment, Node.js with npm, Git, and an internet connection for the initial dependency and model downloads. Docker is optional until the packaging stage.
 
-Exact tested versions, installation commands, and runnable examples will be documented as the relevant chapters are completed. No working application or setup command is claimed at this initial stage.
+See the [tutorial index](tutorial/README.md) for the observed environment and chapter instructions. Exact dependency versions and runnable examples will be documented as the relevant chapters are completed. No working application or setup command is claimed at this initial stage.
+
+See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the proposed protocol.
 
 ## Evaluation methodology
 
@@ -108,13 +110,15 @@ semanticbench-rs/
 ├── LICENSE
 ├── backend/
 ├── frontend/
+│   └── semanticbench-ui/
 ├── reference-python/
 ├── datasets/
+├── docs/
 ├── benchmarks/
 └── tutorial/
 ```
 
-Directories and files will be introduced only when required by a tutorial chapter.
+The existing Next.js scaffold lives in `frontend/semanticbench-ui/`; application features remain planned.
 
 ## Public deliverables
 
@@ -122,7 +126,7 @@ The intended deliverables are a GitHub reference implementation, a chapter-by-ch
 
 ## License
 
-MIT is the proposed source-code license, pending project-owner approval. Models, datasets, and dependencies retain their respective licenses. No third-party material will be redistributed without verifying its terms.
+The repository contains an MIT license; public release remains subject to project-owner approval. Models, datasets, and dependencies retain their respective licenses. No third-party material will be redistributed without verifying its terms.
 
 ## Resources
 

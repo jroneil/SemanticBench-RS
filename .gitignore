@@ -1,0 +1,38 @@
+# Build products and dependencies
+**/target/
+**/node_modules/
+**/.next/
+**/out/
+**/build/
+**/dist/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Environments, local configuration, and credentials
+**/.venv/
+**/venv/
+**/.env
+**/.env.*
+!**/.env.example
+**/.aws/
+**/.codex/
+**/.agents/
+**/*.pem
+**/*.key
+**/*credentials*
+
+# Model downloads and caches
+**/.cache/
+**/huggingface/hub/
+**/*.safetensors
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.onnx
+**/*.h5
+**/*.ot
+**/*.gguf
+**/pytorch_model*.bin
