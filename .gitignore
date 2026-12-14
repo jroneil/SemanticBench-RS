@@ -36,3 +36,6 @@
 **/*.ot
 **/*.gguf
 **/pytorch_model*.bin
+
+# Generated local semantic indexes
+/backend/indexes/

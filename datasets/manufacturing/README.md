@@ -1,0 +1,3 @@
+# Synthetic manufacturing corpus v1
+
+All content is fictional educational material, not operational instructions. `documents.json` contains `dataset_id` and documents with unique `id`, `title`, and nonempty `text`; IDs and all specifications and part numbers are invented. `queries.json` contains the same dataset ID and query records with `id`, `text`, `category`, and `relevant_document_ids`. Empty relevance lists are no-answer distractors. Labels were written from the document descriptions before running search; they are preliminary, not a validated benchmark. Keep the same corpus and labels for later comparisons; do not change labels to favor a retrieval method.

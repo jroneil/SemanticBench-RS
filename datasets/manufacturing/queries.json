@@ -1,0 +1,203 @@
+{
+  "dataset_id": "synthetic-manufacturing-v1",
+  "queries": [
+    {
+      "id": "Q01",
+      "text": "What should I do when a measuring device is giving incorrect readings?",
+      "relevant_document_ids": [
+        "CAL-001",
+        "CAL-002"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q02",
+      "text": "calibration failure",
+      "relevant_document_ids": [
+        "CAL-002"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q03",
+      "text": "CAL-003",
+      "relevant_document_ids": [
+        "CAL-003"
+      ],
+      "category": "document_id"
+    },
+    {
+      "id": "Q04",
+      "text": "PX-482",
+      "relevant_document_ids": [
+        "RCV-002"
+      ],
+      "category": "part_number"
+    },
+    {
+      "id": "Q05",
+      "text": "G-204",
+      "relevant_document_ids": [
+        "CAL-003"
+      ],
+      "category": "equipment_id"
+    },
+    {
+      "id": "Q06",
+      "text": "How do I prevent a defect from happening again?",
+      "relevant_document_ids": [
+        "CAPA-001",
+        "CAPA-002"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q07",
+      "text": "lock out power before repair",
+      "relevant_document_ids": [
+        "SAF-001",
+        "MNT-001"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q08",
+      "text": "What happens to material that fails inspection?",
+      "relevant_document_ids": [
+        "NCR-001",
+        "NCR-002"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q09",
+      "text": "purchase order approval",
+      "relevant_document_ids": [
+        "DOC-002"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q10",
+      "text": "How should older stock be used first?",
+      "relevant_document_ids": [
+        "INV-002"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q11",
+      "text": "Where do I put items that cannot be used?",
+      "relevant_document_ids": [
+        "NCR-001",
+        "INV-004"
+      ],
+      "category": "ambiguous"
+    },
+    {
+      "id": "Q12",
+      "text": "supplier process change",
+      "relevant_document_ids": [
+        "SUP-003"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q13",
+      "text": "Verify the torque on assembly bolts",
+      "relevant_document_ids": [
+        "WI-002"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q14",
+      "text": "equipment stopped suddenly",
+      "relevant_document_ids": [
+        "MNT-004"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q15",
+      "text": "How do I review operator qualifications?",
+      "relevant_document_ids": [
+        "TRN-001",
+        "TRN-002"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q16",
+      "text": "What should workers do when the alarm sounds?",
+      "relevant_document_ids": [
+        "SAF-004"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q17",
+      "text": "keep old procedures out of work areas",
+      "relevant_document_ids": [
+        "DOC-001",
+        "DOC-004"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "Q18",
+      "text": "MAT-482",
+      "relevant_document_ids": [
+        "RCV-002"
+      ],
+      "category": "identifier"
+    },
+    {
+      "id": "Q19",
+      "text": "SPEC-482",
+      "relevant_document_ids": [
+        "QIN-001"
+      ],
+      "category": "identifier"
+    },
+    {
+      "id": "Q20",
+      "text": "inspect received shaft diameter",
+      "relevant_document_ids": [
+        "QIN-001"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q21",
+      "text": "damaged shipment",
+      "relevant_document_ids": [
+        "RCV-004"
+      ],
+      "category": "terminology"
+    },
+    {
+      "id": "Q22",
+      "text": "paint a landscape at sunset",
+      "relevant_document_ids": [],
+      "category": "unrelated"
+    },
+    {
+      "id": "Q23",
+      "text": "how to cook pasta",
+      "relevant_document_ids": [],
+      "category": "unrelated"
+    },
+    {
+      "id": "Q24",
+      "text": "record quality results",
+      "relevant_document_ids": [
+        "QIN-001",
+        "QIN-002",
+        "QIN-003",
+        "QIN-004"
+      ],
+      "category": "ambiguous"
+    }
+  ]
+}

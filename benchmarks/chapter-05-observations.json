@@ -1,0 +1,19 @@
+{
+  "description": "Preliminary single-run observations, not a benchmark; concurrent search processes; CPU release build; cached model and offline index.",
+  "dataset_id": "synthetic-manufacturing-v1",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "environment": "Ubuntu 26.04.1 LTS, x86_64, Rust 1.100.0",
+  "documents": 48,
+  "passages": 48,
+  "dimensions": 384,
+  "index_bytes": 237293,
+  "index_model_load_ms": 112.18,
+  "index_creation_ms": 646.07,
+  "searches": [
+    {"query": "What should I do when a measuring device is giving incorrect readings?", "query_embedding_ms": 63.44, "ranking_ms": 0.03, "top_three": [["CAL-002", 0.7268], ["CAL-001", 0.6124], ["CAL-004", 0.3961]]},
+    {"query": "calibration failure", "query_embedding_ms": 85.21, "ranking_ms": 0.03, "top_three": [["CAL-002", 0.6197], ["CAL-001", 0.4080], ["CAL-004", 0.3792]]},
+    {"query": "PX-482", "query_embedding_ms": 108.51, "ranking_ms": 0.03, "top_three": [["RCV-002", 0.5924], ["QIN-001", 0.2953], ["CAL-003", 0.2468]]},
+    {"query": "SPEC-482", "query_embedding_ms": 46.81, "ranking_ms": 0.03, "top_three": [["RCV-002", 0.4215], ["CAL-003", 0.4056], ["QIN-001", 0.3760]]},
+    {"query": "how to cook pasta", "query_embedding_ms": 42.45, "ranking_ms": 0.03, "top_three": [["RCV-003", 0.1410], ["WI-004", 0.1209], ["TRN-003", 0.1064]]}
+  ]
+}

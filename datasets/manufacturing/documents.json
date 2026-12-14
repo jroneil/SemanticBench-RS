@@ -1,0 +1,245 @@
+{
+  "dataset_id": "synthetic-manufacturing-v1",
+  "documents": [
+    {
+      "id": "CAL-001",
+      "title": "Out-of-Tolerance Instrument Disposition",
+      "text": "When a gauge produces unreliable measurements, stop using it, attach a hold tag, and notify quality. Assess products measured since its last acceptable verification."
+    },
+    {
+      "id": "CAL-002",
+      "title": "Calibration Failure Procedure",
+      "text": "If a measuring device fails a calibration check, isolate the instrument and document the as-found readings. Arrange adjustment and repeat verification before release."
+    },
+    {
+      "id": "CAL-003",
+      "title": "Gauge G-204 Verification",
+      "text": "Verify gauge G-204 with certified reference blocks at the start and end of each shift. Record the results under specification CAL-SPEC-17."
+    },
+    {
+      "id": "CAL-004",
+      "title": "Thermometer Calibration",
+      "text": "Compare thermometer T-118 to a traceable temperature standard at three points. Record uncertainty and calibration due date."
+    },
+    {
+      "id": "MNT-001",
+      "title": "Equipment Preventive Maintenance",
+      "text": "Inspect the press drive, lubricate bearings and replace worn belts according to the maintenance schedule. Lock out power before opening guards."
+    },
+    {
+      "id": "MNT-002",
+      "title": "Compressor Oil Change",
+      "text": "Drain and replace compressor oil every 500 operating hours. Record oil grade and check for leaks before restarting."
+    },
+    {
+      "id": "MNT-003",
+      "title": "Conveyor Belt Alignment",
+      "text": "Stop the conveyor and isolate its power. Adjust belt tracking, inspect rollers and document corrective work."
+    },
+    {
+      "id": "MNT-004",
+      "title": "Emergency Machine Repair",
+      "text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used."
+    },
+    {
+      "id": "QIN-001",
+      "title": "Incoming Dimensional Inspection",
+      "text": "Measure the diameter of received shafts against drawing SPEC-482 and record results on the inspection sheet."
+    },
+    {
+      "id": "QIN-002",
+      "title": "Final Visual Inspection",
+      "text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review."
+    },
+    {
+      "id": "QIN-003",
+      "title": "Sampling Plan for Fasteners",
+      "text": "Use the approved sampling table to inspect incoming fastener lots. Record lot number, sample size and defects found."
+    },
+    {
+      "id": "QIN-004",
+      "title": "Weld Inspection",
+      "text": "Examine weld bead appearance and compare dimensions with drawing WLD-104. Report incomplete fusion for further review."
+    },
+    {
+      "id": "NCR-001",
+      "title": "Nonconforming Material Hold",
+      "text": "Move material that does not meet specification to the designated hold area. Apply a red tag and open a nonconformance record."
+    },
+    {
+      "id": "NCR-002",
+      "title": "Nonconformance Review Board",
+      "text": "The review team determines whether rejected material should be reworked, returned, scrapped or accepted with documented authorization."
+    },
+    {
+      "id": "NCR-003",
+      "title": "Scrap Disposition",
+      "text": "Identify and count rejected components before scrapping. Record the reason and prevent accidental return to usable inventory."
+    },
+    {
+      "id": "NCR-004",
+      "title": "Rework Authorization",
+      "text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria."
+    },
+    {
+      "id": "CAPA-001",
+      "title": "Corrective Action Root Cause",
+      "text": "Investigate recurring defects using cause analysis. Assign actions, owners and due dates, and verify that the actions prevent recurrence."
+    },
+    {
+      "id": "CAPA-002",
+      "title": "Corrective Action Effectiveness",
+      "text": "After corrective actions are completed, review subsequent inspection results to determine whether the problem returned."
+    },
+    {
+      "id": "CAPA-003",
+      "title": "Customer Complaint Investigation",
+      "text": "Document the customer complaint, contain affected lots, and investigate the cause before responding to the customer."
+    },
+    {
+      "id": "CAPA-004",
+      "title": "Preventive Action Review",
+      "text": "Review process trends to identify potential failures. Record proposed preventive actions and follow up on completion."
+    },
+    {
+      "id": "RCV-001",
+      "title": "Material Receiving Check",
+      "text": "Compare delivered quantities and part numbers with the purchase order. Inspect packaging for damage and record discrepancies."
+    },
+    {
+      "id": "RCV-002",
+      "title": "Receiving Part PX-482",
+      "text": "Confirm part PX-482 matches the packing slip and drawing MAT-482. Quarantine packages with missing traceability labels."
+    },
+    {
+      "id": "RCV-003",
+      "title": "Raw Material Certificates",
+      "text": "Match material certificates to the received heat number and verify the specified alloy before release to stock."
+    },
+    {
+      "id": "RCV-004",
+      "title": "Damaged Delivery",
+      "text": "Photograph damaged shipment packaging, identify affected items and notify purchasing before accepting the delivery."
+    },
+    {
+      "id": "INV-001",
+      "title": "Inventory Cycle Count",
+      "text": "Count selected bin locations each week and reconcile discrepancies between physical stock and the inventory record."
+    },
+    {
+      "id": "INV-002",
+      "title": "First In First Out",
+      "text": "Issue the oldest eligible lot first. Check shelf life and traceability labels before moving material to production."
+    },
+    {
+      "id": "INV-003",
+      "title": "Inventory Location Labels",
+      "text": "Label each storage location with its bin identifier. Update the inventory record when material moves between bins."
+    },
+    {
+      "id": "INV-004",
+      "title": "Expired Material Control",
+      "text": "Inspect storage for expired adhesive and sealant. Segregate expired stock and record its disposal."
+    },
+    {
+      "id": "WI-001",
+      "title": "Assembly Work Instruction",
+      "text": "Install bracket BR-12 using four fasteners and tighten in sequence. Confirm the assembly matches drawing ASM-100."
+    },
+    {
+      "id": "WI-002",
+      "title": "Torque Application",
+      "text": "Set torque tool to 12 newton metres and tighten bolts in the specified sequence. Record tool identifier on the job traveler."
+    },
+    {
+      "id": "WI-003",
+      "title": "Machine Setup Procedure",
+      "text": "Load the approved program, confirm fixture alignment and run a first piece for inspection before starting production."
+    },
+    {
+      "id": "WI-004",
+      "title": "Cleaning Before Assembly",
+      "text": "Remove chips and oil from mating surfaces using the approved cleaning method. Keep cleaned components protected from contamination."
+    },
+    {
+      "id": "SUP-001",
+      "title": "Supplier Quality Review",
+      "text": "Evaluate supplier delivery and inspection records each quarter. Request corrective action for repeated quality failures."
+    },
+    {
+      "id": "SUP-002",
+      "title": "Supplier Audit Preparation",
+      "text": "Review supplier process records and previous findings before an onsite quality audit. Document the audit scope and results."
+    },
+    {
+      "id": "SUP-003",
+      "title": "Supplier Change Notification",
+      "text": "Suppliers must notify quality before changing a manufacturing location or critical process. Review the proposed change before approval."
+    },
+    {
+      "id": "SUP-004",
+      "title": "Supplier Material Rejection",
+      "text": "Notify the supplier of rejected incoming material and provide the nonconformance identifier and affected lot numbers."
+    },
+    {
+      "id": "TRN-001",
+      "title": "Employee Training Requirements",
+      "text": "Personnel must complete role-specific training before working independently. Maintain training records and qualification dates."
+    },
+    {
+      "id": "TRN-002",
+      "title": "Operator Qualification",
+      "text": "A supervisor observes the operator performing setup and inspection tasks before signing the qualification record."
+    },
+    {
+      "id": "TRN-003",
+      "title": "Training Record Review",
+      "text": "Review training records annually and schedule refresher instruction when required by the procedure."
+    },
+    {
+      "id": "TRN-004",
+      "title": "Forklift Authorization",
+      "text": "Only trained and authorized operators may use a forklift. Keep practical evaluation records current."
+    },
+    {
+      "id": "SAF-001",
+      "title": "Lockout Tagout Safety",
+      "text": "Disconnect and lock energy sources before servicing machinery. Verify zero energy before maintenance begins."
+    },
+    {
+      "id": "SAF-002",
+      "title": "Chemical Spill Response",
+      "text": "Alert nearby workers, isolate the spill area and follow the site spill response instructions. Wear appropriate protective equipment."
+    },
+    {
+      "id": "SAF-003",
+      "title": "Eye Protection",
+      "text": "Wear approved safety glasses in designated production areas. Replace damaged protective eyewear."
+    },
+    {
+      "id": "SAF-004",
+      "title": "Emergency Evacuation",
+      "text": "Stop work when the alarm sounds and follow the marked route to the assembly point. Report missing personnel to the coordinator."
+    },
+    {
+      "id": "DOC-001",
+      "title": "Document Control and Revision",
+      "text": "Review and approve procedures before issue. Remove obsolete copies from work areas and maintain the current revision history."
+    },
+    {
+      "id": "DOC-002",
+      "title": "Purchase Order Approval",
+      "text": "Purchasing reviews the purchase order for supplier, pricing and authorization before issuing it."
+    },
+    {
+      "id": "DOC-003",
+      "title": "Record Retention",
+      "text": "Store completed inspection and production records in the designated location for the defined retention period."
+    },
+    {
+      "id": "DOC-004",
+      "title": "Engineering Drawing Changes",
+      "text": "Check the drawing revision before production and remove superseded copies. Document approved engineering changes."
+    }
+  ]
+}

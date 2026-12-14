@@ -65,6 +65,11 @@ impl Embedder {
         Ok(self.embed_batch(&[text])?.remove(0))
     }
 
+    /// Copy the inference tokenizer for inspecting untruncated passage boundaries.
+    pub fn tokenizer(&self) -> Tokenizer {
+        self.tokenizer.clone()
+    }
+
     /// Inspect the exact tokenizer output used by inference.
     pub fn tokenize(&self, texts: &[&str]) -> Result<Vec<tokenizers::Encoding>> {
         if texts.is_empty() {
@@ -105,3 +110,5 @@ impl Embedder {
 }
 
 pub mod parity;
+
+pub mod search;
