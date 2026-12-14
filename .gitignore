@@ -39,3 +39,7 @@
 
 # Generated local semantic indexes
 /backend/indexes/
+
+# Browser test artifacts (curated screenshots live under docs/)
+**/test-results/
+**/playwright-report/

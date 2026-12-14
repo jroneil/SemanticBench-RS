@@ -2,7 +2,7 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–7 complete. Formal retrieval benchmarks are not yet available.
+> Project status: Chapters 1–8 complete. Formal retrieval benchmarks are not yet available.
 
 ## About
 
@@ -70,7 +70,7 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 | 05 | [Semantic search](tutorial/05-semantic-document-search.md) | Complete |
 | 06 | [BM25 keyword search](tutorial/06-bm25-keyword-search.md) | Complete |
 | 07 | [Axum REST API](tutorial/07-axum-rest-api.md) | Complete |
-| 08 | Next.js frontend | Planned |
+| 08 | [Next.js frontend](tutorial/08-nextjs-search-interface.md) | Complete |
 | 09 | Retrieval evaluation and benchmarks | Planned |
 | 10 | Publishing the tutorial and demonstration | Planned |
 
@@ -78,7 +78,27 @@ Chapters will be published incrementally in `tutorial/`. Each chapter will expla
 
 ## Getting started
 
-The planned prerequisites are a stable Rust toolchain with Cargo, Python with a virtual environment, Node.js with npm, Git, and an internet connection for the initial dependency and model downloads. Docker is optional until the packaging stage.
+Prerequisites are a stable Rust toolchain with Cargo, Python with a virtual environment for the reference, Node.js with npm, Git, and an internet connection for the initial dependency and model downloads. Docker is optional until the packaging stage.
+
+To run the local application from the repository root after caching the pinned model:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example semantic_search -- build
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example bm25_search -- build
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+If indexes already exist, reuse them or use `rebuild` after source changes. In another terminal, run the frontend development server:
+
+```sh
+cd frontend/semanticbench-ui
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. For production mode, run `npm run build` followed by `npm run start` in the frontend directory. Set the server-side `BACKEND_URL` if the Rust API is not at `http://127.0.0.1:8080`. See [Chapter 8](tutorial/08-nextjs-search-interface.md) for model setup, tests and offline operation.
 
 See the [tutorial index](tutorial/README.md) for the observed environment and chapter instructions. Exact dependency versions and runnable examples will be documented as the relevant chapters are completed. No working application or setup command is claimed at this initial stage.
 
@@ -118,7 +138,7 @@ semanticbench-rs/
 └── tutorial/
 ```
 
-The existing Next.js scaffold lives in `frontend/semanticbench-ui/`; application features remain planned.
+The Next.js search interface lives in `frontend/semanticbench-ui/`.
 
 ## Public deliverables
 

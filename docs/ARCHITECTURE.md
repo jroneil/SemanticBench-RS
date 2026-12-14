@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Chapter 7 API implemented; frontend and evaluation remain planned.
+Status: Chapters 1–8 implemented; formal evaluation remains planned.
 
 ## Components
 ```mermaid
@@ -12,7 +12,8 @@ flowchart TD
   Candle --> Vectors[In-memory vectors]
   Vectors --> API[Axum API]
   BM25 --> API
-  API --> UI[Next.js UI]
+  API --> Proxy[Next.js same-origin proxy]
+  Proxy --> UI[Next.js UI]
   Python[Python sentence-transformers] --> Fixtures[Reference fixtures]
   Fixtures --> Tests[Rust parity tests]
 ```
