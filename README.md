@@ -10,6 +10,58 @@ SemanticBench-RS is a small, tutorial-first learning project for experienced sof
 
 The goal is not to build an enterprise search platform. The goal is to understand the technology, reproduce the results, and share what we learn through a public tutorial and working reference implementation.
 
+## Quick start
+
+Run the local application from a fresh checkout with Rust/Cargo, Node.js (20.9 or newer) with npm, Git, a browser, and network access for the first dependency and model downloads. Python is optional and is needed only for reference verification or regeneration.
+
+From the repository root, fetch the Rust dependencies, download the pinned model, compile the backend, build both search indexes and install the frontend dependencies. The first pass needs network access; later runs can be offline.
+
+```sh
+git clone https://github.com/jroneil/SemanticBench-RS.git
+cd SemanticBench-RS
+
+cargo fetch --manifest-path backend/Cargo.toml --locked
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+unset HF_HUB_OFFLINE
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example simple
+cargo build --release --manifest-path backend/Cargo.toml --locked --offline
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example semantic_search -- build
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example bm25_search -- build
+(cd frontend/semanticbench-ui && npm ci)
+```
+
+If an index already exists, reuse it or use the same example commands with `rebuild` instead of `build` after changing documents or configuration.
+
+Start the Rust backend in one terminal from the repository root:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+Start the Next.js frontend in a second terminal:
+
+```sh
+cd frontend/semanticbench-ui
+npm run dev
+```
+
+Open <http://localhost:3000>. Both terminals must remain running. Keep the backend on its default port 8080 unless it is occupied; if you use `PORT=18080`, start Next.js with `BACKEND_URL=http://127.0.0.1:18080`. `BACKEND_URL` is a server-side variable, not a browser variable. For an optimized frontend build, stop development mode and run `npm run build` followed by `BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start` in `frontend/semanticbench-ui`.
+
+Check backend readiness:
+
+```sh
+curl -sS http://127.0.0.1:8080/api/health
+```
+
+Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`.
+
+First demonstration query: **Compare both**, **Top 5**, query `vendor sent us bad parts`. On the recorded corpus, semantic search ranks **NCR-004** first and BM25 ranks **MNT-004** first. The interface also offers example queries and a document browser.
+
+The complete setup, manual acceptance test, API reference, automated test commands, three-terminal integration procedure and troubleshooting are in [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md). Implementation details are in [Chapter 8](tutorial/08-nextjs-search-interface.md).
+
 ## What you will learn
 
 - Navigate the Hugging Face Hub and understand model cards, licenses, revisions, tokenizers, and model weights.
@@ -76,31 +128,9 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 
 Chapters will be published incrementally in `tutorial/`. Each chapter will explain the concepts, implementation steps, expected and observed results, verification commands, and troubleshooting. Git checkpoints will allow readers to follow the implementation progressively.
 
-## Getting started
+## Detailed setup and verification
 
-Prerequisites are a stable Rust toolchain with Cargo, Python with a virtual environment for the reference, Node.js with npm, Git, and an internet connection for the initial dependency and model downloads. Docker is optional until the packaging stage.
-
-To run the local application from the repository root after caching the pinned model:
-
-```sh
-export HF_HOME="$PWD/reference-python/.cache/huggingface"
-export HF_HUB_OFFLINE=1
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example semantic_search -- build
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example bm25_search -- build
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
-```
-
-If indexes already exist, reuse them or use `rebuild` after source changes. In another terminal, run the frontend development server:
-
-```sh
-cd frontend/semanticbench-ui
-npm ci
-npm run dev
-```
-
-Open `http://localhost:3000`. For production mode, run `npm run build` followed by `npm run start` in the frontend directory. Set the server-side `BACKEND_URL` if the Rust API is not at `http://127.0.0.1:8080`. See [Chapter 8](tutorial/08-nextjs-search-interface.md) for model setup, tests and offline operation.
-
-See the [tutorial index](tutorial/README.md) for the observed environment and chapter instructions. Exact dependency versions and runnable examples will be documented as the relevant chapters are completed. No working application or setup command is claimed at this initial stage.
+The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
 
 See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the proposed protocol.
 

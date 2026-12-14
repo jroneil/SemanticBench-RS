@@ -48,36 +48,100 @@ export default function Example() {
 
 The `"use client"` directive marks this page as interactive: state, event handlers and browser fetches belong in a Client Component. The root layout and page are Server Components by default and render the client workspace. `async` functions wait for API responses, JSON carries data between the processes, and `try`/`catch` and `finally` handle errors and loading state. In a local browser run, pressing **Run example** returned health `ok`, model `sentence-transformers/all-MiniLM-L6-v2`, two results and `CAL-002` as the first result. The page displays the complete actual JSON.
 
-## Start the application
+## Quick start: start and test the application
 
-From the repository root, first cache the pinned model as described in Chapter 2 or 3, then build the two indexes. The examples read their configured local Hugging Face cache; after the first download they run offline:
+The complete standalone guide is [docs/RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). It covers prerequisites, fresh-checkout setup, manual acceptance testing, every API endpoint, each automated test target and troubleshooting. The commands below are enough to run and test the demonstration from this chapter without returning to previous chapters.
+
+You need a stable Rust/Cargo toolchain, Node.js with npm (the installed Next.js requires Node.js 20.9 or newer), and the repository checkout. Python is optional and is needed only to regenerate or test the Chapter 2 reference embeddings. A browser is needed for the interface and Playwright tests; the tests launch `/usr/bin/google-chrome` unless `CHROME_PATH` names another Chrome or Chromium executable.
+
+### One-time setup from the repository root
+
+If you do not already have a checkout, clone it first:
+
+```sh
+git clone https://github.com/jroneil/SemanticBench-RS.git
+cd SemanticBench-RS
+```
+
+From the repository root, fetch the Rust dependencies, download the pinned model into the shared cache, compile the backend and build both indexes. The first pass needs network access for Cargo crates, npm packages and the public model; no Hugging Face token is required. Later runs can be offline.
+
+```sh
+cargo fetch --manifest-path backend/Cargo.toml --locked
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+unset HF_HUB_OFFLINE
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example simple
+cargo build --release --manifest-path backend/Cargo.toml --locked --offline
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example semantic_search -- build
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example bm25_search -- build
+(cd frontend/semanticbench-ui && npm ci)
+```
+
+Expected: `simple` prints `Embedding dimensions: (3, 384)` and cosine similarities, `semantic_search` prints `Indexed 48 documents, 48 passages, 384 dimensions` and the path `backend/indexes/manufacturing-v1.json`, `bm25_search` prints `Indexed 48 documents, 48 passages` and `index size`, and `npm ci` installs packages and exits 0. The cache under `HF_HOME` is about 88 MB; the generated indexes are ignored by Git. `build` refuses to overwrite an existing index. Reuse the files for an unchanged corpus, or run the same examples with `rebuild` instead of `build` after changing documents or configuration.
+
+### Terminal 1 — Rust backend
+
+From the repository root:
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
 export HF_HUB_OFFLINE=1
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example semantic_search -- build
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example bm25_search -- build
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-If an index already exists, use it or explicitly run its `rebuild` command after source changes. The backend listens on `127.0.0.1:8080` by default. In another terminal, install the locked frontend dependencies and start development mode:
+The backend listens on `127.0.0.1:8080` by default and prints a line such as `startup: model 120.30 ms; indexes 225.17 ms; total 345.73 ms; listening 127.0.0.1:8080`. Timings vary. In another terminal, verify it:
 
 ```sh
-cd frontend/semanticbench-ui
-npm ci
+curl -sS http://127.0.0.1:8080/api/health
+```
+
+Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`. If port 8080 is occupied, start with `PORT=18080` and use that port in the health check and in the frontend's `BACKEND_URL`.
+
+### Terminal 2 — Next.js frontend
+
+From `frontend/semanticbench-ui`:
+
+```sh
 npm run dev
 ```
 
-Open `http://localhost:3000`. For a production build and local server:
+Expected: Next.js 16.5.1 prints `Local: http://localhost:3000` and `Ready`. Open `http://localhost:3000`. The sidebar should show **Backend ready**. Keep both terminals running. If the backend is not on 8080, start the frontend with the matching server-side address and, if needed, another port:
+
+```sh
+BACKEND_URL=http://127.0.0.1:18080 PORT=3000 npm run dev
+```
+
+`BACKEND_URL` is read by the Next.js server and is not a `NEXT_PUBLIC_` browser variable. `PORT` is supported by the Next.js CLI for both `dev` and `start`.
+
+### Optimized frontend build
+
+Stop the development server, then run from `frontend/semanticbench-ui`:
+
+```sh
+npm run build
+BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start
+```
+
+Open `http://localhost:3000`. Rebuild after changing frontend source or `next.config.ts`; `npm run start` serves the existing build. The Rust backend is already compiled with `--release`; its executable is `backend/target/release/semanticbench`.
+
+### Minimal automated verification
+
+From the repository root, the full Rust suite needs the cached model and both indexes and starts no HTTP server. The frontend checks run from `frontend/semanticbench-ui`:
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline
+cargo fmt --manifest-path backend/Cargo.toml --check
+cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets -- -D warnings
+```
 
 ```sh
 cd frontend/semanticbench-ui
-npm ci
+npm run typecheck
+npm run lint
 npm run build
-npm run start
 ```
 
-Set `BACKEND_URL=http://127.0.0.1:18080` when starting Next.js if the Rust server uses `PORT=18080`. `BACKEND_URL` is a server-side environment variable, not a `NEXT_PUBLIC_` browser variable. Normal operation requires no Internet once packages, the pinned model and indexes are cached. Port 8080 was occupied during verification, so the recorded run used backend 18080 and frontend 13000. This is a local educational tool, not a public service.
+The browser tests need running servers and are covered by the complete three-terminal procedure in [docs/RUN-AND-TEST.md](../docs/RUN-AND-TEST.md): `npm run test:fixtures` needs a Next.js server, while `npm run test:integration` needs the Rust backend on 18080 and Next.js on 13000 with `BACKEND_URL=http://127.0.0.1:18080`. The recorded Chapter 8 verification used backend 18080 and frontend 13000 because port 8080 was occupied. This is a local educational tool, not a public service.
 
 ## Same-origin proxy and API contracts
 
@@ -390,16 +454,33 @@ For `vendor sent us bad parts`, semantic ranked NCR-004 first and BM25 ranked MN
 
 ## Verification and limitations
 
-With the local backend and Next.js servers running, from `frontend/semanticbench-ui/`:
+The complete commands, port table, API examples and troubleshooting are in [docs/RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The short form is:
+
+From the repository root, with the cached model and both indexes present:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline
+cargo fmt --manifest-path backend/Cargo.toml --check
+cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets -- -D warnings
+```
+
+From `frontend/semanticbench-ui` (stop a running `next dev` before the build):
 
 ```sh
 npm run typecheck
 npm run lint
 npm run build
+```
+
+The browser tests need running servers. `npm run test:fixtures` requires a Next.js server at `TEST_BASE_URL` (default `http://127.0.0.1:13000`) and mocks the backend, so the Rust server is not needed. `npm run test:integration` requires the Rust backend at `127.0.0.1:18080` and Next.js at `TEST_BASE_URL` with `BACKEND_URL=http://127.0.0.1:18080`; the complete three-terminal sequence is in the guide. Run them with:
+
+```sh
 npm run test:fixtures
 npm run test:integration
 ```
 
-A lockfile clean-install dry run succeeded but npm warned that some existing Next.js ESLint plugins declare peers through ESLint 9 while this scaffold uses ESLint 10; lint passed in the recorded environment. The Playwright configuration uses `/usr/bin/google-chrome` by default; set `CHROME_PATH` for another Chromium executable. `TEST_BASE_URL` defaults to `http://127.0.0.1:13000`; the integrated test also expects the backend at `127.0.0.1:18080` and does not silently skip it. Fixture tests cover request construction, modes, K, comparison, empty results, invalid inputs, failures, stale responses, documents and information. The integrated test records observations and screenshots from the real backend. Run the full Rust suite as shown in Chapter 7; it still requires the cached model and indexes.
+On the recorded environment the full Rust suite passed 12 tests, the fixture/unit command passed 8 tests, and the integrated test (one test) passed. `npm ci` completed with exit code 0 while warning that some existing Next.js ESLint plugins declare peers through ESLint 9 while this scaffold uses ESLint 10; lint and the build still passed. The Playwright configuration uses `/usr/bin/google-chrome` by default; set `CHROME_PATH` for another Chromium executable. `TEST_BASE_URL` defaults to `http://127.0.0.1:13000`; the integrated test also expects the backend at `127.0.0.1:18080`, does not read an environment variable for that direct request, and does not silently skip it. Fixture tests cover request construction, modes, K, comparison, empty results, invalid inputs, failures, stale responses, documents and information. The integrated test records observations and screenshots from the real backend. During verification, the fixture tests initially failed against the development server because the tests use `127.0.0.1` and Next.js blocked its development resources for that origin. `next.config.ts` now sets `allowedDevOrigins: ["127.0.0.1"]`; using another hostname for `next dev` requires adding it there and restarting.
 
 The 48-document synthetic corpus is small, relevance labels are preliminary, and overlap is not quality. Semantic and BM25 scores have different scales. Some Unicode normalization, relevance thresholds, authorization and production deployment concerns remain outside this tutorial. Chapter 9 will evaluate retrieval and timing systematically rather than treating these demonstrations as a benchmark.
