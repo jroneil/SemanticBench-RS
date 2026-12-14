@@ -117,4 +117,6 @@ pub mod bm25;
 
 pub mod hybrid;
 
+pub mod source;
+
 pub mod api;

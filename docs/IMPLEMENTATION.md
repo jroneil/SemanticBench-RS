@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval and an initial comparison implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval and Phase 10 configurable document directories implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -14,6 +14,8 @@ Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval and 
 | 08 Next.js | Build minimal search comparison and document browser | Complete: [frontend and browser tests](../tutorial/08-nextjs-search-interface.md) |
 | 09 Identifier-aware hybrid retrieval | Add exact identifier constraints and RRF hybrid ranking; compare semantic, BM25 and hybrid | Implemented: [Phase 09 guide and measured comparison](../docs/09-identifier-aware-hybrid-retrieval.md); broader evaluation remains planned |
 | 10 Publishing | Review licenses, README, tutorial, dataset and Docker Space | Fresh checkout walkthrough; owner approves publication |
+
+Phase 10 (configurable document directory) is implemented outside the numbered tutorial chapters; see [the Phase 10 guide](10-configurable-document-directory.md). The planned Chapter 10 publishing work is unchanged.
 
 ## Chapter workflow
 Explain the new concept first. Implement only the current chapter. Run relevant tests and commands. Update the matching tutorial chapter with actual examples, outputs and troubleshooting. Record remaining limitations and stop. Commit or tag only with owner authorization. Never mark a planned result as measured.

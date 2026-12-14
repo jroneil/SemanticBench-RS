@@ -11,18 +11,32 @@ export interface Info {
   revision: string;
   dimensions: number;
   dataset_id: string;
+  collection_name: string;
+  source_type: "synthetic" | "directory";
+  supported_file_types: string[];
   document_count: number;
   passage_count: number;
+  index_ready: boolean;
+  index_build_ms: number | null;
   methods: string[];
   bm25_parameters: { k1: number; b: number };
   index_format_versions: { semantic: number; bm25: number };
 }
+export interface DocumentMetadata {
+  filename: string;
+  relative_path: string;
+  extension: string;
+  size_bytes: number;
+  content_hash: string;
+}
 export interface DocumentSummary {
   id: string;
   title: string;
+  relative_path?: string | null;
 }
 export interface Document extends DocumentSummary {
   text: string;
+  metadata?: DocumentMetadata;
 }
 export interface SearchResult {
   rank: number;
@@ -31,6 +45,7 @@ export interface SearchResult {
   title: string;
   passage_text: string;
   score: number;
+  relative_path?: string | null;
 }
 export interface Timings {
   query_processing_ms: number;
@@ -93,9 +108,24 @@ const health = (v: unknown): v is Health =>
   typeof v.bm25_ready === "boolean" &&
   typeof v.model_ready === "boolean";
 const summary = (v: unknown): v is DocumentSummary =>
-  object(v) && str(v.id) && str(v.title);
+  object(v) &&
+  str(v.id) &&
+  str(v.title) &&
+  (v.relative_path === undefined ||
+    v.relative_path === null ||
+    str(v.relative_path));
+const metadata = (v: unknown): v is DocumentMetadata =>
+  object(v) &&
+  str(v.filename) &&
+  str(v.relative_path) &&
+  str(v.extension) &&
+  num(v.size_bytes) &&
+  str(v.content_hash);
 const document = (v: unknown): v is Document =>
-  summary(v) && object(v) && str(v.text);
+  summary(v) &&
+  object(v) &&
+  str(v.text) &&
+  (v.metadata === undefined || metadata(v.metadata));
 const info = (v: unknown): v is Info =>
   object(v) &&
   str(v.version) &&
@@ -103,8 +133,14 @@ const info = (v: unknown): v is Info =>
   str(v.revision) &&
   num(v.dimensions) &&
   str(v.dataset_id) &&
+  str(v.collection_name) &&
+  (v.source_type === "synthetic" || v.source_type === "directory") &&
+  Array.isArray(v.supported_file_types) &&
+  v.supported_file_types.every(str) &&
   num(v.document_count) &&
   num(v.passage_count) &&
+  typeof v.index_ready === "boolean" &&
+  (v.index_build_ms === null || num(v.index_build_ms)) &&
   Array.isArray(v.methods) &&
   v.methods.every(str) &&
   object(v.bm25_parameters) &&
@@ -126,7 +162,10 @@ const result = (v: unknown): v is SearchResult =>
   str(v.passage_id) &&
   str(v.title) &&
   str(v.passage_text) &&
-  num(v.score);
+  num(v.score) &&
+  (v.relative_path === undefined ||
+    v.relative_path === null ||
+    str(v.relative_path));
 const identifier = (v: unknown): v is IdentifierInfo =>
   object(v) &&
   (v.mode === "none" ||

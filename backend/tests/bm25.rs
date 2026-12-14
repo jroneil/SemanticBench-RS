@@ -1,6 +1,6 @@
 use semanticbench::{
     bm25::{tokenize, Index, Parameters},
-    search::{Corpus, Document},
+    search::{Corpus, Document, Passage},
     Result,
 };
 use std::fs;
@@ -12,16 +12,19 @@ fn corpus() -> Corpus {
                 id: "a".into(),
                 title: "one".into(),
                 text: "gauge gauge red".into(),
+                metadata: None,
             },
             Document {
                 id: "b".into(),
                 title: "two".into(),
                 text: "gauge blue".into(),
+                metadata: None,
             },
             Document {
                 id: "c".into(),
                 title: "three".into(),
                 text: "green blue".into(),
+                metadata: None,
             },
         ],
     }
@@ -52,6 +55,39 @@ fn frequencies_idf_and_hand_calculation() -> Result<()> {
     assert!(index.search("gauge", 0)?.is_empty());
     Ok(())
 }
+#[test]
+fn build_from_passages_allows_unsearchable_segments() -> Result<()> {
+    let passages = vec![
+        Passage {
+            document_id: "d".into(),
+            title: "title".into(),
+            passage_id: "d:0".into(),
+            ordinal: 0,
+            text: "---".into(),
+            embedding: Vec::new(),
+        },
+        Passage {
+            document_id: "d".into(),
+            title: "title".into(),
+            passage_id: "d:1".into(),
+            ordinal: 1,
+            text: "gauge".into(),
+            embedding: Vec::new(),
+        },
+    ];
+    let index = Index::build_from_passages("tiny", "hash", 1, &passages, Parameters::default())?;
+    assert_eq!(index.passages.len(), 2);
+    assert_eq!(index.passages[0].length, 0);
+    let hits = index.search("gauge", 3)?;
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].passage.passage_id, "d:1");
+    assert!(
+        Index::build_from_passages("tiny", "hash", 1, &passages[..1], Parameters::default())
+            .is_err()
+    );
+    Ok(())
+}
+
 #[test]
 fn saturation_length_and_ties() -> Result<()> {
     let mut c = corpus();

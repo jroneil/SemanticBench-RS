@@ -9,10 +9,21 @@ fn invalid(message: &str) -> Box<dyn std::error::Error + Send + Sync> {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct DocumentMetadata {
+    pub filename: String,
+    pub relative_path: String,
+    pub extension: String,
+    pub size_bytes: usize,
+    pub content_hash: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Document {
     pub id: String,
     pub title: String,
     pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<DocumentMetadata>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -76,6 +87,25 @@ pub fn validate_corpus(c: &Corpus) -> Result<()> {
         if !ids.insert(&d.id) {
             return Err(invalid("duplicate document ID"));
         }
+        if let Some(metadata) = &d.metadata {
+            if metadata.filename.trim().is_empty()
+                || metadata.relative_path.trim().is_empty()
+                || metadata.extension.trim().is_empty()
+                || metadata.content_hash.trim().is_empty()
+            {
+                return Err(invalid("document metadata fields must be nonempty"));
+            }
+            if metadata.relative_path.starts_with('/')
+                || metadata
+                    .relative_path
+                    .split('/')
+                    .any(|part| part.is_empty() || part == "." || part == "..")
+            {
+                return Err(invalid(
+                    "document metadata relative path must be normalized and relative",
+                ));
+            }
+        }
     }
     Ok(())
 }
@@ -113,24 +143,32 @@ pub fn chunk(text: &str, tokenizer: &Tokenizer, config: ChunkConfig) -> Result<V
                 }
             }
         }
-        let end_byte = if end == offsets.len() {
-            text.len()
-        } else {
-            offsets[end].0
+        // Retokenizing a split word can change the token count. Reduce the
+        // boundary in token space rather than emitting an oversized passage
+        // or silently truncating it.
+        let passage = loop {
+            let end_byte = if end == offsets.len() {
+                text.len()
+            } else {
+                offsets[end].0
+            };
+            if end_byte <= start_byte
+                || !text.is_char_boundary(start_byte)
+                || !text.is_char_boundary(end_byte)
+            {
+                return Err(invalid("token offsets cannot form a valid passage"));
+            }
+            let candidate = &text[start_byte..end_byte];
+            if tok.encode(candidate, true)?.len() <= 256
+                && tok.encode(candidate, false)?.len() <= config.max_tokens
+            {
+                break candidate;
+            }
+            if end <= start + 1 {
+                return Err(invalid("passage exceeds token budget after retokenization"));
+            }
+            end -= 1;
         };
-        if end_byte <= start_byte
-            || !text.is_char_boundary(start_byte)
-            || !text.is_char_boundary(end_byte)
-        {
-            return Err(invalid("token offsets cannot form a valid passage"));
-        }
-        let passage = &text[start_byte..end_byte];
-        // Retokenizing a split word can change token count: fail rather than truncate.
-        if tok.encode(passage, true)?.len() > 256
-            || tok.encode(passage, false)?.len() > config.max_tokens
-        {
-            return Err(invalid("passage exceeds token budget after retokenization"));
-        }
         result.push(passage.to_owned());
         if end == offsets.len() {
             break;

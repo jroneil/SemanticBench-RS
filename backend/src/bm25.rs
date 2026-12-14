@@ -91,15 +91,70 @@ pub struct Hit<'a> {
     pub score: f64,
 }
 impl Index {
-    /// Current corpus has one semantic passage per document: index text only.
+    /// Build the historical one-passage-per-document index used by the synthetic corpus.
     pub fn build(corpus: &Corpus, fingerprint: String, parameters: Parameters) -> Result<Self> {
-        parameters.validate()?;
         crate::search::validate_corpus(corpus)?;
+        Self::assemble(
+            corpus.dataset_id.clone(),
+            fingerprint,
+            parameters,
+            corpus.documents.len(),
+            false,
+            corpus.documents.iter().map(|d| {
+                (
+                    d.id.clone(),
+                    d.title.clone(),
+                    format!("{}:0", d.id),
+                    0,
+                    d.text.clone(),
+                )
+            }),
+        )
+    }
+
+    /// Build BM25 over the exact passage units produced by the semantic index.
+    pub fn build_from_passages(
+        dataset_id: &str,
+        fingerprint: &str,
+        document_count: usize,
+        passages: &[crate::search::Passage],
+        parameters: Parameters,
+    ) -> Result<Self> {
+        if passages.is_empty() {
+            return Err(invalid("empty document collection"));
+        }
+        Self::assemble(
+            dataset_id.to_owned(),
+            fingerprint.to_owned(),
+            parameters,
+            document_count,
+            true,
+            passages.iter().map(|p| {
+                (
+                    p.document_id.clone(),
+                    p.title.clone(),
+                    p.passage_id.clone(),
+                    p.ordinal,
+                    p.text.clone(),
+                )
+            }),
+        )
+    }
+
+    fn assemble(
+        dataset_id: String,
+        fingerprint: String,
+        parameters: Parameters,
+        document_count: usize,
+        allow_empty: bool,
+        inputs: impl IntoIterator<Item = (String, String, String, usize, String)>,
+    ) -> Result<Self> {
+        parameters.validate()?;
         let mut passages = Vec::new();
         let mut postings: BTreeMap<String, Vec<Posting>> = BTreeMap::new();
-        for (i, d) in corpus.documents.iter().enumerate() {
-            let words = tokenize(&d.text);
-            if words.is_empty() {
+        for (i, (document_id, title, passage_id, ordinal, text)) in inputs.into_iter().enumerate() {
+            let words = tokenize(&text);
+            if words.is_empty() && !allow_empty {
                 return Err(invalid("document has no searchable terms"));
             }
             let mut frequencies = BTreeMap::new();
@@ -113,11 +168,11 @@ impl Index {
                 });
             }
             passages.push(Passage {
-                document_id: d.id.clone(),
-                title: d.title.clone(),
-                passage_id: format!("{}:0", d.id),
-                ordinal: 0,
-                text: d.text.clone(),
+                document_id,
+                title,
+                passage_id,
+                ordinal,
+                text,
                 length: words.len(),
                 frequencies,
             });
@@ -128,13 +183,16 @@ impl Index {
             .collect();
         let average_length =
             passages.iter().map(|p| p.length).sum::<usize>() as f64 / passages.len() as f64;
+        if average_length <= 0.0 {
+            return Err(invalid("document has no searchable terms"));
+        }
         Ok(Self {
             format_version: 1,
-            dataset_id: corpus.dataset_id.clone(),
+            dataset_id,
             fingerprint,
             tokenizer: TOKENIZER.into(),
             parameters,
-            document_count: corpus.documents.len(),
+            document_count,
             passages,
             document_frequencies,
             inverted_index: postings,

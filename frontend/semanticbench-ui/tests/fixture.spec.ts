@@ -86,8 +86,13 @@ async function mock(page: Page) {
         revision: "abc",
         dimensions: 384,
         dataset_id: "synthetic",
+        collection_name: "synthetic",
+        source_type: "synthetic",
+        supported_file_types: ["json"],
         document_count: 1,
         passage_count: 1,
+        index_ready: true,
+        index_build_ms: null,
         methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
         index_format_versions: { semantic: 1, bm25: 1 },
@@ -211,7 +216,7 @@ test("loading keeps old result and ignores superseded response", async ({
 });
 test("document filter and application information", async ({ page }) => {
   await page.getByRole("button", { name: /Documents/ }).click();
-  await page.getByLabel("FILTER BY ID OR TITLE").fill("cal-002");
+  await page.getByLabel("FILTER BY PATH, ID OR TITLE").fill("cal-002");
   await page.getByRole("button", { name: /CAL-002/ }).click();
   await expect(page.getByText("COMPLETE SOURCE DOCUMENT")).toBeVisible();
   await page.getByRole("button", { name: /About this lab/ }).click();
@@ -325,4 +330,131 @@ test("missing identifier keeps semantic results visible", async ({ page }) => {
       .getByRole("region", { name: "Hybrid results" })
       .locator(".result-card"),
   ).toHaveCount(0);
+});
+test("directory collection hides synthetic examples and renders Markdown safely", async ({
+  page,
+}) => {
+  await page.route("**/api/backend/info", (route) =>
+    route.fulfill({
+      json: {
+        version: "0.1.0",
+        model: "model",
+        revision: "abc",
+        dimensions: 384,
+        dataset_id: "forgelogicworks-docs",
+        collection_name: "forgelogicworks-docs",
+        source_type: "directory",
+        supported_file_types: ["md", "txt"],
+        document_count: 2,
+        passage_count: 2,
+        index_ready: true,
+        index_build_ms: 123.4,
+        methods: ["semantic", "bm25", "hybrid"],
+        bm25_parameters: { k1: 1.2, b: 0.75 },
+        index_format_versions: { semantic: 1, bm25: 1 },
+      },
+    }),
+  );
+  await page.route("**/api/backend/documents", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "doc-guide-md-1",
+          title: "Guide",
+          relative_path: "guide/guide.md",
+        },
+        {
+          id: "doc-notes-txt-2",
+          title: "Notes",
+          relative_path: "notes.txt",
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/backend/documents/doc-guide-md-1", (route) =>
+    route.fulfill({
+      json: {
+        id: "doc-guide-md-1",
+        title: "Guide",
+        relative_path: "guide/guide.md",
+        text: "# Guide\n\n<script>window.__markdownExecuted = true</script>\n\nBody **text**. [unsafe](javascript:alert(1))",
+        metadata: {
+          filename: "guide.md",
+          relative_path: "guide/guide.md",
+          extension: "md",
+          size_bytes: 74,
+          content_hash: "fnv1a64:abcdef0123456789",
+        },
+      },
+    }),
+  );
+  await page.route("**/api/backend/search/semantic", (route) =>
+    route.fulfill({
+      json: {
+        query: "guide",
+        method: "semantic",
+        top_k: 5,
+        returned_count: 1,
+        score_meaning: "cosine similarity",
+        results: [
+          {
+            rank: 1,
+            document_id: "doc-guide-md-1",
+            passage_id: "doc-guide-md-1:0",
+            title: "Guide",
+            passage_text: "Body text.",
+            score: 0.5,
+            relative_path: "guide/guide.md",
+          },
+        ],
+        timings: {
+          query_processing_ms: 1,
+          query_embedding_ms: 2,
+          ranking_ms: 0.1,
+          total_ms: 3,
+        },
+      },
+    }),
+  );
+  await page.reload();
+  await expect(page.locator(".collection-line")).toContainText(
+    "forgelogicworks-docs",
+  );
+  await expect(page.locator(".collection-line")).toContainText(
+    "local directory",
+  );
+  await expect(
+    page.getByRole("button", { name: /calibration failure/ }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Collection notes")).toBeVisible();
+  await page.getByLabel("SEARCH METHOD").selectOption("semantic");
+  await page.getByLabel("SEARCH QUERY").fill("guide");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toContainText("guide/guide.md");
+  await page.getByRole("button", { name: /Documents/ }).click();
+  await page.getByLabel("FILTER BY PATH, ID OR TITLE").fill("guide/guide");
+  await page.getByRole("button", { name: /guide\/guide\.md/ }).click();
+  await expect(page.locator(".source-document h2")).toHaveText("Guide");
+  await expect(page.locator(".source-document .doc-meta")).toContainText(
+    "guide.md",
+  );
+  await expect(page.locator(".source-document .doc-meta")).toContainText(
+    "fnv1a64:abcdef0123456789",
+  );
+  await expect(page.locator(".source-document .markdown-body h1")).toHaveText(
+    "Guide",
+  );
+  await expect(page.locator(".source-document script")).toHaveCount(0);
+  await expect(
+    page.locator('.markdown-body a[href^="javascript"]'),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { __markdownExecuted?: boolean })
+          .__markdownExecuted,
+    ),
+  ).toBeUndefined();
 });

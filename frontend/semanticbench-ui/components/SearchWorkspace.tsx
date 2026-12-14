@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
 import { useEffect, useRef, useState } from "react";
 import {
   api,
@@ -184,6 +185,9 @@ function ResultColumn({
                 >
                   {r.title} <span aria-hidden="true">↗</span>
                 </button>
+                {r.relative_path && (
+                  <div className="source-path">{r.relative_path}</div>
+                )}
                 <p>{r.passage_text}</p>
                 {exact && (
                   <div className="card-detail">
@@ -313,6 +317,8 @@ export default function SearchWorkspace() {
     health.model_ready &&
     health.semantic_ready &&
     health.bm25_ready;
+  const directoryCollection = info?.source_type === "directory";
+  const showExamples = !directoryCollection;
   const compared =
     data && isComparison(data)
       ? overlap(data.semantic.results, data.bm25.results)
@@ -416,9 +422,19 @@ export default function SearchWorkspace() {
                 </h1>
                 <p>
                   Explore how semantic, keyword and identifier-aware hybrid
-                  search retrieve the same collection of manufacturing
-                  documents.
+                  search retrieve the active document collection.
                 </p>
+                {info && (
+                  <p className="collection-line">
+                    Active collection:{" "}
+                    <strong>{info.collection_name}</strong> ·{" "}
+                    {info.source_type === "synthetic"
+                      ? "synthetic demonstration"
+                      : "local directory"}{" "}
+                    · {info.document_count} documents · {info.passage_count}{" "}
+                    passages
+                  </p>
+                )}
               </div>
               <div className="dataset-note">
                 <div className="note-icon">⌁</div>
@@ -621,28 +637,41 @@ export default function SearchWorkspace() {
               <aside className="examples">
                 <div className="examples-title">
                   <span className="section-number">03</span>
-                  <strong>Try an example</strong>
+                  <strong>
+                    {showExamples ? "Try an example" : "Collection notes"}
+                  </strong>
                   <span>↘</span>
                 </div>
-                <p>Choose a query to explore how the methods behave.</p>
-                {examples.map((group) => (
-                  <div className="example-group" key={group.group}>
-                    <strong>{group.group}</strong>
-                    <small>{group.description}</small>
-                    {group.queries.map((q) => (
-                      <button
-                        key={q}
-                        onClick={() => {
-                          setQuery(q);
-                          document.getElementById("query")?.focus();
-                        }}
-                      >
-                        {q}
-                        <span>↗</span>
-                      </button>
+                {showExamples ? (
+                  <>
+                    <p>Choose a query to explore how the methods behave.</p>
+                    {examples.map((group) => (
+                      <div className="example-group" key={group.group}>
+                        <strong>{group.group}</strong>
+                        <small>{group.description}</small>
+                        {group.queries.map((q) => (
+                          <button
+                            key={q}
+                            onClick={() => {
+                              setQuery(q);
+                              document.getElementById("query")?.focus();
+                            }}
+                          >
+                            {q}
+                            <span>↗</span>
+                          </button>
+                        ))}
+                      </div>
                     ))}
-                  </div>
-                ))}
+                  </>
+                ) : (
+                  <p>
+                    Manufacturing example queries are specific to the synthetic
+                    demonstration collection and are hidden while a local
+                    directory collection is active. Enter a query for the
+                    indexed documents above.
+                  </p>
+                )}
                 <div className="disclaimer">
                   ⓘ{" "}
                   <span>
@@ -670,11 +699,13 @@ export default function SearchWorkspace() {
               Document browser<span className="accent">.</span>
             </h1>
             <p>
-              Fictional educational material · not operational instructions.
+              {directoryCollection
+                ? "Documents are loaded read-only from the active directory collection."
+                : "Fictional educational material · not operational instructions."}
             </p>
             <div className="browser-grid">
               <section>
-                <label htmlFor="filter">FILTER BY ID OR TITLE</label>
+                <label htmlFor="filter">FILTER BY PATH, ID OR TITLE</label>
                 <input
                   id="filter"
                   value={filter}
@@ -684,13 +715,13 @@ export default function SearchWorkspace() {
                 <div className="document-list">
                   {docs
                     .filter((d) =>
-                      `${d.id} ${d.title}`
+                      `${d.id} ${d.title} ${d.relative_path ?? ""}`
                         .toLowerCase()
                         .includes(filter.toLowerCase()),
                     )
                     .map((d) => (
                       <button key={d.id} onClick={() => open(d.id)}>
-                        <span>{d.id}</span>
+                        <span>{d.relative_path ?? d.id}</span>
                         {d.title}
                       </button>
                     ))}
@@ -707,8 +738,47 @@ export default function SearchWorkspace() {
                   <>
                     <div className="eyebrow">COMPLETE SOURCE DOCUMENT</div>
                     <h2>{selected.title}</h2>
-                    <p className="doc-id">{selected.id}</p>
-                    <p>{selected.text}</p>
+                    <p className="doc-id">
+                      {selected.metadata?.relative_path ?? selected.id}
+                    </p>
+                    {selected.metadata && (
+                      <dl className="doc-meta">
+                        <div>
+                          <dt>Document ID</dt>
+                          <dd>{selected.id}</dd>
+                        </div>
+                        <div>
+                          <dt>Filename</dt>
+                          <dd>{selected.metadata.filename}</dd>
+                        </div>
+                        <div>
+                          <dt>Extension</dt>
+                          <dd>{selected.metadata.extension}</dd>
+                        </div>
+                        <div>
+                          <dt>Size</dt>
+                          <dd>{selected.metadata.size_bytes} bytes</dd>
+                        </div>
+                        <div>
+                          <dt>Content hash</dt>
+                          <dd>{selected.metadata.content_hash}</dd>
+                        </div>
+                      </dl>
+                    )}
+                    {selected.metadata?.extension === "md" ? (
+                      <div className="markdown-body">
+                        <ReactMarkdown
+                          skipHtml
+                          urlTransform={(url) =>
+                            /^(https?:|mailto:)/i.test(url) ? url : ""
+                          }
+                        >
+                          {selected.text}
+                        </ReactMarkdown>
+                      </div>
+                    ) : (
+                      <p className="source-text">{selected.text}</p>
+                    )}
                   </>
                 ) : (
                   !docLoading && (
@@ -732,27 +802,43 @@ export default function SearchWorkspace() {
               generates answers.
             </p>
             {info ? (
-              <dl className="info-grid">
-                {Object.entries({
-                  "Backend version": info.version,
-                  Model: info.model,
-                  "Model revision": info.revision,
-                  Dimensions: info.dimensions,
-                  Dataset: info.dataset_id,
-                  Documents: info.document_count,
-                  Passages: info.passage_count,
-                  Methods: info.methods.join(", "),
-                  "Hybrid strategy": "RRF k=60 + exact identifier constraint",
-                  "BM25 k1 / b": `${info.bm25_parameters.k1} / ${info.bm25_parameters.b}`,
-                  "Index versions": `semantic ${info.index_format_versions.semantic} · BM25 ${info.index_format_versions.bm25}`,
-                  Readiness: ready ? "Ready" : "Unavailable",
-                }).map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <>
+                <p className="collection-note">
+                  {info.source_type === "synthetic"
+                    ? "The bundled synthetic demonstration collection is active."
+                    : "A local directory collection is active. Source files are read-only."}
+                </p>
+                <dl className="info-grid">
+                  {Object.entries({
+                    "Backend version": info.version,
+                    "Embedding model": info.model,
+                    "Model revision": info.revision,
+                    Dimensions: info.dimensions,
+                    Collection: info.collection_name,
+                    "Source type":
+                      info.source_type === "synthetic"
+                        ? "synthetic (demonstration)"
+                        : "directory",
+                    "Supported file types": info.supported_file_types.join(", "),
+                    "Indexed documents": info.document_count,
+                    "Indexed passages": info.passage_count,
+                    "Index readiness": info.index_ready ? "Ready" : "Unavailable",
+                    "Index build":
+                      info.index_build_ms === null
+                        ? "—"
+                        : `${info.index_build_ms.toFixed(1)} ms`,
+                    Methods: info.methods.join(", "),
+                    "Hybrid strategy": "RRF k=60 + exact identifier constraint",
+                    "BM25 k1 / b": `${info.bm25_parameters.k1} / ${info.bm25_parameters.b}`,
+                    "Index versions": `semantic ${info.index_format_versions.semantic} · BM25 ${info.index_format_versions.bm25}`,
+                  }).map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             ) : (
               <div className="error">Backend information unavailable.</div>
             )}

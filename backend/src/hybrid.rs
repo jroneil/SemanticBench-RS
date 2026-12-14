@@ -244,6 +244,8 @@ pub struct Hit {
     pub identifier_match: bool,
     pub semantic_rank: Option<usize>,
     pub bm25_rank: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relative_path: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -403,6 +405,7 @@ pub fn search(
                 identifier_match,
                 semantic_rank: semantic_ranks[index],
                 bm25_rank: bm25_ranks[index],
+                relative_path: None,
             }
         })
         .collect();

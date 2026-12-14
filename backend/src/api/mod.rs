@@ -1,7 +1,7 @@
 use crate::{
     bm25, hybrid,
     search::{self, ChunkConfig, Corpus},
-    Embedder, Result, MODEL, REVISION,
+    source, Embedder, Result, MODEL, REVISION,
 };
 use axum::{
     extract::{rejection::JsonRejection, DefaultBodyLimit, Path, State},
@@ -33,6 +33,9 @@ struct Inner {
     bm25: bm25::Index,
     hybrid: hybrid::HybridIndex,
     permits: Arc<Semaphore>,
+    source_type: &'static str,
+    supported_file_types: Vec<&'static str>,
+    index_build_ms: Option<f64>,
 }
 #[derive(Debug, Serialize)]
 pub struct StartupTimes {
@@ -79,15 +82,7 @@ impl AppState {
         )?;
         let hybrid = hybrid::HybridIndex::build(&semantic);
         let indexes_ms = millis(t);
-        let same = semantic.passages.len() == bm25.passages.len()
-            && semantic.passages.iter().zip(&bm25.passages).all(|(a, b)| {
-                a.document_id == b.document_id && a.passage_id == b.passage_id && a.text == b.text
-            });
-        if !same {
-            return Err(
-                std::io::Error::other("search indexes have different passage content").into(),
-            );
-        }
+        validate_aligned(&semantic, &bm25)?;
         Ok((
             Self {
                 inner: Arc::new(Inner {
@@ -97,6 +92,9 @@ impl AppState {
                     bm25,
                     hybrid,
                     permits: Arc::new(Semaphore::new(max_inflight)),
+                    source_type: "synthetic",
+                    supported_file_types: vec!["json"],
+                    index_build_ms: None,
                 }),
             },
             StartupTimes {
@@ -106,6 +104,96 @@ impl AppState {
             },
         ))
     }
+
+    /// Build the semantic, BM25 and hybrid indexes in memory from a loaded
+    /// directory corpus. Discovery and filesystem validation happen in the
+    /// caller.
+    pub fn load_directory(
+        corpus: Corpus,
+        fingerprint: String,
+        max_inflight: usize,
+    ) -> Result<(Self, StartupTimes)> {
+        if max_inflight == 0 || max_inflight > 64 {
+            return Err(
+                std::io::Error::other("SEMANTIC_CONCURRENCY must be between 1 and 64").into(),
+            );
+        }
+        let start = Instant::now();
+        let t = Instant::now();
+        let model = Embedder::load()?;
+        let model_ms = millis(t);
+        let t = Instant::now();
+        let semantic = search::Index::build(
+            &model,
+            &corpus,
+            fingerprint.clone(),
+            ChunkConfig {
+                max_tokens: 128,
+                overlap: 0,
+            },
+        )?;
+        let bm25 = bm25::Index::build_from_passages(
+            &corpus.dataset_id,
+            &fingerprint,
+            corpus.documents.len(),
+            &semantic.passages,
+            bm25::Parameters::default(),
+        )?;
+        let hybrid = hybrid::HybridIndex::build(&semantic);
+        let indexes_ms = millis(t);
+        validate_aligned(&semantic, &bm25)?;
+        Ok((
+            Self {
+                inner: Arc::new(Inner {
+                    corpus,
+                    model: Mutex::new(model),
+                    semantic,
+                    bm25,
+                    hybrid,
+                    permits: Arc::new(Semaphore::new(max_inflight)),
+                    source_type: "directory",
+                    supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
+                    index_build_ms: Some(indexes_ms),
+                }),
+            },
+            StartupTimes {
+                model_ms,
+                indexes_ms,
+                total_ms: millis(start),
+            },
+        ))
+    }
+
+    pub fn source_type(&self) -> &'static str {
+        self.inner.source_type
+    }
+
+    pub fn collection_name(&self) -> &str {
+        &self.inner.corpus.dataset_id
+    }
+
+    pub fn document_count(&self) -> usize {
+        self.inner.corpus.documents.len()
+    }
+
+    pub fn passage_count(&self) -> usize {
+        self.inner.semantic.passages.len()
+    }
+
+    pub fn index_build_ms(&self) -> Option<f64> {
+        self.inner.index_build_ms
+    }
+}
+
+fn validate_aligned(semantic: &search::Index, bm25: &bm25::Index) -> Result<()> {
+    let same = semantic.passages.len() == bm25.passages.len()
+        && semantic.passages.iter().zip(&bm25.passages).all(|(a, b)| {
+            a.document_id == b.document_id && a.passage_id == b.passage_id && a.text == b.text
+        });
+    if !same {
+        return Err(std::io::Error::other("search indexes have different passage content").into());
+    }
+    Ok(())
 }
 #[derive(Serialize)]
 struct ErrorBody {
@@ -127,6 +215,14 @@ fn internal() -> ApiError {
         "search component unavailable",
     )
 }
+fn relative_path(corpus: &Corpus, document_id: &str) -> Option<String> {
+    corpus
+        .documents
+        .iter()
+        .find(|document| document.id == document_id)
+        .and_then(|document| document.metadata.as_ref())
+        .map(|metadata| metadata.relative_path.clone())
+}
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SearchRequest {
@@ -141,6 +237,8 @@ pub struct SearchResult {
     pub title: String,
     pub passage_text: String,
     pub score: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relative_path: Option<String>,
 }
 #[derive(Serialize)]
 pub struct Timings {
@@ -248,7 +346,7 @@ async fn semantic(s: AppState, r: SearchRequest) -> std::result::Result<SearchRe
         let t = Instant::now();
         let hits = s.inner.semantic.rank(&v, r.top_k).map_err(|_| internal())?;
         let ranking_ms = millis(t);
-        let results = hits
+        let mut results = hits
             .iter()
             .enumerate()
             .map(|(i, h)| SearchResult {
@@ -258,8 +356,12 @@ async fn semantic(s: AppState, r: SearchRequest) -> std::result::Result<SearchRe
                 title: h.passage.title.clone(),
                 passage_text: h.passage.text.clone(),
                 score: f64::from(h.score),
+                relative_path: None,
             })
             .collect::<Vec<_>>();
+        for result in &mut results {
+            result.relative_path = relative_path(&s.inner.corpus, &result.document_id);
+        }
         Ok(SearchResponse {
             query: r.query,
             method: "semantic",
@@ -294,7 +396,7 @@ async fn lexical(s: AppState, r: SearchRequest) -> std::result::Result<SearchRes
             .search_terms(terms, r.top_k)
             .map_err(|_| internal())?;
         let ranking_ms = millis(t);
-        let results = hits
+        let mut results = hits
             .iter()
             .enumerate()
             .map(|(i, h)| SearchResult {
@@ -304,8 +406,12 @@ async fn lexical(s: AppState, r: SearchRequest) -> std::result::Result<SearchRes
                 title: h.passage.title.clone(),
                 passage_text: h.passage.text.clone(),
                 score: h.score,
+                relative_path: None,
             })
             .collect::<Vec<_>>();
+        for result in &mut results {
+            result.relative_path = relative_path(&s.inner.corpus, &result.document_id);
+        }
         Ok(SearchResponse {
             query: r.query,
             method: "bm25",
@@ -346,7 +452,7 @@ async fn hybrid_search(
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let model = s.inner.model.lock().map_err(|_| internal())?;
-        let outcome = hybrid::search(
+        let mut outcome = hybrid::search(
             &s.inner.semantic,
             &s.inner.bm25,
             &s.inner.hybrid,
@@ -356,6 +462,9 @@ async fn hybrid_search(
         )
         .map_err(hybrid_error)?;
         drop(model);
+        for result in &mut outcome.results {
+            result.relative_path = relative_path(&s.inner.corpus, &result.document_id);
+        }
         Ok(HybridResponse {
             query: r.query,
             method: "hybrid",
@@ -382,9 +491,26 @@ async fn health(State(_): State<AppState>) -> Json<serde_json::Value> {
 }
 async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
     let x = &s.inner;
-    Json(
-        serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"model":MODEL,"revision":REVISION,"dimensions":384,"dataset_id":x.corpus.dataset_id,"document_count":x.corpus.documents.len(),"passage_count":x.semantic.passages.len(),"methods":["semantic","bm25","hybrid"],"bm25_parameters":x.bm25.parameters,"index_format_versions":{"semantic":x.semantic.format_version,"bm25":x.bm25.format_version}}),
-    )
+    Json(serde_json::json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "model": MODEL,
+        "revision": REVISION,
+        "dimensions": 384,
+        "dataset_id": x.corpus.dataset_id,
+        "collection_name": x.corpus.dataset_id,
+        "source_type": x.source_type,
+        "supported_file_types": x.supported_file_types,
+        "document_count": x.corpus.documents.len(),
+        "passage_count": x.semantic.passages.len(),
+        "index_ready": true,
+        "index_build_ms": x.index_build_ms,
+        "methods": ["semantic", "bm25", "hybrid"],
+        "bm25_parameters": x.bm25.parameters,
+        "index_format_versions": {
+            "semantic": x.semantic.format_version,
+            "bm25": x.bm25.format_version
+        }
+    }))
 }
 async fn documents(State(s): State<AppState>) -> Json<serde_json::Value> {
     Json(serde_json::json!(s
@@ -392,7 +518,11 @@ async fn documents(State(s): State<AppState>) -> Json<serde_json::Value> {
         .corpus
         .documents
         .iter()
-        .map(|d| serde_json::json!({"id":d.id,"title":d.title}))
+        .map(|d| serde_json::json!({
+            "id": d.id,
+            "title": d.title,
+            "relative_path": d.metadata.as_ref().map(|metadata| metadata.relative_path.as_str())
+        }))
         .collect::<Vec<_>>()))
 }
 async fn document(

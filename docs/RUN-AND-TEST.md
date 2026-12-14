@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md) and the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md) and the [Phase 10 directory guide](10-configurable-document-directory.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -25,7 +25,7 @@ Verified on 2026-12-14 on Ubuntu 26.04.1 LTS, x86_64, with rustc/Cargo 1.100.0, 
 | Rust and Cargo | A current stable toolchain. `backend/Cargo.toml` does not declare a `rust-version`; it uses edition 2021. Verified with rustc/Cargo 1.100.0. `Cargo.lock` pins the dependencies. |
 | Node.js and npm | The installed Next.js 16.5.1 declares `engines.node >=20.9.0`. Verified with Node.js 24.18.0 and npm 12.1.0. Use `npm ci` so the lockfile is honored. |
 | Model cache | The pinned `sentence-transformers/all-MiniLM-L6-v2` revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, about 88 MB in the Hub cache. First download needs access to `huggingface.co`; no Hugging Face account or token is required. |
-| Both indexes | Generated locally from `datasets/manufacturing/documents.json` into `backend/indexes/`. They are ignored by Git and must be built once. |
+| Both indexes | For the default synthetic collection, generated locally from `datasets/manufacturing/documents.json` into `backend/indexes/`. They are ignored by Git and must be built once. Directory mode builds its indexes in memory and does not use these files. |
 | A web browser | Any current browser for manual use. |
 | A C/C++ build toolchain | Needed by some Cargo dependencies on some systems. If Cargo reports a missing compiler or linker, install your platform's standard build tools. |
 
@@ -55,6 +55,10 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `SEMANTIC_INDEX_PATH` | Rust backend | `<backend>/indexes/manufacturing-v1.json` | Optional semantic index override. |
 | `BM25_INDEX_PATH` | Rust backend | `<backend>/indexes/manufacturing-bm25-v1.json` | Optional BM25 index override. |
 | `SEMANTIC_CONCURRENCY` | Rust backend | `1` | Optional; accepted range is 1–64. |
+| `DOCUMENT_SOURCE` | Rust backend | `synthetic` | Select `synthetic` (bundled demonstration data) or `directory`. Invalid values fail startup. |
+| `DOCUMENT_ROOT` | Rust backend (directory mode) | unset; required in directory mode | Absolute path, or a relative path resolved against the backend process working directory. |
+| `DATASET_NAME` | Rust backend (directory mode) | root directory name | Optional collection name for directory mode; ignored in synthetic mode. |
+| `DOCUMENT_EXCLUDE` | Rust backend (directory mode) | unset | Comma-separated exclusion patterns matched against relative paths/components. Hidden paths are always excluded. |
 | `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
 | `TEST_BASE_URL` | Playwright configuration | `http://127.0.0.1:13000` | Set to the Next.js address used by fixture or integration tests. |
 | `CHROME_PATH` | Playwright configuration | `/usr/bin/google-chrome` | Set to the Chrome/Chromium executable to launch. |
@@ -63,7 +67,9 @@ There is no `NEXT_PUBLIC_BACKEND_URL` variable in this implementation, and Playw
 
 No environment file is required when the backend is on 8080. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment. The Next.js server reads `BACKEND_URL` from its process environment and can also load the optional, ignored `frontend/semanticbench-ui/.env.local` file. Use only `KEY=value` lines in that file, such as `BACKEND_URL=http://127.0.0.1:18080`; a shell command is not valid there. The tests and examples below set variables directly in the shell or in `.env.local`.
 
-The backend's default filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly.
+Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME` and `DOCUMENT_EXCLUDE` apply; the synthetic path variables are ignored and all indexes are rebuilt in memory. An invalid directory configuration fails startup and never falls back to the synthetic collection. See [the Phase 10 guide](10-configurable-document-directory.md) for the complete loader rules.
+
+The backend's default synthetic filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly. A relative `DOCUMENT_ROOT` is resolved from the process working directory, not from the binary location.
 
 ### Disk and memory
 
@@ -179,7 +185,7 @@ npm ci
 cd ../..
 ```
 
-Expected: npm installs exactly the lockfile and exits 0, for example `added 352 packages, and audited 353 packages` and `found 0 vulnerabilities`. npm may print `ERESOLVE` peer warnings about ESLint 10 versus some Next.js ESLint plugins; the installation still succeeds. Use `npm ci`, not `npm install`, when following this guide so `package-lock.json` is not changed.
+Expected: npm installs exactly the lockfile and exits 0, for example `added 431 packages, and audited 432 packages` and `found 0 vulnerabilities`. npm may print `ERESOLVE` peer warnings about ESLint 10 versus some Next.js ESLint plugins; the installation still succeeds. Use `npm ci`, not `npm install`, when following this guide so `package-lock.json` is not changed.
 
 ### 7. Build both search indexes
 
@@ -227,6 +233,10 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline --exam
 Rebuilding is required after changing `datasets/manufacturing/documents.json`, the model revision, the chunking configuration or an index format. Rebuild both indexes when the corpus changes. A running backend continues using the indexes it loaded at startup; restart it after a rebuild.
 
 The verification run created the indexes from an empty `backend/indexes/` directory, confirmed that `build` reports an existing index, confirmed that `rebuild` replaces both files, and confirmed that the backend reuses existing indexes on restart.
+
+### Directory-mode setup
+
+Directory mode still needs the Rust dependencies, cached model, compiled backend and installed frontend dependencies, but it does not use the generated synthetic semantic or BM25 index files. Directory indexes are rebuilt in memory at every startup. Skip the synthetic index build commands when you only need a configured directory; see the directory startup commands in Section C and the complete rules in [the Phase 10 guide](10-configurable-document-directory.md).
 
 ### Optional: Python reference environment
 
@@ -339,11 +349,35 @@ The `ƒ` route is the server-side same-origin proxy; it needs `BACKEND_URL` when
 
 Normal application use does not require an internet connection after the crates, npm packages, model and indexes are cached. The backend was verified with `HF_HUB_OFFLINE=1` against the cached model and indexes. Network-interface isolation was not part of that verification; see the limitations at the end.
 
+### Directory collection mode
+
+The default `DOCUMENT_SOURCE=synthetic` remains the bundled demonstration collection. To use a configured directory instead, run the backend from the repository root with directory variables:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=/absolute/or/relative/path/to/project/docs \
+DATASET_NAME=my-project-docs \
+DOCUMENT_EXCLUDE=drafts,generated,*.draft.md \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+`DOCUMENT_ROOT` may be absolute or relative to the backend process working directory. `DATASET_NAME` defaults to the root directory name, and `DOCUMENT_EXCLUDE` is optional. The backend recursively reads `.md` and `.txt` files, excludes hidden paths and configured patterns, never follows symbolic links, and builds all three indexes in memory at startup. Synthetic index files are ignored in this mode. Startup prints a discovery summary, index build time and the active collection; large directories may take noticeably longer to start.
+
+Use the same Terminal 2 frontend setup as above (set `BACKEND_URL` in `.env.local` if the backend port changes). Verify the active collection independently:
+
+```sh
+curl -sS http://127.0.0.1:8080/api/info
+```
+
+Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts and `"index_build_ms"`. The search interface shows the active collection name and hides the manufacturing example-query buttons. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and acceptance results.
+
 ## D. Manual browser testing
 
 Start both servers as in Section C. Use a browser at `http://localhost:3000`. The following is an acceptance test of the visible behavior.
 
-1. **Open the application.** The page shows the SemanticBench layout, navigation for Search, Documents and About this lab, an empty results placeholder, the example-query list and a search form with method **Compare both** and results **Top 5**. Expected: no result cards are shown until a search is submitted.
+1. **Open the application.** The page shows the SemanticBench layout, navigation for Search, Documents and About this lab, an empty results placeholder, the active collection line, the example-query list in demonstration mode and a search form with method **Compare both** and results **Top 5**. Expected: no result cards are shown until a search is submitted. A directory collection replaces the synthetic example buttons with a collection note and displays its own collection name.
 
 2. **Verify backend readiness.** The sidebar status reads **Backend ready** and the top bar reads **SYSTEM ONLINE**. Independently confirm with `curl -sS http://127.0.0.1:8080/api/health` (or the configured port); expected `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`. The page fetches health once when it loads; reload after starting a backend that was previously unavailable.
 
@@ -361,11 +395,11 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 9. **Inspect result overlap.** Expected: the **RESULT OVERLAP** panel reports `N shared of M unique documents`, the intersection ÷ union percentage with `descriptive, not accuracy`, and the per-card badges from step 7. When both result sets are empty the panel shows `0 shared of 0 unique documents` and `0% (both empty)` instead of dividing by zero. Overlap counts unique document IDs, not passages.
 
-10. **Open a complete source document.** Click a result title. Expected: the document browser opens with **COMPLETE SOURCE DOCUMENT**, the selected title, its ID and its full source text. Alternatively use **Documents**, filter by ID or title, and select a document. All documents are fictional synthetic material.
+10. **Open a complete source document.** Click a result title. Expected: the document browser opens with **COMPLETE SOURCE DOCUMENT**, the selected title, its relative source path (or ID for synthetic documents) and its full source text. Alternatively use **Documents**, filter by path, ID or title, and select a document. Demonstration documents are fictional synthetic material; directory documents come read-only from the configured root. Markdown directory documents are rendered without executing embedded HTML or scripts.
 
 11. **Return to search results.** Click **← Back to search results**. Expected: the previous query, method, top-K and result cards are still displayed; the search was not rerun.
 
-12. **Open application information.** Click **About this lab**. Expected: backend version, model, pinned revision, dimensions 384, dataset ID `synthetic-manufacturing-v1`, document and passage counts, methods, BM25 `k1`/`b`, index format versions and `Readiness: Ready`. If the backend information request failed, the panel says **Backend information unavailable.** The `/example` link runs a small health/info/semantic API demonstration through the same proxy.
+12. **Open application information.** Click **About this lab**. Expected: backend version, embedding model, pinned revision, dimensions 384, collection name, source type, supported file types, indexed document and passage counts, index readiness, index build duration if available, methods, hybrid strategy, BM25 `k1`/`b` and index format versions. For the default demonstration collection the panel identifies the synthetic demonstration dataset; for a directory collection it names the configured collection. If the backend information request failed, the panel says **Backend information unavailable.** The `/example` link runs a small health/info/semantic API demonstration through the same proxy.
 
 13. **Test an empty query.** Submit the form with a blank or whitespace-only query. Expected: an alert says **Enter a search query.** The client rejects it before sending a request. A punctuation-only query such as `!!!` is different: the client sends it, and in BM25 or Compare mode the backend returns a 400 error (`query has no searchable terms`); the UI displays the backend's error text in the alert.
 
@@ -380,6 +414,8 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 18. **Test a missing identifier.** Search `SPEC-452` in **Compare all three**. Expected: the hybrid column shows `No exact identifier match for SPEC-452 in the indexed collection.` and no cards; the semantic column still shows its nearest results; the BM25 column is empty. The hybrid response has `identifier.found: false`.
 
 19. **Test mixed and document-ID identifiers.** Search `inspection requirements for SPEC-482`; expected: the hybrid column returns `QIN-001` under the mixed-mode identifier constraint. Search `CAL-002`; expected: hybrid returns the `CAL-002` document itself (document ID match) while BM25 returns no results and semantic returns nearest passages. `CAL-SPEC-17` and lowercase `spec-482` are also recognized exactly.
+
+For a directory collection, start the backend with the directory variables from Section C, then repeat the search and document-browser checks using queries for the configured documents. Expected: the active collection name changes, the synthetic example buttons are hidden, result cards include the relative source path, and Markdown documents render safely in the complete-document view. Detailed directory acceptance steps and real-world findings are in [the Phase 10 guide](10-configurable-document-directory.md).
 
 Representative screenshots from the verified run:
 
@@ -432,7 +468,7 @@ curl -sS http://127.0.0.1:8080/api/info
 ```
 
 ```json
-{"bm25_parameters":{"b":0.75,"k1":1.2},"dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_format_versions":{"bm25":1,"semantic":1},"methods":["semantic","bm25","hybrid"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","version":"0.1.0"}
+{"bm25_parameters":{"b":0.75,"k1":1.2},"collection_name":"synthetic-manufacturing-v1","dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_build_ms":null,"index_format_versions":{"bm25":1,"semantic":1},"index_ready":true,"methods":["semantic","bm25","hybrid"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","source_type":"synthetic","supported_file_types":["json"],"version":"0.1.0"}
 ```
 
 Document list (the actual response is an array of 48 entries; the first two are shown):
@@ -442,7 +478,7 @@ curl -sS http://127.0.0.1:8080/api/documents
 ```
 
 ```json
-[{"id":"CAL-001","title":"Out-of-Tolerance Instrument Disposition"},{"id":"CAL-002","title":"Calibration Failure Procedure"}]
+[{"id":"CAL-001","relative_path":null,"title":"Out-of-Tolerance Instrument Disposition"},{"id":"CAL-002","relative_path":null,"title":"Calibration Failure Procedure"}]
 ```
 
 One complete document:
@@ -454,6 +490,8 @@ curl -sS http://127.0.0.1:8080/api/documents/CAL-002
 ```json
 {"id":"CAL-002","title":"Calibration Failure Procedure","text":"If a measuring device fails a calibration check, isolate the instrument and document the as-found readings. Arrange adjustment and repeat verification before release."}
 ```
+
+For a directory-loaded document the response also contains `metadata` with `filename`, normalized relative `relative_path`, `extension`, `size_bytes` and `content_hash`; search results include the relative source path. Absolute filesystem paths are not returned in API responses. The synthetic demonstration documents have no metadata, and their result records omit the optional `relative_path`. The Phase 10 guide contains a directory-mode response example.
 
 Semantic search:
 
@@ -816,7 +854,7 @@ Expected status 413. The API limits are described in [Chapter 7](../tutorial/07-
 
 ## G. Automated backend testing
 
-Run these from the repository root. The Rust tests do not start an HTTP server; the API tests construct the Axum router in-process. Unless noted, they need the cached model, and the API test also needs both generated indexes.
+Run these from the repository root. Most API tests construct the Axum router in-process; the startup tests spawn the compiled binary and make real HTTP requests. The resources needed are noted for each target. The default demonstration startup test needs the cached model and both generated synthetic indexes.
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -861,7 +899,7 @@ Requires the cached model; the tests create temporary corpora and indexes. Does 
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test search
 ```
 
-Observed: 2 tests passed.
+Observed: 3 tests passed, including long unbroken-text segmentation without truncation.
 
 ### BM25 tests
 
@@ -872,7 +910,37 @@ HF_HOME=/tmp/semanticbench-empty-hf HF_HUB_OFFLINE=1 \
   cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test bm25
 ```
 
-Observed: 4 tests passed. (Create the empty directory or use any empty path.)
+Observed: 5 tests passed, including BM25 building from passages with an unsearchable segment. (Create the empty directory or use any empty path.)
+
+### Directory loader tests
+
+Does not require the model, generated indexes or a server. Creates temporary directories and checks recursive discovery, file types, duplicate filenames, stable identifiers, metadata, exclusions, hidden paths, empty files, invalid UTF-8, unreadable files and symbolic links.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test directory
+```
+
+Observed: 5 tests passed.
+
+### Directory API tests
+
+Requires the cached model. Builds a temporary directory collection and its semantic/BM25/hybrid indexes in memory; it does not need the repository indexes or a server.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test directory_api
+```
+
+Observed: 1 test passed. It covers semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval and unsearchable segments.
+
+### Startup acceptance tests
+
+Requires the cached model and both generated synthetic indexes. Spawns the compiled backend, verifies the default demonstration startup with document variables removed, and checks that directory mode without a root or with a missing root fails explicitly rather than falling back.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test startup
+```
+
+Observed: 3 tests passed.
 
 ### Hybrid retrieval tests
 
@@ -902,7 +970,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **16 tests passed** (4 API + 4 BM25 + 1 embeddings + 3 hybrid + 2 parity + 2 search). Tests do not skip missing model or index files; they fail instead.
+Observed: **33 tests passed** (6 source/config + 4 API + 5 BM25 + 5 directory loader + 1 directory API + 1 embeddings + 3 hybrid + 2 parity + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -934,10 +1002,13 @@ The command evaluates semantic, BM25 and hybrid retrieval over `datasets/manufac
 | `--test parity` | Yes | No | No | No |
 | `--test search` | Yes | No (uses temp indexes) | No | No |
 | `--test bm25` | No | No | No | No |
+| `--test directory` | No | No | No | No |
+| `--test directory_api` | Yes | No | No (in-process router) | No |
 | `--test hybrid` | No | No | No | No |
 | `--test api` | Yes | Yes | No (in-process router) | No |
+| `--test startup` | Yes | Yes (demo acceptance) | No (spawns the binary) | No |
 | `benchmark_hybrid` example | Yes | Yes | No | No |
-| Full `cargo test` | Yes | Yes | No | No |
+| Full `cargo test` | Yes | Yes | No (startup tests spawn the binary) | No |
 | `cargo fmt` / `cargo clippy` | No | No | No | No |
 
 ## H. Automated frontend testing
@@ -969,7 +1040,7 @@ Fixture and unit tests:
 npm run test:fixtures
 ```
 
-The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons, identifier indicators, compare-all columns and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **10 tests passed** (8 fixture + 2 unit) against both the development and production servers.
+The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons, identifier indicators, compare-all columns, directory collection behavior and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **11 tests passed** (9 fixture + 2 unit) against both the development and production servers.
 
 The Next.js development server must allow the browser origin. `next.config.ts` sets `allowedDevOrigins: ["127.0.0.1"]`; without it, Next.js 16's development server can block its own `/_next/hmr` resource when the browser uses `127.0.0.1` instead of `localhost`, so the page never hydrates. This was found and corrected during verification. If you use another hostname for the dev server, add that host to `allowedDevOrigins` and restart it.
 
@@ -1130,6 +1201,18 @@ Startup cannot load the state and fails with an OS `NotFound`/missing-file error
 
 If the corpus, model revision, chunking settings or index format changed, the backend rejects the old index at startup, typically with `stale or incompatible index; rebuild it` (or a malformed-index error). The corpus fingerprint is computed from the exact bytes of `datasets/manufacturing/documents.json`. Rebuild both indexes after changing the documents, then restart the backend. Do not edit the JSON indexes by hand.
 
+### Directory source configuration
+
+Directory-mode failures occur before the server binds and are reported as startup errors; they do not fall back to the synthetic collection. Check:
+
+- `DOCUMENT_SOURCE` is `synthetic` or `directory` (case-insensitive).
+- `DOCUMENT_ROOT` is set, exists, and is a directory. A relative value resolves against the backend process working directory, so verify `pwd` or use an absolute path.
+- The root contains at least one non-empty `.md` or `.txt` file with searchable UTF-8 text. Empty or unsearchable files are skipped with warnings; an entirely empty collection fails with `no indexable documents`.
+- The process can read the files. Unreadable files and invalid UTF-8 produce explicit errors naming the source path.
+- Hidden paths and symbolic links are intentionally ignored. Use `DOCUMENT_EXCLUDE` only for additional path/component patterns.
+
+Directory mode ignores `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH`, so missing synthetic indexes do not prevent a directory startup. Conversely, directory variables are ignored in synthetic mode. For large collections, wait for the discovery and indexing lines and the final `startup:` line before checking `/api/health`; the port is not opened before indexing completes. Set `DOCUMENT_SOURCE=synthetic` or unset the directory variables and restart to return to the demonstration collection. The full discovery, exclusion and metadata rules are in [Phase 10](10-configurable-document-directory.md).
+
 ### Hugging Face model cache missing
 
 With `HF_HUB_OFFLINE=1`, a missing file produces an error such as:
@@ -1247,7 +1330,7 @@ A rebuild while the backend is running does not update its already-loaded state.
 
 ### Restart after changing backend configuration
 
-The backend reads `PORT`, `LISTEN_ADDRESS`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `SEMANTIC_CONCURRENCY`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
+The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
 
 ### Run the compiled Rust executable directly
 
@@ -1259,7 +1342,7 @@ export HF_HUB_OFFLINE=1
 PORT=8080 backend/target/release/semanticbench
 ```
 
-It prints the same `startup: ... listening ...` line and serves the same API. Its default paths are compiled from the build's `CARGO_MANIFEST_DIR`; if you copy the binary elsewhere, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly and ensure `HF_HOME` points at the model cache.
+It prints the same `startup: ... listening ...` line and serves the same API. Its default synthetic paths are compiled from the build's `CARGO_MANIFEST_DIR`; if you copy the binary elsewhere, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly and ensure `HF_HOME` points at the model cache. Directory mode uses `DOCUMENT_ROOT` and rebuilds in memory regardless of the binary location.
 
 ### Run the production frontend
 
@@ -1278,13 +1361,15 @@ The verification on 2026-12-14 included:
 
 - Creating both indexes from an empty `backend/indexes/` directory, observing the existing-index error on `build`, replacing them with `rebuild`, and starting the backend against the reused files.
 - Downloading the pinned model into a fresh temporary `HF_HOME` (88 MB cache) with the `simple` example, then using the cache with `HF_HUB_OFFLINE=1`.
-- Compiling the Rust release build and running the full Rust suite (16 tests passed), each individual Rust test target, `cargo fmt --check` and Clippy with `-D warnings`.
+- Compiling the Rust release build and running the full Rust suite (33 tests passed), each individual Rust test target, `cargo fmt --check` and Clippy with `-D warnings`.
 - Installing the Python reference dependencies into a fresh temporary virtual environment using the `--without-pip` workaround and running the four Python tests successfully.
-- Installing the frontend dependency set with `npm ci` (352 packages, 0 vulnerabilities; ESLint peer warnings), then running typecheck, lint and the production build successfully.
+- Installing the frontend dependency set with `npm ci` (431 packages added, 432 audited, 0 vulnerabilities; ESLint peer warnings), then running typecheck, lint and the production build successfully.
 - Starting the Rust backend in offline mode on `127.0.0.1:18080` and exercising all API endpoints directly, including malformed, empty, oversized, long-token, unknown-document, wrong-method and unknown-endpoint requests.
+- Starting directory mode against a temporary three-document collection and verifying discovery counts/duration, in-memory indexing output, active collection identity, source metadata, all three retrieval methods, safe Markdown rendering and explicit empty/invalid-root failures.
+- Running the read-only ForgeLogicWorks documentation acceptance: 1,126 documents and 16,612 passages, 414 unsupported file entries skipped, 129.37 ms discovery and 682,763.78 ms in-memory index build; query findings and limitations are in [Phase 10](10-configurable-document-directory.md).
 - Starting the normal application with the backend on `127.0.0.1:8080` and Next.js on `127.0.0.1:3000` with `BACKEND_URL` supplied by `.env.local`, then verifying the `SPEC-482` and `SPEC-452` compare-all behavior in a browser.
 - Running the Phase 09 benchmark comparison (`benchmark_hybrid`) over the 18 scenario queries and writing `benchmarks/chapter-09-comparison.json`.
-- Starting Next.js in development and production modes, verifying the same-origin proxy health endpoint, and running the fixture tests (10 passed) and the real-backend integration tests (2 passed) with the documented ports. Development integration used 18080/13000; production integration also passed on the same ports. The integrated tests regenerated the tracked screenshots and observations.
+- Starting Next.js in development and production modes, verifying the same-origin proxy health endpoint, and running the fixture tests (11 passed) and the real-backend integration tests (2 passed) with the documented ports. Development integration used 18080/13000; production integration also passed on the same ports. The integrated tests regenerated the tracked screenshots and observations.
 - Stopping the backend while the frontend was running and observing **Backend unavailable** and the search alert **Backend connection unavailable**, then restoring the backend.
 - Confirming that `npm run test:fixtures` initially failed in development mode when the browser used `127.0.0.1` because Next.js blocked its development resources. Adding `allowedDevOrigins: ["127.0.0.1"]` to `frontend/semanticbench-ui/next.config.ts` fixed the verified testing defect; the tests then passed.
 

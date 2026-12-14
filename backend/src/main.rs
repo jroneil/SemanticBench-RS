@@ -1,29 +1,16 @@
 use semanticbench::{
     api::{router, AppState},
+    source::{self, SourceConfig},
     Result,
 };
 use std::{
     env,
     net::{IpAddr, SocketAddr},
-    path::PathBuf,
+    time::Instant,
 };
 #[tokio::main]
 async fn main() -> Result<()> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let get_path =
-        |key: &str, default: PathBuf| env::var_os(key).map(PathBuf::from).unwrap_or(default);
-    let corpus = get_path(
-        "DATASET_PATH",
-        root.join("../datasets/manufacturing/documents.json"),
-    );
-    let sem = get_path(
-        "SEMANTIC_INDEX_PATH",
-        root.join("indexes/manufacturing-v1.json"),
-    );
-    let bm = get_path(
-        "BM25_INDEX_PATH",
-        root.join("indexes/manufacturing-bm25-v1.json"),
-    );
+    let source = SourceConfig::from_env()?;
     let limit = env::var("SEMANTIC_CONCURRENCY")
         .unwrap_or_else(|_| "1".into())
         .parse::<usize>()?;
@@ -33,8 +20,52 @@ async fn main() -> Result<()> {
     let port = env::var("PORT")
         .unwrap_or_else(|_| "8080".into())
         .parse::<u16>()?;
-    let (state, times) = AppState::load(&corpus, &sem, &bm, limit)?;
+    let (state, times) = match source {
+        SourceConfig::Synthetic {
+            dataset_path,
+            semantic_index_path,
+            bm25_index_path,
+        } => AppState::load(&dataset_path, &semantic_index_path, &bm25_index_path, limit)?,
+        SourceConfig::Directory {
+            document_root,
+            dataset_name,
+            exclude,
+        } => {
+            let discovery = Instant::now();
+            let loaded = source::load_directory(&document_root, dataset_name.as_deref(), &exclude)?;
+            let discovery_ms = discovery.elapsed().as_secs_f64() * 1000.0;
+            for warning in &loaded.warnings {
+                eprintln!("warning: {warning}");
+            }
+            println!(
+                "documents: discovered {} documents from {} candidate files in {:.2} ms; skipped empty {}, unsupported {}, hidden {}, excluded {}, symlinks {}",
+                loaded.stats.documents,
+                loaded.stats.candidate_files,
+                discovery_ms,
+                loaded.stats.skipped_empty,
+                loaded.stats.skipped_unsupported,
+                loaded.stats.skipped_hidden,
+                loaded.stats.skipped_excluded,
+                loaded.stats.skipped_symlinks
+            );
+            println!(
+                "indexing: building semantic, BM25 and hybrid indexes in memory for {} documents",
+                loaded.stats.documents
+            );
+            AppState::load_directory(loaded.corpus, loaded.fingerprint, limit)?
+        }
+    };
     let listener = tokio::net::TcpListener::bind(SocketAddr::new(host, port)).await?;
+    println!(
+        "source: {}; collection: {}; documents: {}; passages: {}",
+        state.source_type(),
+        state.collection_name(),
+        state.document_count(),
+        state.passage_count()
+    );
+    if let Some(index_build_ms) = state.index_build_ms() {
+        println!("index build: {index_build_ms:.2} ms");
+    }
     println!(
         "startup: model {:.2} ms; indexes {:.2} ms; total {:.2} ms; listening {}",
         times.model_ms,

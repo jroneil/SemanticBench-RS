@@ -25,6 +25,7 @@ fn corpus() -> Corpus {
             id: "a".into(),
             title: "A".into(),
             text: "Café calibration test. ".repeat(70),
+            metadata: None,
         }],
     }
 }
@@ -142,5 +143,26 @@ fn chunk_build_reload_and_reject_stale() -> Result<()> {
     fs::write(&index_path, b"not json")?;
     assert!(Index::load(&index_path, &loaded, &hash, config, &tok).is_err());
     fs::remove_dir_all(temp)?;
+    Ok(())
+}
+
+#[test]
+fn long_unbroken_text_is_segmented_without_truncation() -> Result<()> {
+    let model = Embedder::load()?;
+    let tokenizer = model.tokenizer();
+    let text = "supercalifragilistic expialidocious calibration ".repeat(100);
+    let chunks = chunk(
+        &text,
+        &tokenizer,
+        ChunkConfig {
+            max_tokens: 32,
+            overlap: 0,
+        },
+    )?;
+    assert!(chunks.len() > 1);
+    assert_eq!(chunks.concat(), text);
+    for chunk in &chunks {
+        assert!(model.tokenize(&[chunk.as_str()])?[0].len() <= 34);
+    }
     Ok(())
 }

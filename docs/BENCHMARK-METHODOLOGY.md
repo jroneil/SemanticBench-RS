@@ -23,6 +23,9 @@ Phase 09 keeps the original corpus, semantic ranker, BM25 ranker and `queries.js
 
 The reproducible implementation is `backend/examples/benchmark_hybrid.rs`, with output in `benchmarks/chapter-09-comparison.json`. Results remain specific to the small synthetic corpus and the recorded CPU environment.
 
+## Directory-source acceptance
+The synthetic dataset and its frozen labels remain the benchmark source. Directory mode is a separate, configurable local collection and is not given synthetic benchmark ground truth automatically. A read-only acceptance run against an available project documentation directory may inspect returned source paths and passages qualitatively, but it must not copy the source documents into this repository or present the result as labeled retrieval accuracy. The exact directory, model cache, document/passage counts, startup index-build duration and query observations belong in [Phase 10](10-configurable-document-directory.md). Configuration and filesystem failures are reported explicitly and never fall back to the synthetic collection.
+
 ## Metrics
 - Recall@k: relevant documents retrieved in top k divided by total labeled relevant documents; macro-average over answerable queries. Report k=5 and 10.
 - MRR@10: mean reciprocal rank of first relevant result within top 10; zero when absent.
