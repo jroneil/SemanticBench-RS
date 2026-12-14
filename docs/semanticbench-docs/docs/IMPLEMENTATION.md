@@ -1,0 +1,25 @@
+# Implementation roadmap
+
+Status: all chapters planned. Complete one chapter at a time and stop for owner review.
+
+| Chapter | Work | Verification |
+|---|---|---|
+| 01 Hugging Face | Explain Hub, model cards, revisions, licenses and artifacts; select MiniLM | Record verified revision and files |
+| 02 Python reference | Create isolated environment; generate fixtures for short, padded, batched and truncated inputs | Reproduce fixtures with pinned dependencies |
+| 03 Rust Candle | Load model and tokenizer; run CPU inference | Correct dimensions and finite values |
+| 04 Embedding correctness | Match reference preprocessing, pooling and normalization | Numerical parity and ranking tests |
+| 05 Semantic search | Create synthetic corpus; embed and rank with cosine | Known relevant results; deterministic tie handling |
+| 06 BM25 | Index same corpus using Tantivy | Exact identifier and paraphrase cases |
+| 07 Axum API | Expose model, search, health and benchmark report | HTTP contract tests and invalid-input checks |
+| 08 Next.js | Build minimal search comparison and results UI | Build and manual smoke test |
+| 09 Evaluation | Run labeled benchmark; save report | Reproducible metrics and documented limitations |
+| 10 Publishing | Review licenses, README, tutorial, dataset and Docker Space | Fresh checkout walkthrough; owner approves publication |
+
+## Chapter workflow
+Explain the new concept first. Implement only the current chapter. Run relevant tests and commands. Update the matching tutorial chapter with actual examples, outputs and troubleshooting. Record remaining limitations and stop. Commit or tag only with owner authorization. Never mark a planned result as measured.
+
+## Initial setup
+Inspect existing AGENTS.md, README.md and LICENSE before changing anything. Verify installed Rust, Python and Node versions. Pin dependencies when introduced; do not scaffold all components upfront. Start with chapter 01, not the frontend.
+
+## Completion boundary
+Stop after the core single-model tutorial is reproducible. Extra models, GPU, Ollama, hybrid retrieval and BEIR are optional follow-up experiments, not blockers.

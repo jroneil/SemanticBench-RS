@@ -1,0 +1,137 @@
+# SemanticBench-RS
+
+**A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
+
+> Project status: Planned tutorial and reference implementation. Implementation and benchmark results are not yet available.
+
+## About
+
+SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, and compare semantic retrieval with traditional keyword search.
+
+The goal is not to build an enterprise search platform. The goal is to understand the technology, reproduce the results, and share what we learn through a public tutorial and working reference implementation.
+
+## What you will learn
+
+- Navigate the Hugging Face Hub and understand model cards, licenses, revisions, tokenizers, and model weights.
+- Generate reference embeddings using Python and Sentence Transformers.
+- Execute an embedding model locally in Rust using Candle.
+- Validate Rust embeddings against the Python reference.
+- Implement cosine similarity search and a BM25 keyword baseline.
+- Expose retrieval through an Axum REST API and a minimal Next.js interface.
+- Measure retrieval quality and performance using reproducible experiments.
+- Prepare a public dataset and demonstration for Hugging Face.
+
+## Example use case
+
+A small collection of synthetic manufacturing procedures provides a practical retrieval task. A search for “what do we do with a gauge that reads wrong?” might retrieve a procedure titled “Out-of-Tolerance Instrument Disposition,” even when the wording differs substantially.
+
+The evaluation will also include exact identifiers, part numbers, and specification references where keyword search may perform better. Neither retrieval method is assumed to win.
+
+## Technology stack
+
+| Component | Technology |
+|---|---|
+| Backend | Rust, Axum, Tokio |
+| Frontend | Next.js, TypeScript |
+| Local inference | Hugging Face Candle |
+| Model retrieval | hf-hub |
+| Tokenization | Hugging Face Tokenizers |
+| Reference implementation | Python, sentence-transformers |
+| Initial model | sentence-transformers/all-MiniLM-L6-v2 |
+| Keyword retrieval | Tantivy / BM25 |
+| Semantic retrieval | In-memory cosine similarity |
+| Data | Local text, Markdown, or JSON fixtures |
+| Packaging | Docker Compose (later chapter) |
+
+## Planned architecture
+
+```mermaid
+flowchart TD
+    UI[Next.js interface] --> API[Axum REST API]
+    API --> BM25[BM25 keyword search]
+    API --> SEM[Semantic search]
+    SEM --> CANDLE[Candle inference]
+    CANDLE --> MODEL[Hugging Face model files]
+    BM25 --> DOCS[Local document corpus]
+    SEM --> DOCS
+    PY[Python reference] -. numerical parity tests .-> CANDLE
+```
+
+Model files are downloaded from the Hub and inference runs locally. The core tutorial does not require a paid inference API or a GPU.
+
+## Tutorial roadmap
+
+| Chapter | Topic | Status |
+|---|---|---|
+| 01 | Hugging Face fundamentals | Planned |
+| 02 | Python reference embeddings | Planned |
+| 03 | Rust and Candle inference | Planned |
+| 04 | Embedding correctness and parity | Planned |
+| 05 | Semantic search | Planned |
+| 06 | BM25 keyword search | Planned |
+| 07 | Axum REST API | Planned |
+| 08 | Next.js frontend | Planned |
+| 09 | Retrieval evaluation and benchmarks | Planned |
+| 10 | Publishing the tutorial and demonstration | Planned |
+
+Chapters will be published incrementally in `tutorial/`. Each chapter will explain the concepts, implementation steps, expected and observed results, verification commands, and troubleshooting. Git checkpoints will allow readers to follow the implementation progressively.
+
+## Getting started
+
+The planned prerequisites are a stable Rust toolchain with Cargo, Python with a virtual environment, Node.js with npm, Git, and an internet connection for the initial dependency and model downloads. Docker is optional until the packaging stage.
+
+Exact tested versions, installation commands, and runnable examples will be documented as the relevant chapters are completed. No working application or setup command is claimed at this initial stage.
+
+## Evaluation methodology
+
+Both retrieval methods will use the same document corpus and labeled queries. The initial benchmark will report:
+
+- Recall@5 and Recall@10.
+- Mean reciprocal rank (MRR).
+- Indexing time and query latency.
+- Numerical agreement between Python and Rust embeddings.
+
+Model revisions, dataset versions, hardware, execution settings, and measurement procedures will be recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results will be published only after the experiments have been executed.
+
+## Scope boundaries
+
+The core tutorial starts with one model, CPU inference, a small document corpus, and no more than three frontend screens. It deliberately excludes databases, authentication, administration, RAG, chatbots, fine-tuning, GPU acceleration, and enterprise infrastructure.
+
+Additional models such as BGE-small and E5-small, hybrid retrieval, and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial.
+
+## Planned repository layout
+
+```text
+semanticbench-rs/
+├── README.md
+├── AGENTS.md
+├── LICENSE
+├── backend/
+├── frontend/
+├── reference-python/
+├── datasets/
+├── benchmarks/
+└── tutorial/
+```
+
+Directories and files will be introduced only when required by a tutorial chapter.
+
+## Public deliverables
+
+The intended deliverables are a GitHub reference implementation, a chapter-by-chapter Markdown tutorial, a consolidated downloadable tutorial document, a Hugging Face evaluation dataset, and a Hugging Face Space if its resource requirements permit.
+
+## License
+
+MIT is the proposed source-code license, pending project-owner approval. Models, datasets, and dependencies retain their respective licenses. No third-party material will be redistributed without verifying its terms.
+
+## Resources
+
+- [Hugging Face Hub](https://huggingface.co/docs/hub/index)
+- [Candle](https://github.com/huggingface/candle)
+- [Initial embedding model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+- [Sentence Transformers](https://www.sbert.net/)
+- [Tantivy](https://github.com/quickwit-oss/tantivy)
+
+---
+
+**Learn the technology. Prove the results. Teach the reader. Keep the project small.**
