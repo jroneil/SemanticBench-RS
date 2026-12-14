@@ -114,3 +114,5 @@ pub mod parity;
 pub mod search;
 
 pub mod bm25;
+
+pub mod api;

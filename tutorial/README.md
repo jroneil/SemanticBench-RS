@@ -31,7 +31,7 @@ On 2026-12-14 the development machine reported Ubuntu 26.04.1 LTS; rustc 1.100.0
 | 04 | [Embedding correctness and parity](04-embedding-correctness-and-parity.md) | Complete |
 | 05 | [Semantic search](05-semantic-document-search.md) | Complete |
 | 06 | [BM25 keyword search](06-bm25-keyword-search.md) | Complete |
-| 07 | Axum REST API | Planned |
+| 07 | [Axum REST API](07-axum-rest-api.md) | Complete |
 | 08 | Next.js frontend | Planned |
 | 09 | Retrieval evaluation and benchmarks | Planned |
 | 10 | Publishing the tutorial and demonstration | Planned |

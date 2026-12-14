@@ -1,0 +1,384 @@
+use crate::{
+    bm25,
+    search::{self, ChunkConfig, Corpus},
+    Embedder, Result, MODEL, REVISION,
+};
+use axum::{
+    extract::{rejection::JsonRejection, DefaultBodyLimit, Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::BTreeSet,
+    path::Path as FilePath,
+    sync::{Arc, Mutex},
+    time::Instant,
+};
+use tokenizers::TruncationParams;
+use tokio::sync::Semaphore;
+
+const MAX_BODY: usize = 8192;
+const MAX_QUERY: usize = 2048;
+#[derive(Clone)]
+pub struct AppState {
+    inner: Arc<Inner>,
+}
+struct Inner {
+    corpus: Corpus,
+    model: Mutex<Embedder>,
+    semantic: search::Index,
+    bm25: bm25::Index,
+    permits: Arc<Semaphore>,
+}
+#[derive(Debug, Serialize)]
+pub struct StartupTimes {
+    pub model_ms: f64,
+    pub indexes_ms: f64,
+    pub total_ms: f64,
+}
+fn millis(t: Instant) -> f64 {
+    t.elapsed().as_secs_f64() * 1000.0
+}
+impl AppState {
+    pub fn load(
+        corpus_path: &FilePath,
+        semantic_path: &FilePath,
+        bm25_path: &FilePath,
+        max_inflight: usize,
+    ) -> Result<(Self, StartupTimes)> {
+        if max_inflight == 0 || max_inflight > 64 {
+            return Err(
+                std::io::Error::other("SEMANTIC_CONCURRENCY must be between 1 and 64").into(),
+            );
+        }
+        let start = Instant::now();
+        let (corpus, fingerprint) = search::load_corpus(corpus_path)?;
+        let t = Instant::now();
+        let model = Embedder::load()?;
+        let model_ms = millis(t);
+        let t = Instant::now();
+        let semantic = search::Index::load(
+            semantic_path,
+            &corpus,
+            &fingerprint,
+            ChunkConfig {
+                max_tokens: 128,
+                overlap: 16,
+            },
+            &model.tokenizer(),
+        )?;
+        let bm25 = bm25::Index::load(
+            bm25_path,
+            &corpus,
+            &fingerprint,
+            bm25::Parameters::default(),
+        )?;
+        let indexes_ms = millis(t);
+        let same = semantic.passages.len() == bm25.passages.len()
+            && semantic.passages.iter().zip(&bm25.passages).all(|(a, b)| {
+                a.document_id == b.document_id && a.passage_id == b.passage_id && a.text == b.text
+            });
+        if !same {
+            return Err(
+                std::io::Error::other("search indexes have different passage content").into(),
+            );
+        }
+        Ok((
+            Self {
+                inner: Arc::new(Inner {
+                    corpus,
+                    model: Mutex::new(model),
+                    semantic,
+                    bm25,
+                    permits: Arc::new(Semaphore::new(max_inflight)),
+                }),
+            },
+            StartupTimes {
+                model_ms,
+                indexes_ms,
+                total_ms: millis(start),
+            },
+        ))
+    }
+}
+#[derive(Serialize)]
+struct ErrorBody {
+    error: &'static str,
+}
+#[derive(Debug)]
+struct ApiError(StatusCode, &'static str);
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        (self.0, Json(ErrorBody { error: self.1 })).into_response()
+    }
+}
+fn bad(msg: &'static str) -> ApiError {
+    ApiError(StatusCode::BAD_REQUEST, msg)
+}
+fn internal() -> ApiError {
+    ApiError(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "search component unavailable",
+    )
+}
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchRequest {
+    pub query: String,
+    pub top_k: usize,
+}
+#[derive(Serialize)]
+pub struct SearchResult {
+    pub rank: usize,
+    pub document_id: String,
+    pub passage_id: String,
+    pub title: String,
+    pub passage_text: String,
+    pub score: f64,
+}
+#[derive(Serialize)]
+pub struct Timings {
+    pub query_processing_ms: f64,
+    pub query_embedding_ms: Option<f64>,
+    pub ranking_ms: f64,
+    pub total_ms: f64,
+}
+#[derive(Serialize)]
+pub struct SearchResponse {
+    pub query: String,
+    pub method: &'static str,
+    pub top_k: usize,
+    pub returned_count: usize,
+    pub score_meaning: &'static str,
+    pub results: Vec<SearchResult>,
+    pub timings: Timings,
+}
+#[derive(Serialize)]
+struct CompareResponse {
+    query: String,
+    semantic: SearchResponse,
+    bm25: SearchResponse,
+    total_ms: f64,
+}
+fn validate(r: &SearchRequest) -> std::result::Result<(), ApiError> {
+    if r.query.trim().is_empty() {
+        return Err(bad("query must not be empty"));
+    }
+    if r.query.len() > MAX_QUERY {
+        return Err(bad("query exceeds 2048 UTF-8 bytes"));
+    }
+    if r.top_k == 0 || r.top_k > 50 {
+        return Err(bad("top_k must be between 1 and 50"));
+    }
+    Ok(())
+}
+fn body(
+    payload: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<SearchRequest, ApiError> {
+    match payload {
+        Ok(Json(v)) => {
+            validate(&v)?;
+            Ok(v)
+        }
+        Err(e) => {
+            let status = e.status();
+            if status == StatusCode::PAYLOAD_TOO_LARGE {
+                Err(ApiError(status, "request body exceeds 8192 bytes"))
+            } else {
+                Err(bad("invalid JSON request"))
+            }
+        }
+    }
+}
+async fn semantic(s: AppState, r: SearchRequest) -> std::result::Result<SearchResponse, ApiError> {
+    let total = Instant::now();
+    let permit = s.inner.permits.clone().try_acquire_owned().map_err(|_| {
+        ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "semantic inference capacity is full",
+        )
+    })?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let model = s.inner.model.lock().map_err(|_| internal())?;
+        let t = Instant::now();
+        let mut tokenizer = model.tokenizer();
+        tokenizer
+            .with_truncation(None::<TruncationParams>)
+            .map_err(|_| internal())?;
+        tokenizer.with_padding(None);
+        if tokenizer
+            .encode(r.query.as_str(), true)
+            .map_err(|_| internal())?
+            .len()
+            > 256
+        {
+            return Err(bad("semantic query exceeds 256 tokens"));
+        }
+        let query_processing_ms = millis(t);
+        let t = Instant::now();
+        let v = model.embed(&r.query).map_err(|_| internal())?;
+        let embed_ms = millis(t);
+        drop(model);
+        let t = Instant::now();
+        let hits = s.inner.semantic.rank(&v, r.top_k).map_err(|_| internal())?;
+        let ranking_ms = millis(t);
+        let results = hits
+            .iter()
+            .enumerate()
+            .map(|(i, h)| SearchResult {
+                rank: i + 1,
+                document_id: h.passage.document_id.clone(),
+                passage_id: h.passage.passage_id.clone(),
+                title: h.passage.title.clone(),
+                passage_text: h.passage.text.clone(),
+                score: f64::from(h.score),
+            })
+            .collect::<Vec<_>>();
+        Ok(SearchResponse {
+            query: r.query,
+            method: "semantic",
+            top_k: r.top_k,
+            returned_count: results.len(),
+            score_meaning: "cosine similarity",
+            results,
+            timings: Timings {
+                query_processing_ms,
+                query_embedding_ms: Some(embed_ms),
+                ranking_ms,
+                total_ms: millis(total),
+            },
+        })
+    })
+    .await
+    .map_err(|_| internal())?
+}
+async fn lexical(s: AppState, r: SearchRequest) -> std::result::Result<SearchResponse, ApiError> {
+    let total = Instant::now();
+    tokio::task::spawn_blocking(move || {
+        let t = Instant::now();
+        let terms: BTreeSet<String> = bm25::tokenize(&r.query).into_iter().collect();
+        let query_processing_ms = millis(t);
+        if terms.is_empty() {
+            return Err(bad("query has no searchable terms"));
+        }
+        let t = Instant::now();
+        let hits = s
+            .inner
+            .bm25
+            .search_terms(terms, r.top_k)
+            .map_err(|_| internal())?;
+        let ranking_ms = millis(t);
+        let results = hits
+            .iter()
+            .enumerate()
+            .map(|(i, h)| SearchResult {
+                rank: i + 1,
+                document_id: h.passage.document_id.clone(),
+                passage_id: h.passage.passage_id.clone(),
+                title: h.passage.title.clone(),
+                passage_text: h.passage.text.clone(),
+                score: h.score,
+            })
+            .collect::<Vec<_>>();
+        Ok(SearchResponse {
+            query: r.query,
+            method: "bm25",
+            top_k: r.top_k,
+            returned_count: results.len(),
+            score_meaning: "BM25 relevance score",
+            results,
+            timings: Timings {
+                query_processing_ms,
+                query_embedding_ms: None,
+                ranking_ms,
+                total_ms: millis(total),
+            },
+        })
+    })
+    .await
+    .map_err(|_| internal())?
+}
+async fn health(State(_): State<AppState>) -> Json<serde_json::Value> {
+    Json(
+        serde_json::json!({"status":"ok","semantic_ready":true,"bm25_ready":true,"model_ready":true}),
+    )
+}
+async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
+    let x = &s.inner;
+    Json(
+        serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"model":MODEL,"revision":REVISION,"dimensions":384,"dataset_id":x.corpus.dataset_id,"document_count":x.corpus.documents.len(),"passage_count":x.semantic.passages.len(),"methods":["semantic","bm25"],"bm25_parameters":x.bm25.parameters,"index_format_versions":{"semantic":x.semantic.format_version,"bm25":x.bm25.format_version}}),
+    )
+}
+async fn documents(State(s): State<AppState>) -> Json<serde_json::Value> {
+    Json(serde_json::json!(s
+        .inner
+        .corpus
+        .documents
+        .iter()
+        .map(|d| serde_json::json!({"id":d.id,"title":d.title}))
+        .collect::<Vec<_>>()))
+}
+async fn document(
+    State(s): State<AppState>,
+    Path(id): Path<String>,
+) -> std::result::Result<Json<search::Document>, ApiError> {
+    s.inner
+        .corpus
+        .documents
+        .iter()
+        .find(|d| d.id == id)
+        .cloned()
+        .map(Json)
+        .ok_or(ApiError(StatusCode::NOT_FOUND, "document not found"))
+}
+async fn semantic_handler(
+    State(s): State<AppState>,
+    v: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<Json<SearchResponse>, ApiError> {
+    Ok(Json(semantic(s, body(v)?).await?))
+}
+async fn bm25_handler(
+    State(s): State<AppState>,
+    v: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<Json<SearchResponse>, ApiError> {
+    Ok(Json(lexical(s, body(v)?).await?))
+}
+async fn compare_handler(
+    State(s): State<AppState>,
+    v: std::result::Result<Json<SearchRequest>, JsonRejection>,
+) -> std::result::Result<Json<CompareResponse>, ApiError> {
+    let t = Instant::now();
+    let r = body(v)?;
+    let sem = semantic(s.clone(), r.clone()).await?;
+    let bm = lexical(s, r.clone()).await?;
+    Ok(Json(CompareResponse {
+        query: r.query,
+        semantic: sem,
+        bm25: bm,
+        total_ms: millis(t),
+    }))
+}
+async fn not_found() -> ApiError {
+    ApiError(StatusCode::NOT_FOUND, "endpoint not found")
+}
+async fn method_not_allowed() -> ApiError {
+    ApiError(StatusCode::METHOD_NOT_ALLOWED, "method not allowed")
+}
+pub fn router(state: AppState) -> Router {
+    Router::new()
+        .route("/api/health", get(health))
+        .route("/api/info", get(info))
+        .route("/api/documents", get(documents))
+        .route("/api/documents/{id}", get(document))
+        .route("/api/search/semantic", post(semantic_handler))
+        .route("/api/search/bm25", post(bm25_handler))
+        .route("/api/search/compare", post(compare_handler))
+        .method_not_allowed_fallback(method_not_allowed)
+        .fallback(not_found)
+        .layer(DefaultBodyLimit::max(MAX_BODY))
+        .with_state(state)
+}

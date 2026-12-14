@@ -164,6 +164,11 @@ impl Index {
         Ok(index)
     }
     pub fn search<'a>(&'a self, query: &str, k: usize) -> Result<Vec<Hit<'a>>> {
+        self.search_terms(tokenize(query).into_iter().collect(), k)
+    }
+
+    /// Rank pre-tokenized distinct query terms, preserving the normal BM25 scoring.
+    pub fn search_terms<'a>(&'a self, terms: BTreeSet<String>, k: usize) -> Result<Vec<Hit<'a>>> {
         self.parameters.validate()?;
         if self.passages.is_empty()
             || !self.average_length.is_finite()
@@ -171,7 +176,6 @@ impl Index {
         {
             return Err(invalid("empty or invalid BM25 index"));
         }
-        let terms: BTreeSet<String> = tokenize(query).into_iter().collect();
         if terms.is_empty() {
             return Err(invalid("query has no searchable terms"));
         }

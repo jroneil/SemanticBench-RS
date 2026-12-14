@@ -1,0 +1,67 @@
+# Chapter 5 — Complete Reusable Semantic Search Walkthrough
+
+Review the existing Chapter 5 implementation and tutorial.
+
+The tutorial includes the complete simple example and command-line interface, but the underlying reusable search engine in `backend/src/search.rs` is not explained in sufficient detail.
+
+This is a programming tutorial, not merely an application usage guide.
+
+## Objective
+
+Expand Chapter 5 so that a developer can understand how to implement a reusable semantic search engine independently, without AI coding assistance.
+
+## Requirements
+
+1. Preserve the existing simple example, complete CLI example, implementation and recorded results.
+
+2. Add a detailed section titled **Building the Reusable Semantic Search Engine** before the complete CLI example.
+
+3. Walk through the actual implementation in `backend/src/search.rs`, including relevant source code for:
+   - Document and corpus structures.
+   - Passage structures.
+   - Search index structures.
+   - Document validation.
+   - Token-aware chunking.
+   - Batch embedding generation.
+   - Index construction.
+   - Cosine similarity calculation.
+   - Deterministic ranking.
+   - Top-K selection.
+   - Index serialization.
+   - Index loading and compatibility validation.
+   - Source fingerprinting and stale index detection.
+
+4. Explain each operation and why it is necessary.
+
+5. Include a small example of the actual document JSON format and persisted index format. Abbreviate large embedding arrays clearly.
+
+6. Demonstrate how a developer could call the reusable search library directly from another Rust application without using the CLI.
+
+7. Add a detailed long-document chunking demonstration showing:
+   - Original token count.
+   - Generated passage count.
+   - Passage boundaries.
+   - Overlapping content.
+   - Token counts for each passage.
+   - Verification that no content is silently truncated.
+
+8. Execute the long-document demonstration and record actual results. The current corpus contains 48 documents and 48 passages, so the primary demonstration does not visibly exercise multi-passage indexing.
+
+9. Explain the existing automated tests using representative source code.
+
+10. Verify all documentation against the actual implementation.
+
+## Constraints
+
+- Do not rewrite the existing search engine.
+- Do not remove or modify the simple example.
+- Do not change the existing dataset or relevance labels.
+- Do not change the model or dependencies.
+- Do not introduce additional architectural abstractions.
+- Do not implement BM25 yet.
+- Do not begin Chapter 6.
+- Prefer documentation changes. Add a small runnable chunking demonstration only if necessary.
+
+Run applicable verification, commit the changes and report the results.
+
+Do not push without explicit approval.

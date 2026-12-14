@@ -2,7 +2,7 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–6 complete. Formal retrieval benchmarks are not yet available.
+> Project status: Chapters 1–7 complete. Formal retrieval benchmarks are not yet available.
 
 ## About
 
@@ -69,7 +69,7 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 | 04 | [Embedding correctness and parity](tutorial/04-embedding-correctness-and-parity.md) | Complete |
 | 05 | [Semantic search](tutorial/05-semantic-document-search.md) | Complete |
 | 06 | [BM25 keyword search](tutorial/06-bm25-keyword-search.md) | Complete |
-| 07 | Axum REST API | Planned |
+| 07 | [Axum REST API](tutorial/07-axum-rest-api.md) | Complete |
 | 08 | Next.js frontend | Planned |
 | 09 | Retrieval evaluation and benchmarks | Planned |
 | 10 | Publishing the tutorial and demonstration | Planned |

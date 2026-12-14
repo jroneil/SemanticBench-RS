@@ -1,0 +1,482 @@
+{
+  "description": "Single local server, three sequential requests per method, preliminary observations, not a controlled benchmark. Server processing excludes HTTP parsing and JSON serialization; HTTP time includes localhost client and transport.",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "x86_64",
+    "rust": "1.100.0",
+    "build": "release",
+    "offline": true,
+    "listen": "127.0.0.1:18080"
+  },
+  "startup": {
+    "model_ms": 139.56,
+    "index_validation_ms": 220.41,
+    "application_load_ms": 360.13,
+    "measurement_scope": "AppState::load; excludes bind and process startup"
+  },
+  "health": {
+    "bm25_ready": true,
+    "model_ready": true,
+    "semantic_ready": true,
+    "status": "ok"
+  },
+  "info": {
+    "bm25_parameters": {
+      "b": 0.75,
+      "k1": 1.2
+    },
+    "dataset_id": "synthetic-manufacturing-v1",
+    "dimensions": 384,
+    "document_count": 48,
+    "index_format_versions": {
+      "bm25": 1,
+      "semantic": 1
+    },
+    "methods": [
+      "semantic",
+      "bm25"
+    ],
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "passage_count": 48,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "version": "0.1.0"
+  },
+  "document_list_count": 48,
+  "sample_document": {
+    "id": "CAL-002",
+    "title": "Calibration Failure Procedure",
+    "text": "If a measuring device fails a calibration check, isolate the instrument and document the as-found readings. Arrange adjustment and repeat verification before release."
+  },
+  "requests": [
+    {
+      "iteration": 1,
+      "method": "semantic",
+      "http_elapsed_ms": 58.53547700098716,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "semantic",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "cosine similarity",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "NCR-004",
+            "passage_id": "NCR-004:0",
+            "title": "Rework Authorization",
+            "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+            "score": 0.5114675760269165
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 0.5094122290611267
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 9.47767,
+          "query_embedding_ms": 43.10451,
+          "ranking_ms": 0.067781,
+          "total_ms": 52.850178
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "method": "bm25",
+      "http_elapsed_ms": 0.9644470010243822,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "bm25",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "BM25 relevance score",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "MNT-004",
+            "passage_id": "MNT-004:0",
+            "title": "Emergency Machine Repair",
+            "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+            "score": 2.965034164933471
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 2.89501313179231
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 0.007719,
+          "query_embedding_ms": null,
+          "ranking_ms": 0.01186,
+          "total_ms": 0.036801
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "method": "compare",
+      "http_elapsed_ms": 70.1356309982657,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "semantic": {
+          "query": "vendor sent us bad parts",
+          "method": "semantic",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "cosine similarity",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "NCR-004",
+              "passage_id": "NCR-004:0",
+              "title": "Rework Authorization",
+              "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+              "score": 0.5114675760269165
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 0.5094122290611267
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 7.458509,
+            "query_embedding_ms": 57.559246,
+            "ranking_ms": 0.07214,
+            "total_ms": 65.10439199999999
+          }
+        },
+        "bm25": {
+          "query": "vendor sent us bad parts",
+          "method": "bm25",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "BM25 relevance score",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "MNT-004",
+              "passage_id": "MNT-004:0",
+              "title": "Emergency Machine Repair",
+              "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+              "score": 2.965034164933471
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 2.89501313179231
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 0.008484,
+            "query_embedding_ms": null,
+            "ranking_ms": 0.011583999999999999,
+            "total_ms": 0.04002
+          }
+        },
+        "total_ms": 69.078474
+      }
+    },
+    {
+      "iteration": 2,
+      "method": "semantic",
+      "http_elapsed_ms": 58.448990999750094,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "semantic",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "cosine similarity",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "NCR-004",
+            "passage_id": "NCR-004:0",
+            "title": "Rework Authorization",
+            "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+            "score": 0.5114675760269165
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 0.5094122290611267
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 7.644124000000001,
+          "query_embedding_ms": 44.475569,
+          "ranking_ms": 0.071589,
+          "total_ms": 52.208865
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "method": "bm25",
+      "http_elapsed_ms": 1.064700998540502,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "bm25",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "BM25 relevance score",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "MNT-004",
+            "passage_id": "MNT-004:0",
+            "title": "Emergency Machine Repair",
+            "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+            "score": 2.965034164933471
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 2.89501313179231
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 0.008171,
+          "query_embedding_ms": null,
+          "ranking_ms": 0.011702,
+          "total_ms": 0.036072
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "method": "compare",
+      "http_elapsed_ms": 64.12329299928388,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "semantic": {
+          "query": "vendor sent us bad parts",
+          "method": "semantic",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "cosine similarity",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "NCR-004",
+              "passage_id": "NCR-004:0",
+              "title": "Rework Authorization",
+              "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+              "score": 0.5114675760269165
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 0.5094122290611267
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 10.016024999999999,
+            "query_embedding_ms": 50.115266999999996,
+            "ranking_ms": 0.037777,
+            "total_ms": 60.244989
+          }
+        },
+        "bm25": {
+          "query": "vendor sent us bad parts",
+          "method": "bm25",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "BM25 relevance score",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "MNT-004",
+              "passage_id": "MNT-004:0",
+              "title": "Emergency Machine Repair",
+              "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+              "score": 2.965034164933471
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 2.89501313179231
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 0.00547,
+            "query_embedding_ms": null,
+            "ranking_ms": 0.009877,
+            "total_ms": 0.032474
+          }
+        },
+        "total_ms": 62.631012
+      }
+    },
+    {
+      "iteration": 3,
+      "method": "semantic",
+      "http_elapsed_ms": 46.35831700215931,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "semantic",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "cosine similarity",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "NCR-004",
+            "passage_id": "NCR-004:0",
+            "title": "Rework Authorization",
+            "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+            "score": 0.5114675760269165
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 0.5094122290611267
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 6.359604,
+          "query_embedding_ms": 36.285985,
+          "ranking_ms": 0.040996,
+          "total_ms": 42.716938000000006
+        }
+      }
+    },
+    {
+      "iteration": 3,
+      "method": "bm25",
+      "http_elapsed_ms": 0.9674879984231666,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "method": "bm25",
+        "top_k": 2,
+        "returned_count": 2,
+        "score_meaning": "BM25 relevance score",
+        "results": [
+          {
+            "rank": 1,
+            "document_id": "MNT-004",
+            "passage_id": "MNT-004:0",
+            "title": "Emergency Machine Repair",
+            "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+            "score": 2.965034164933471
+          },
+          {
+            "rank": 2,
+            "document_id": "QIN-002",
+            "passage_id": "QIN-002:0",
+            "title": "Final Visual Inspection",
+            "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+            "score": 2.89501313179231
+          }
+        ],
+        "timings": {
+          "query_processing_ms": 0.0053360000000000005,
+          "query_embedding_ms": null,
+          "ranking_ms": 0.008367,
+          "total_ms": 0.061407
+        }
+      }
+    },
+    {
+      "iteration": 3,
+      "method": "compare",
+      "http_elapsed_ms": 66.2405500006571,
+      "response": {
+        "query": "vendor sent us bad parts",
+        "semantic": {
+          "query": "vendor sent us bad parts",
+          "method": "semantic",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "cosine similarity",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "NCR-004",
+              "passage_id": "NCR-004:0",
+              "title": "Rework Authorization",
+              "passage_text": "Obtain approved rework instructions before correcting a defective part. Reinspect against the original acceptance criteria.",
+              "score": 0.5114675760269165
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 0.5094122290611267
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 6.5488990000000005,
+            "query_embedding_ms": 56.215547,
+            "ranking_ms": 0.02982,
+            "total_ms": 62.841404000000004
+          }
+        },
+        "bm25": {
+          "query": "vendor sent us bad parts",
+          "method": "bm25",
+          "top_k": 2,
+          "returned_count": 2,
+          "score_meaning": "BM25 relevance score",
+          "results": [
+            {
+              "rank": 1,
+              "document_id": "MNT-004",
+              "passage_id": "MNT-004:0",
+              "title": "Emergency Machine Repair",
+              "passage_text": "When a machine stops unexpectedly, notify maintenance and isolate the equipment. Record symptoms and repair parts used.",
+              "score": 2.965034164933471
+            },
+            {
+              "rank": 2,
+              "document_id": "QIN-002",
+              "passage_id": "QIN-002:0",
+              "title": "Final Visual Inspection",
+              "passage_text": "Check finished housings for cracks, sharp edges and surface damage before packing. Segregate suspect parts for quality review.",
+              "score": 2.89501313179231
+            }
+          ],
+          "timings": {
+            "query_processing_ms": 0.011193,
+            "query_embedding_ms": null,
+            "ranking_ms": 0.013664,
+            "total_ms": 0.056029
+          }
+        },
+        "total_ms": 65.45340800000001
+      }
+    }
+  ],
+  "chapter_05_06_note": "Earlier CLI timings included per-process startup; this server keeps model and validated indexes resident. Different runs and scopes are not a controlled comparison."
+}

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 1–6 complete; chapters 7–10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–7 complete; chapters 8–10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -10,7 +10,7 @@ Status: Chapters 1–6 complete; chapters 7–10 planned. Complete one chapter a
 | 04 Embedding correctness | Match reference preprocessing, pooling and normalization | Complete: [numerical parity checks](../tutorial/04-embedding-correctness-and-parity.md) |
 | 05 Semantic search | Create synthetic corpus; embed and rank with cosine | Complete: [local search and tests](../tutorial/05-semantic-document-search.md) |
 | 06 BM25 | Index the same passage text with native BM25 | Complete: [chapter and comparison](../tutorial/06-bm25-keyword-search.md) |
-| 07 Axum API | Expose model, search, health and benchmark report | HTTP contract tests and invalid-input checks |
+| 07 Axum API | Expose health, model, documents and both search methods | Complete: [HTTP API and tests](../tutorial/07-axum-rest-api.md) |
 | 08 Next.js | Build minimal search comparison and results UI | Build and manual smoke test |
 | 09 Evaluation | Run labeled benchmark; save report | Reproducible metrics and documented limitations |
 | 10 Publishing | Review licenses, README, tutorial, dataset and Docker Space | Fresh checkout walkthrough; owner approves publication |
