@@ -1,6 +1,6 @@
 # SemanticBench-RS — Project requirements
 
-Status: Chapter 1 documented; application and evaluation planned, not implemented.
+Status: Chapters 1 and 2 complete; Rust application and evaluation planned, not implemented.
 
 ## Purpose
 Teach developers how to obtain Hugging Face models, execute embeddings locally in Rust with Candle, and evaluate retrieval against BM25. The public tutorial is the primary deliverable; the application is its reference implementation.

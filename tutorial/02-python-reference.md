@@ -1,0 +1,89 @@
+# Chapter 2: Python reference embeddings
+
+## Objectives and prerequisites
+
+In Chapter 1 we inspected the MiniLM model and learned about tokenization, masked mean pooling and cosine similarity. Here we run its pretrained weights on the CPU, inspect actual vectors and save reference data for later Rust validation. You need Python 3.14 with virtual environment and pip support, an internet connection for package and model downloads, and the Chapter 1 concepts. The commands below were tested on Ubuntu 26.04.1 with Python 3.14.4. Other platforms and Python versions are not yet verified. No GPU or Hugging Face account is required for this public model.
+
+## The pipeline
+
+[Sentence Transformers](https://sbert.net/docs/installation.html) is a Python library that loads pretrained sentence embedding pipelines and supplies an `encode()` method. It resolves the specified repository revision on the Hugging Face Hub, downloads its files to a local cache on first use, and loads the model. The tokenizer converts text into token IDs and attention masks, inserting special tokens and applying truncation and batch padding. PyTorch runs the pretrained transformer to produce context-dependent token vectors. The model's pooling module averages non-padding token vectors; its normalization module scales each nonzero result to unit length. `encode()` coordinates these steps in inference mode and returns sentence vectors. The model supplies learned weights, the tokenizer supplies text-to-ID rules, PyTorch executes tensor operations, and our application chooses inputs and compares outputs.
+
+L2 normalization makes vector length one, so a dot product is cosine similarity. Cosine measures directional alignment, not probability. Python is a widely used reference against which our later Rust implementation can be checked; it is not the planned production runtime and agreement alone does not prove correctness.
+
+## Setup
+
+From the repository root, create an isolated environment and install the exact observed dependency versions. The lock file includes transitive dependencies and the CPU-only PyTorch build. The CPU wheel index is needed to find that build. Installation changes only the virtual environment; caches and weights stay untracked.
+
+```sh
+python3 -m venv reference-python/.venv
+reference-python/.venv/bin/python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r reference-python/requirements-lock.txt
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export OMP_NUM_THREADS=1
+```
+
+On the development machine, `python3 -m venv` reported that `ensurepip` was unavailable. Without installing system packages, we used the existing system pip to target an isolated environment:
+
+```sh
+python3 -m venv --without-pip reference-python/.venv
+python3 -m pip --python reference-python/.venv/bin/python install --extra-index-url https://download.pytorch.org/whl/cpu -r reference-python/requirements-lock.txt
+```
+
+Alternatively, install your distribution's Python venv support using its instructions. The first run needs network access; the public model requires no token. Once cached, set `HF_HUB_OFFLINE=1` to prevent network access.
+
+## Load and encode
+
+The complete runnable program is [reference.py](../reference-python/reference.py). Its central steps are small:
+
+```python
+model = SentenceTransformer(MODEL, revision=REVISION, device="cpu")
+model.eval()
+vectors = model.encode(SENTENCES, batch_size=len(SENTENCES),
+                       normalize_embeddings=True, convert_to_numpy=True,
+                       show_progress_bar=False, device="cpu")
+similarity = vectors @ vectors.T
+```
+
+The immutable revision is `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The model pipeline already includes normalization; explicitly requesting it ensures the returned vectors are normalized as well. `eval()` makes evaluation intent explicit. The tokenizer is also called on the same inputs as a single padded batch to record IDs and masks. The script writes all vectors and the full similarity matrix to JSON.
+
+```sh
+reference-python/.venv/bin/python reference-python/reference.py
+```
+
+Observed on the development machine (CPU, float32, one OpenMP thread):
+
+```text
+shape: 9 x 384
+first five: [-0.04496204, 0.04000016, 0.06322210, -0.01293463, -0.01699288]
+first magnitude: 1.00000009
+cosine similarity (first six inputs):
+ 1.0000  0.6639  0.3156  0.0699  0.0621  1.0000
+ 0.6639  1.0000  0.3460  0.1479  0.0783  0.6639
+ 0.3156  0.3460  1.0000  0.1177 -0.0158  0.3156
+ 0.0699  0.1479  0.1177  1.0000 -0.0081  0.0699
+ 0.0621  0.0783 -0.0158 -0.0081  1.0000  0.0621
+ 1.0000  0.6639  0.3156  0.0699  0.0621  1.0000
+```
+
+Rows and columns follow the first six sentences in the script. The maintenance sentence and its duplicate score approximately one; the differently worded servicing sentence scores 0.6639 against it, higher than the unrelated dog sentence's 0.0621. This is an observation for these inputs, not a general ranking guarantee. Small floating-point differences can occur across machines.
+
+## Fixture and verification
+
+[fixtures/minilm.json](../reference-python/fixtures/minilm.json) records model revision, Python and dependency versions, CPU and float32, tokenizer settings, inputs, padded IDs and attention masks, pooling, normalization, full vectors, and pairwise similarities. It includes punctuation, Unicode, an empty string (processed with special tokens), different lengths, duplicates, and a 300-word input truncated to 256 tokens including special tokens. Padding is to the longest input in this batch, so compare token IDs and masks with the same batch policy. The fixture is generated by the program, not handwritten.
+
+```sh
+HF_HUB_OFFLINE=1 reference-python/.venv/bin/python -m unittest discover -s reference-python -v
+HF_HUB_OFFLINE=1 reference-python/.venv/bin/python reference-python/reference.py --output /tmp/minilm-repeat.json
+```
+
+On the recorded machine, a second independent run produced identical token IDs and a maximum absolute difference of `0.0` for both vectors and similarities.
+
+Four tests check dimensions, finiteness, unit norms and identical-input similarity (absolute tolerance `1e-5`), symmetry (`1e-6`), individual versus batched vectors (`1e-5`), padding and truncation, JSON serialization, and repeat inference (`1e-6`). The tokenizer emits a warning when the test intentionally tokenizes the 902-token long input without truncation to demonstrate that truncation is necessary; that untruncated input is not passed to the model. Compare the regenerated JSON's numeric arrays with the committed fixture using these tolerances, not byte equality across platforms. The Chapter 4 proposed Rust parity gates are separate and have not been tested.
+
+## Troubleshooting and recap
+
+- If virtual environment creation reports missing `ensurepip`, use the isolated pip-target approach above or install the distribution's venv package.
+- If download fails, check network access and the pinned revision; do not substitute a different model. After the first download, offline mode uses the local cache.
+- If installation cannot find the CPU PyTorch wheel, verify your Python version and platform and the CPU wheel index. The recorded lock was tested only on the environment above.
+- If numbers differ, check model revision, dependencies, tokenizer settings, batching, float precision, device and thread settings before changing tolerances.
+
+You ran a pretrained model, interpreted embeddings and cosine scores, and saved token-level and numerical reference data. Chapter 3 will use the same model and preprocessing to explore native Rust Candle inference; no Rust parity or benchmark result is claimed yet.
