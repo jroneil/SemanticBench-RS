@@ -58,6 +58,8 @@ curl -sS http://127.0.0.1:8080/api/health
 
 Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`.
 
+Port 8080 is the API backend and has no page at its root. Opening <http://127.0.0.1:8080/> returns `{"error":"endpoint not found"}`; use <http://localhost:3000> for the interface and <http://127.0.0.1:8080/api/health> for the readiness check. No `.env` file is required; if you create one in `frontend/semanticbench-ui`, use only `KEY=value` lines such as `BACKEND_URL=http://127.0.0.1:8080`, not a shell command.
+
 First demonstration query: **Compare both**, **Top 5**, query `vendor sent us bad parts`. On the recorded corpus, semantic search ranks **NCR-004** first and BM25 ranks **MNT-004** first. The interface also offers example queries and a document browser.
 
 The complete setup, manual acceptance test, API reference, automated test commands, three-terminal integration procedure and troubleshooting are in [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md). Implementation details are in [Chapter 8](tutorial/08-nextjs-search-interface.md).

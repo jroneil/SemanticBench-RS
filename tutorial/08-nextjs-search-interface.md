@@ -95,7 +95,7 @@ The backend listens on `127.0.0.1:8080` by default and prints a line such as `st
 curl -sS http://127.0.0.1:8080/api/health
 ```
 
-Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`. If port 8080 is occupied, start with `PORT=18080` and use that port in the health check and in the frontend's `BACKEND_URL`.
+Expected: `{"bm25_ready":true,"model_ready":true,"semantic_ready":true,"status":"ok"}`. If port 8080 is occupied, start with `PORT=18080` and use that port in the health check and in the frontend's `BACKEND_URL`. The Rust server is API-only: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. The browser interface is the Next.js URL on port 3000.
 
 ### Terminal 2 — Next.js frontend
 

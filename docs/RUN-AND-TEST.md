@@ -2,7 +2,7 @@
 
 This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md) and [Chapter 8](../tutorial/08-nextjs-search-interface.md); this guide concentrates on commands and observable behavior.
 
-The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly.
+The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
 Automated integration tests deliberately use a different pair of ports:
 
@@ -281,6 +281,8 @@ Expected:
 ```
 
 If you changed `PORT`, replace 8080 in the URL.
+
+Do not open the Rust server's root URL expecting the application. `http://127.0.0.1:8080/` is not a web page and returns `{"error":"endpoint not found"}`; the browser interface is the Next.js URL from Terminal 2.
 
 ### Terminal 2 — Next.js frontend
 
@@ -998,7 +1000,7 @@ For the integration test, port 18080 is required by the test's hardcoded direct 
 
 ### Backend connection unavailable
 
-The browser status says **Backend unavailable** and a search alert says **Backend connection unavailable**. The Next.js proxy returns HTTP 503 when it cannot reach the Rust API. Confirm the backend is running and healthy using `curl` on its port; confirm `BACKEND_URL` in the Next.js process matches that port. Restart Next.js after changing `BACKEND_URL`, and reload the page because health is not polled.
+The browser status says **Backend unavailable** and a search alert says **Backend connection unavailable**. The Next.js proxy returns HTTP 503 when it cannot reach the Rust API. Confirm the backend is running and healthy using `curl` on its port; confirm `BACKEND_URL` in the Next.js process matches that port. Restart Next.js after changing `BACKEND_URL`, and reload the page because health is not polled. Also check for a local frontend `.env` or `.env.local` file (both are gitignored). Each line must be a `KEY=value` assignment. A line containing a shell command, such as `BACKEND_URL=... PORT=3000 npm run dev`, is not valid in `.env`; it becomes an invalid backend address while the backend itself remains healthy. This application needs no `.env` file; if you use one, set only `BACKEND_URL=http://127.0.0.1:8080` (or the actual backend port) and restart Next.js.
 
 ### Incorrect backend URL
 
