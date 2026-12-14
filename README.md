@@ -83,6 +83,18 @@ A small collection of synthetic manufacturing procedures provides a practical re
 
 The evaluation will also include exact identifiers, part numbers, and specification references where keyword search may perform better. Neither retrieval method is assumed to win.
 
+## Screenshots
+
+The comparison workspace after searching for `vendor sent us bad parts`. Semantic retrieval is on the left, BM25 is on the right, and the overlap panel and per-result markers compare the two rankings.
+
+![Semantic and BM25 search comparison](docs/screenshots/chapter-08-comparison.png)
+
+The same interface at a narrow viewport:
+
+<img src="docs/screenshots/chapter-08-mobile.png" width="320" alt="Narrow-screen layout with stacked semantic and BM25 results">
+
+Screenshots are produced by the Playwright integration test against the local Rust backend; see [docs/RUN-AND-TEST.md](docs/RUN-AND-TEST.md) for the browser testing procedure.
+
 ## Technology stack
 
 | Component | Technology |
