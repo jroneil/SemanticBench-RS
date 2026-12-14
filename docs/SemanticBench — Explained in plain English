@@ -1,0 +1,56 @@
+## **SemanticBench — Explained in plain English**
+
+Imagine you work in a factory with hundreds of documents containing procedures, inspection instructions, equipment specifications and quality requirements.
+
+You need to find information, but you don't necessarily know the correct technical terminology or which document contains it.
+
+SemanticBench demonstrates two different ways of finding that information.
+
+### **1. Traditional search (BM25)**
+
+This works like a conventional document search. It looks for matching words and terms.
+
+For example, you search for:
+
+**"Vendor sent us bad parts."**
+
+However, the company's procedure might be called "Nonconforming Material Disposition."
+
+Traditional search may struggle because the words are different.
+
+### **2. AI-powered semantic search**
+
+Instead of just looking for matching words, semantic search looks for similar meaning.
+
+It may recognize that "vendor sent us bad parts" relates to defective incoming material and return relevant inspection and quality procedures, even though those exact words never appear in the documents.
+
+### **3. Where AI gets it wrong**
+
+Suppose you search for specification `SPEC-452`, but that specification doesn't exist.
+
+Traditional search may correctly return nothing.
+
+Semantic search may return documents containing similar specification numbers because it is looking for the closest meaning rather than an exact match.
+
+This could be dangerous in a manufacturing environment where following the wrong specification could result in defective products.
+
+### **4. Combining the best of both worlds**
+
+The next enhancement, hybrid search, combines both approaches.
+
+| What you're looking for          | Best approach             |
+| -------------------------------- | ------------------------- |
+| A specific part number           | Exact matching            |
+| A specific document              | Keyword or exact matching |
+| How to handle a problem          | Semantic search           |
+| Instructions for a specific part | Hybrid search             |
+
+## **What makes this application useful?**
+
+SemanticBench allows users to enter the same question and compare how different search technologies find information, side by side.
+
+It demonstrates where AI search works better than traditional search, where it fails, and how combining technologies can potentially produce more reliable results.
+
+Everything runs locally, without sending documents to an external AI service.
+
+**In simple terms: Traditional search finds what you typed. Semantic search tries to find what you meant. SemanticBench demonstrates why businesses need both.**
