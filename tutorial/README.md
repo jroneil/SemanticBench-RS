@@ -27,7 +27,7 @@ On 2026-12-14 the development machine reported Ubuntu 26.04.1 LTS; rustc 1.100.0
 |---|---|---|
 | 01 | [Hugging Face fundamentals](01-hugging-face.md) | Complete |
 | 02 | [Python reference embeddings](02-python-reference.md) | Complete |
-| 03 | Rust and Candle inference | Planned |
+| 03 | [Rust and Candle inference](03-rust-candle-inference.md) | Complete |
 | 04 | Embedding correctness and parity | Planned |
 | 05 | Semantic search | Planned |
 | 06 | BM25 keyword search | Planned |
@@ -36,6 +36,6 @@ On 2026-12-14 the development machine reported Ubuntu 26.04.1 LTS; rustc 1.100.0
 | 09 | Retrieval evaluation and benchmarks | Planned |
 | 10 | Publishing the tutorial and demonstration | Planned |
 
-Reproduce a completed chapter by checking out its `chapter-NN` Git tag in a separate checkout, reading its prerequisites, and following its commands and verification steps. Chapter 1 has a browser-only exercise; Chapter 2 documents its Python environment and fixture generation. Future chapters will document their own pinned dependencies, model revision, inputs, expected results and troubleshooting as they are completed; planned chapters have no reproducible implementation yet.
+Reproduce a completed chapter by checking out its `chapter-NN` Git tag in a separate checkout, reading its prerequisites, and following its commands and verification steps. Chapter 1 has a browser-only exercise; Chapter 2 documents its Python environment and fixture generation; Chapter 3 runs the pinned model in Rust. Future chapters will document their own pinned dependencies, model revision, inputs, expected results and troubleshooting as they are completed; planned chapters have no reproducible implementation yet.
 
 The project is deliberately small: one embedding model, CPU inference, synthetic data, in-memory retrieval and a minimal UI. It excludes databases, authentication, GPU support, RAG and production infrastructure. Synthetic benchmark results will not establish general real-world performance. See the [project requirements](../docs/PRD.md) and [benchmark methodology](../docs/BENCHMARK-METHODOLOGY.md).

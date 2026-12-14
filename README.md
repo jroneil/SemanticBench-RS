@@ -2,7 +2,7 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1 and 2 complete. Rust inference and benchmark results are not yet available.
+> Project status: Chapters 1–3 complete. Formal Python–Rust parity and benchmark results are not yet available.
 
 ## About
 
@@ -65,7 +65,7 @@ Model files are downloaded from the Hub and inference runs locally. The core tut
 |---|---|---|
 | 01 | [Hugging Face fundamentals](tutorial/01-hugging-face.md) | Complete |
 | 02 | [Python reference embeddings](tutorial/02-python-reference.md) | Complete |
-| 03 | Rust and Candle inference | Planned |
+| 03 | [Rust and Candle inference](tutorial/03-rust-candle-inference.md) | Complete |
 | 04 | Embedding correctness and parity | Planned |
 | 05 | Semantic search | Planned |
 | 06 | BM25 keyword search | Planned |
