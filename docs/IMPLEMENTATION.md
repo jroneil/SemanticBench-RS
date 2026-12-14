@@ -1,13 +1,13 @@
 # Implementation roadmap
 
-Status: Chapters 1–3 complete; chapters 4–10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–4 complete; chapters 5–10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
 | 01 Hugging Face | Explain Hub, model cards, revisions, licenses and artifacts; select MiniLM | Complete: [chapter and verified revision](../tutorial/01-hugging-face.md) |
 | 02 Python reference | Create isolated environment; generate fixtures for short, padded, batched and truncated inputs | Complete: [chapter and fixture](../tutorial/02-python-reference.md) |
 | 03 Rust Candle | Load model and tokenizer; run CPU inference | Complete: [chapter and CPU checks](../tutorial/03-rust-candle-inference.md) |
-| 04 Embedding correctness | Match reference preprocessing, pooling and normalization | Numerical parity and ranking tests |
+| 04 Embedding correctness | Match reference preprocessing, pooling and normalization | Complete: [numerical parity checks](../tutorial/04-embedding-correctness-and-parity.md) |
 | 05 Semantic search | Create synthetic corpus; embed and rank with cosine | Known relevant results; deterministic tie handling |
 | 06 BM25 | Index same corpus using Tantivy | Exact identifier and paraphrase cases |
 | 07 Axum API | Expose model, search, health and benchmark report | HTTP contract tests and invalid-input checks |

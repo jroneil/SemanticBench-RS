@@ -1,0 +1,108 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "reference_fixture": "reference-python/fixtures/minilm.json",
+  "python": "3.14.4",
+  "python_dependencies": {
+    "huggingface-hub": "2.7.0",
+    "numpy": "2.5.5",
+    "safetensors": "0.8.0",
+    "sentence-transformers": "6.3.0",
+    "tokenizers": "0.23.3",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.27.1"
+  },
+  "rust_dependencies": {
+    "candle": "0.11.1",
+    "hf-hub": "0.4.3",
+    "serde": "1.0.228",
+    "serde_json": "1.0.149",
+    "tokenizers": "0.22.2"
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "device": "cpu",
+    "os": "linux",
+    "precision": "float32",
+    "profile": "debug"
+  },
+  "tolerances": {
+    "max_component_absolute_difference": 0.0001,
+    "max_matrix_absolute_difference": 0.0001,
+    "max_norm_deviation": 0.00001,
+    "min_corresponding_cosine": 0.99999,
+    "token_ids_and_masks": "exact"
+  },
+  "token_ids_match": true,
+  "attention_masks_match": true,
+  "max_absolute_difference": 2.123415470123291e-7,
+  "mean_absolute_difference": 3.621838698766438e-8,
+  "rmse": 4.687724358047236e-8,
+  "max_similarity_matrix_difference": 4.76837158203125e-7,
+  "per_sentence": [
+    {
+      "index": 0,
+      "max_absolute_difference": 1.471489667892456e-7,
+      "cosine": 0.9999999999996934,
+      "python_norm": 1.000000089644606,
+      "rust_norm": 0.9999999871169107
+    },
+    {
+      "index": 1,
+      "max_absolute_difference": 1.1920928955078125e-7,
+      "cosine": 0.9999999999997329,
+      "python_norm": 1.0000000266382172,
+      "rust_norm": 1.0000000454147264
+    },
+    {
+      "index": 2,
+      "max_absolute_difference": 1.4528632164001465e-7,
+      "cosine": 0.9999999999997027,
+      "python_norm": 1.000000058984952,
+      "rust_norm": 0.9999999722014099
+    },
+    {
+      "index": 3,
+      "max_absolute_difference": 1.4156103134155273e-7,
+      "cosine": 0.9999999999995121,
+      "python_norm": 1.0000000102706281,
+      "rust_norm": 0.9999999526910858
+    },
+    {
+      "index": 4,
+      "max_absolute_difference": 1.192092895542507e-7,
+      "cosine": 0.9999999999997231,
+      "python_norm": 1.0000000635311042,
+      "rust_norm": 0.9999999554826592
+    },
+    {
+      "index": 5,
+      "max_absolute_difference": 1.471489667892456e-7,
+      "cosine": 0.9999999999996934,
+      "python_norm": 1.000000089644606,
+      "rust_norm": 0.9999999871169107
+    },
+    {
+      "index": 6,
+      "max_absolute_difference": 1.3737007975578308e-7,
+      "cosine": 0.9999999999996254,
+      "python_norm": 1.0000000092821575,
+      "rust_norm": 1.0000000638030613
+    },
+    {
+      "index": 7,
+      "max_absolute_difference": 2.123415470123291e-7,
+      "cosine": 0.9999999999989302,
+      "python_norm": 1.0000000733446874,
+      "rust_norm": 1.0000000032706682
+    },
+    {
+      "index": 8,
+      "max_absolute_difference": 1.564621925354004e-7,
+      "cosine": 0.9999999999996245,
+      "python_norm": 1.0000000178914477,
+      "rust_norm": 0.9999999733282893
+    }
+  ],
+  "passed": true
+}

@@ -65,12 +65,20 @@ impl Embedder {
         Ok(self.embed_batch(&[text])?.remove(0))
     }
 
+    /// Inspect the exact tokenizer output used by inference.
+    pub fn tokenize(&self, texts: &[&str]) -> Result<Vec<tokenizers::Encoding>> {
+        if texts.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.tokenizer.encode_batch(texts.to_vec(), true)
+    }
+
     /// An empty batch returns no embeddings; an empty string is tokenized normally.
     pub fn embed_batch(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>> {
         if texts.is_empty() {
             return Ok(Vec::new());
         }
-        let encodings = self.tokenizer.encode_batch(texts.to_vec(), true)?;
+        let encodings = self.tokenize(texts)?;
         let batch = encodings.len();
         let length = encodings[0].len();
         let ids: Vec<u32> = encodings
@@ -95,3 +103,5 @@ impl Embedder {
         Ok(normalized.to_vec2::<f32>()?)
     }
 }
+
+pub mod parity;

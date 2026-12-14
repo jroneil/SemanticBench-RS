@@ -28,7 +28,7 @@ On 2026-12-14 the development machine reported Ubuntu 26.04.1 LTS; rustc 1.100.0
 | 01 | [Hugging Face fundamentals](01-hugging-face.md) | Complete |
 | 02 | [Python reference embeddings](02-python-reference.md) | Complete |
 | 03 | [Rust and Candle inference](03-rust-candle-inference.md) | Complete |
-| 04 | Embedding correctness and parity | Planned |
+| 04 | [Embedding correctness and parity](04-embedding-correctness-and-parity.md) | Complete |
 | 05 | Semantic search | Planned |
 | 06 | BM25 keyword search | Planned |
 | 07 | Axum REST API | Planned |

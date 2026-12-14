@@ -1,12 +1,12 @@
 # Benchmark methodology
 
-Status: proposed protocol; no measurements yet.
+Status: retrieval protocol proposed; Chapter 4 records CPU embedding parity measurements.
 
 ## Corpus and judgments
 Start with roughly 50–100 synthetic manufacturing documents and 20–30 labeled queries (targets, not required counts). Include exact identifiers, ordinary keyword questions, low-overlap paraphrases, multiple relevant documents and distractors. Review relevance labels independently of search output; freeze corpus and labels before evaluation. Keep any tuning queries separate from final evaluation. Use only publishable data. No-answer queries are reported separately, not included in recall/MRR denominators.
 
 ## Correctness before performance
-Generate reference embeddings with pinned Python sentence-transformers, model revision and preprocessing settings. Compare Rust token IDs, masks, dimensions, finite values, normalized vector norms, cosine agreement and component errors. Initial proposed FP32 CPU gates: cosine agreement >= 0.9999 and maximum absolute component error <= 0.001; validate and document tolerances before accepting results, never relax silently. Test batch padding and truncation. Compare rankings with stable tie handling; inspect near ties separately.
+Generate reference embeddings with pinned Python sentence-transformers, model revision and preprocessing settings. Compare Rust token IDs, masks, dimensions, finite values, normalized vector norms, cosine agreement and component errors. Chapter 4 uses stricter FP32 CPU gates: cosine agreement >= 0.99999, maximum absolute component error <= 0.0001, similarity-matrix difference <= 0.0001, and norm deviation <= 0.00001. Token IDs and masks must match exactly. Never relax tolerances silently. Test batch padding and truncation. Compare rankings with stable tie handling; inspect near ties separately.
 
 ## Retrieval protocol
 Use identical document text and retrieval units for BM25 and semantic search. Record tokenizer/analyzer settings, model preprocessing, k and tie-breaking. Use stable document IDs. Do not compare raw scores across methods. Avoid tuning on final labels.
