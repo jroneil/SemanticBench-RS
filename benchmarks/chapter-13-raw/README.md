@@ -32,4 +32,6 @@ combined candidate) on separate temporary caches, each queried after an `auto`
 build and again after a `cache-only` process restart. The private collection is
 read-only and is never copied into this repository. See
 [docs/13-contextual-passage-enrichment.md](../../docs/13-contextual-passage-enrichment.md)
-for the full acceptance observations and limitations.
+for the full acceptance observations and limitations. The research analysis,
+including the corrected stock-count direct-source rank, is
+[Paper 04](../../docs/whitepapers/04-contextual-passage-enrichment.md).

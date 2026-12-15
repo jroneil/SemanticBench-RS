@@ -12,6 +12,11 @@ benchmark artifact records `tested_git_revision: 9b014aa` and
 The synthetic demonstration still uses the original fixed 128/16 configuration
 with no tail balancing and no context enrichment.
 
+A standalone research analysis of this phase is
+[Paper 04: Beyond Token Boundaries](whitepapers/04-contextual-passage-enrichment.md)
+(Phase 13A). It verifies the reported measurements, explains the semantic,
+lexical and hybrid trade-offs and documents the negative real-world findings.
+
 ## 1. Learning objectives
 
 After this chapter you should be able to:
@@ -331,9 +336,11 @@ The supplemental Real restore section is a complete example:
 | Tail-balanced | 67 and 67 | 20–26 and 26–32 | The final passage contains the closing completion record and the login verification |
 
 The same minimum threshold also rebalances a 112/19 Pump A Installation pair
-into 69/62 and a 119/30 inspection-hold-register pair into 70/79. The
-naturally short Pump emergency stop and `Call the shift lead.` sections remain
-single, unmodified passages.
+into 69/62 and a 119/30 inspection-hold-register pair into 70/79. The naturally
+short Pump emergency stop section in the public supplemental collection remains
+a single, unmodified passage. The implementation tests also include a one-line
+`Call the shift lead.` fixture that remains single; that fixture is not part of
+the supplemental dataset.
 
 ### 7.3 Deterministic context
 
@@ -804,19 +811,25 @@ context audit are retained in the artifact.
 The final artifact records the context-only identifier audit as follows. For the
 eight identifier-bearing supplemental queries:
 
-- C (semantic context): 5 context-only semantic results across 3 queries, with 1
-  result outside the labeled relevant sections.
-- D (BM25 context): 5 context-only BM25 results across 3 queries, with 0 outside.
+- C (semantic context): 5 context-only semantic results across 3 queries.
+- D (BM25 context): 5 context-only BM25 results across 3 queries.
 - E and F (both contexts): 5 semantic and 5 BM25 context-only results across 3
-  queries each; 1 semantic result and 0 BM25 results outside labeled sections.
+  queries each.
 - Exact hybrid: 0 context-only results for every configuration.
 
-The first context-only example is `head-01:semantic`. Configurations A and B
-have zero context-only results. These are semantic or BM25 results whose
+The identifier audit also reports identifier-bearing results outside the
+labeled relevant sections. These are not the same as context-only results:
+semantic has 0 outside for A and D and 1 for B, C, E and F; BM25 has 1 outside
+in every configuration; hybrid has 1 outside in every configuration. The
+`PMP-101` mixed identifier case is the source-bearing example. The first
+context-only example is `head-01:semantic`. Configurations A and B have zero
+context-only results. Context-only results are semantic or BM25 results whose
 retrieval input contains the identifier through heading metadata; none becomes
 an exact hybrid match. The `VLV-310` query is the clearest case: the heading-only
 parent carries the identifier into both inputs, while exact hybrid reports it
-absent. The raw counts and per-query results are in the artifact.
+absent. The raw counts and per-query results are in the artifact. The
+outside-section counts in this section were corrected in Phase 13A from the
+raw artifact; the context-only counts were unchanged.
 
 ### 9.6 Duplicate documents and unique relevant documents
 
@@ -1301,15 +1314,23 @@ The six-category hybrid comparison is:
 | Reverse receipt | 13 | 119 | yes | 2→1 | 1→2 | Improved: the 13-token tail is no longer hybrid top; the direct full procedure becomes rank 1 |
 | Inspection | 123 | 75 | yes | null→5 | 1→1 | Improved: the direct technical failure-handling source enters the hybrid top five at rank 5; the prior top source remains |
 | Authentication | 61 | 61 | no | null→null | 1→1 | Hybrid top unchanged; the semantic top changed and the previous semantic source left the top five |
-| Stock count | 64 | 64 | no | 2→2 | 1→1 | Unchanged top-rank regression: the audit finding remains hybrid rank 1 and the direct procedure remains rank 2 |
+| Stock count | 64 | 64 | no | 2→null | 1→1 | Unchanged top-rank regression: the audit finding remains hybrid rank 1; the direct source leaves the top five |
 | Backup and restore | 51 | 51 | no | 1→1 | 1→1 | Hybrid top unchanged; the direct source ranks moved on semantic (3→4) and BM25 (1→3) |
 | Production readiness | 95 | 95 | no | 3→null | 1→1 | Hybrid top unchanged; the semantic top changed and the Phase 11 source moved to rank 2 |
 
-The reverse-receipt and inspection target regressions improved; the stock-count
-top-rank regression did not. Authentication, backup/restore and production
-readiness kept their prior hybrid tops in this candidate run, with semantic
-and/or BM25 changes. These six categories are unlabeled and single-session, so
-the table describes observed acceptance behavior, not recall or MRR.
+The reverse-receipt and inspection target regressions improved; the
+stock-count audit finding remained rank 1 and the direct source left the top
+five. Authentication, backup/restore and production readiness kept their prior
+hybrid tops in this candidate run, with semantic and/or BM25 changes. These six
+categories are unlabeled and single-session, so the table describes observed
+acceptance behavior, not recall or MRR.
+
+The Phase 13 guide table originally printed the stock-count direct-source rank
+as `2→2`. The sanitized raw evidence records A rank 2 and F rank `null`, with
+`baseline_rank2_in_candidate_top5: false`; the F direct source is outside the
+top five while the audit finding remains rank 1. The entry was corrected in
+Phase 13A from the raw evidence; the benchmark and raw artifacts were not
+changed.
 
 ### 14.3 Identifier checks
 

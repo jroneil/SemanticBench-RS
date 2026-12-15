@@ -15,8 +15,10 @@ The goal is not to build an enterprise search platform. The goal is to understan
 SemanticBench-RS is an open-source educational and experimental platform for local information retrieval, offering three complementary learning paths:
 
 - **Learn by building:** Follow detailed, step-by-step tutorials with complete working code examples.
-- **Learn with AI:** Use the original development prompts to reproduce the project through AI-assisted software engineering.
-- **Learn through research:** Explore technical white papers, reproduce experiments, investigate unexpected results and develop your own hypotheses.
+- **Learn with AI:** Use the [original development prompts](prompts/) to reproduce the project through AI-assisted software engineering. The [Phase 13A research prompt](prompts/13a-contextual-passage-enrichment-whitepaper.md) is preserved with the white paper.
+- **Learn through research:** Explore [technical white papers](docs/whitepapers/README.md), reproduce experiments, investigate unexpected results and develop your own hypotheses.
+
+The research path is registered in the [white paper register](docs/whitepapers/README.md). The latest study is [Paper 04: Beyond Token Boundaries](docs/whitepapers/04-contextual-passage-enrichment.md), the Phase 13A analysis of contextual passage enrichment and tail balancing.
 
 All three paths share a common implementation, reproducible datasets, automated tests and measurable experimental results.
 

@@ -1,0 +1,79 @@
+{
+  "description": "Actual Phase 13 chunk boundaries for selected public supplemental sections. The values were checked with the committed chunk_document_with_passage_config implementation and match docs/13-contextual-passage-enrichment.md section 7.2.",
+  "source_collection": "datasets/contextual-enrichment",
+  "base_chunking": {
+    "strategy": "heading",
+    "max_tokens": 128,
+    "overlap": 0,
+    "tail_minimum": 32
+  },
+  "sections": [
+    {
+      "document": "operations/backup-restore.md",
+      "heading": "Real restore",
+      "heading_path": ["Larkspur Backup and Restore Runbook", "Real restore"],
+      "section_total_tokens": 134,
+      "A": [
+        {"tokens": 128, "line_start": 20, "line_end": 30, "tail_balanced": false},
+        {"tokens": 6, "line_start": 32, "line_end": 32, "tail_balanced": false}
+      ],
+      "B": [
+        {"tokens": 67, "line_start": 20, "line_end": 26, "tail_balanced": true},
+        {"tokens": 67, "line_start": 26, "line_end": 32, "tail_balanced": true}
+      ]
+    },
+    {
+      "document": "equipment/pumps.md",
+      "heading": "Installation",
+      "heading_path": ["Larkspur Pump Service Manual", "Pump A seal replacement", "Installation"],
+      "section_total_tokens": 131,
+      "A": [
+        {"tokens": 112, "line_start": 38, "line_end": 47, "tail_balanced": false},
+        {"tokens": 19, "line_start": 49, "line_end": 49, "tail_balanced": false}
+      ],
+      "B": [
+        {"tokens": 69, "line_start": 38, "line_end": 43, "tail_balanced": true},
+        {"tokens": 62, "line_start": 43, "line_end": 49, "tail_balanced": true}
+      ]
+    },
+    {
+      "document": "operations/inspection.md",
+      "heading": "Inspection hold register — IHR-730",
+      "heading_path": ["Larkspur Inspection and Containment", "Inspection hold register — IHR-730"],
+      "section_total_tokens": 149,
+      "A": [
+        {"tokens": 119, "line_start": 27, "line_end": 35, "tail_balanced": false},
+        {"tokens": 30, "line_start": 35, "line_end": 37, "tail_balanced": false}
+      ],
+      "B": [
+        {"tokens": 70, "line_start": 27, "line_end": 32, "tail_balanced": true},
+        {"tokens": 79, "line_start": 32, "line_end": 37, "tail_balanced": true}
+      ]
+    },
+    {
+      "document": "equipment/pumps.md",
+      "heading": "Pump emergency stop",
+      "heading_path": ["Larkspur Pump Service Manual", "Pump emergency stop"],
+      "section_total_tokens": 16,
+      "A": [
+        {"tokens": 16, "line_start": 102, "line_end": 104, "tail_balanced": false}
+      ],
+      "B": [
+        {"tokens": 16, "line_start": 102, "line_end": 104, "tail_balanced": false}
+      ]
+    },
+    {
+      "document": "operations/inspection.md",
+      "heading": "Quarantine",
+      "heading_path": ["Larkspur Inspection and Containment", "Quarantine"],
+      "section_total_tokens": 21,
+      "A": [
+        {"tokens": 21, "line_start": 23, "line_end": 25, "tail_balanced": false}
+      ],
+      "B": [
+        {"tokens": 21, "line_start": 23, "line_end": 25, "tail_balanced": false}
+      ]
+    }
+  ],
+  "verification": "Read-only one-off call to chunk_document_with_passage_config for A (tail disabled) and B (tail enabled, minimum 32); source and line ranges checked against the public supplemental files. The changed spans include the inter-piece blank separator that the base chunker left outside both spans, so the B passage-text byte count is two bytes larger than A. No source text is edited."
+}
