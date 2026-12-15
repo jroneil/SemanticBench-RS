@@ -510,7 +510,8 @@ The snapshot test compares IDs, text, metadata, line ranges, heading paths, toke
 
 | Measurement | Heading baseline | Heading optimized | Fixed 128/0 baseline | Fixed 128/0 after |
 |---|---:|---:|---:|---:|
-| Wall time (public 10-doc labeled collection) | 96.06 ms | 51.46 ms | 57.74 ms | 61.26 ms |
+| Wall time (public `profile_chunking`) | 96.06 ms | 65.80 ms | 57.74 ms | 58.38 ms |
+| Wall time (public harness, current only) | — | 51.10 ms | — | 60.69 ms |
 | Wall time (private 1,126-doc collection) | 246,290.03 ms | 16,148.89 ms | 11,563.32 ms | 11,052.97 ms |
 | Heading / fixed ratio (private) | 21.3× | 1.46× | — | — |
 | Tokenized bytes (private heading) | 666,894,938 | 33,611,647 | 18,371,838 | 18,371,838 |
@@ -555,31 +556,31 @@ End-to-end process readiness (spawn to successful `/api/health`):
 
 | Scenario | Samples | Median | Min | Max | Result |
 |---|---:|---:|---:|---:|---|
-| Cold index build | 3 | 3,683.49 ms | 3,611.55 ms | 3,715.47 ms | Built; compatibility `missing`; footprint 295,364 bytes |
-| Warm cache load | 5 | 152.75 ms | 127.22 ms | 153.01 ms | Loaded; compatibility `compatible`; footprint 295,364 bytes |
-| Stale, `cache-only` | 1 | 25.98 ms | — | — | Exit 1; refused to build |
-| Stale, `auto` | 1 | 3,864.52 ms | — | — | Built; compatibility `stale`; footprint 295,728 bytes |
-| Corrupt, `cache-only` | 1 | 25.90 ms | — | — | Exit 1; refused to build |
-| Corrupt, `auto` | 1 | 3,738.54 ms | — | — | Built; compatibility `invalid-cache`; footprint 295,364 bytes |
+| Cold index build | 3 | 3,818.99 ms | 3,785.08 ms | 3,836.43 ms | Built; compatibility `missing`; footprint 295,364 bytes |
+| Warm cache load | 5 | 152.79 ms | 127.34 ms | 153.04 ms | Loaded; compatibility `compatible`; footprint 295,364 bytes |
+| Stale, `cache-only` | 1 | 26.01 ms | — | — | Exit 1; refused to build |
+| Stale, `auto` | 1 | 3,714.67 ms | — | — | Built; compatibility `stale`; footprint 295,728 bytes |
+| Corrupt, `cache-only` | 1 | 26.04 ms | — | — | Exit 1; refused to build |
+| Corrupt, `auto` | 1 | 3,917.75 ms | — | — | Built; compatibility `invalid-cache`; footprint 295,364 bytes |
 
-The public process-level cold/warm ratio is about **24.1×**. The internal server startup total in a separate warm process was 117.00 ms, and the library warm readiness was 103.17 ms. The server's internal lifecycle initialization on the five warm runs ranged from 5.1 to 9.4 ms.
+The public process-level cold/warm ratio is about **25.0×**. The internal server startup total in a separate warm process was 117.00 ms, and the library warm readiness was 107.56 ms. The server's internal lifecycle initialization on the five warm runs ranged from 5.0 to 9.2 ms.
 
 The cold public build is dominated by embedding. Its library-stage breakdown was:
 
 | Stage | Cold build | Warm load |
 |---|---:|---:|
-| Source load | 2.91 ms | 0.82 ms |
-| Source fingerprint calculation | 0.48 ms | 0.11 ms |
-| Model loading | 122.79 ms | 99.16 ms |
-| Passage generation | 46.90 ms | 0 ms |
-| Embedding generation | 3,671.70 ms | 0 ms |
-| Semantic index assembly | 0.0006 ms | 0 ms |
-| BM25 construction | 2.00 ms | 0 ms |
-| Hybrid construction | 0.315 ms | 0.389 ms |
-| Persistence | 4.95 ms | 0 ms |
-| Index timings total | 3,855.45 ms | 102.35 ms |
-| Library readiness (source + index) | 3,858.36 ms | 103.17 ms |
-| Lifecycle initialization (excludes model/source) | 3,725.87 ms | 3.15 ms |
+| Source load | 2.89 ms | 1.26 ms |
+| Source fingerprint calculation | 0.48 ms | 0.18 ms |
+| Model loading | 123.76 ms | 101.68 ms |
+| Passage generation | 46.76 ms | 0 ms |
+| Embedding generation | 3,780.97 ms | 0 ms |
+| Semantic index assembly | 0.0013 ms | 0 ms |
+| BM25 construction | 5.02 ms | 0 ms |
+| Hybrid construction | 1.18 ms | 0.34 ms |
+| Persistence | 11.77 ms | 0 ms |
+| Index timings total | 3,976.22 ms | 106.29 ms |
+| Library readiness (source + index) | 3,979.11 ms | 107.56 ms |
+| Lifecycle initialization (excludes model/source) | 3,845.70 ms | 4.55 ms |
 
 The library cold run was separate from the three server cold samples, so its total is not interchangeable with their median. It is the stage breakdown used to compare work components.
 
@@ -587,26 +588,26 @@ Public warm validation and loading:
 
 | Phase | Time |
 |---|---:|
-| Current pointer read | 0.00697 ms |
-| Manifest parse and identity checks | 0.03215 ms |
-| File integrity (read, size and SHA-256 checks) | 1.11241 ms |
-| Decode passages, BM25 and embeddings; rebuild search structures | 1.60529 ms |
-| Cache load total | 2.75755 ms |
+| Current pointer read | 0.01019 ms |
+| Manifest parse and identity checks | 0.04890 ms |
+| File integrity (read, size and SHA-256 checks) | 1.75409 ms |
+| Decode passages, BM25 and embeddings; rebuild search structures | 2.39344 ms |
+| Cache load total | 4.20705 ms |
 
 The public chunking comparison is:
 
 | Measurement | Baseline | Final | Notes |
 |---|---:|---:|---|
 | Heading 128/0, `profile_chunking` | 96.06 ms | 65.80 ms | Same example and configuration |
-| Heading 128/0, harness current | — | 54.47 ms | Additional current measurement |
+| Heading 128/0, harness current | — | 51.10 ms | Additional current measurement |
 | Fixed 128/0, `profile_chunking` | 57.74 ms | 58.38 ms | Fixed path unchanged; run variance |
-| Fixed 128/0, harness current | — | 65.38 ms | Additional current measurement |
+| Fixed 128/0, harness current | — | 60.69 ms | Additional current measurement |
 | Heading tokenized bytes | 163,336 | 46,550 | Raw tokenizer input |
 | Heading tokenizer calls | 369 | 75 | Count includes both tokenizer and fit work |
 | Heading fits checks | 115 | 0 | The guarded fast path avoided fallback checks |
 | Heading passages | 69 | 69 | Output parity |
 
-The public full-pipeline estimate was 3,747.41 ms for heading before the optimization and 3,818.91 ms for heading in the final profile run. The difference is within the run-to-run variation of the embedding-heavy pipeline, so **no full-pipeline speedup is claimed for the 10-document public collection**. The cold build remains dominated by embeddings. The value of persistence is the warm restart (about 24× faster process-level) and the value of the chunking change is clear in the chunking-only work and, on the large private tree, in the total build.
+The public full-pipeline estimate was 3,747.41 ms for heading before the optimization and 3,818.91 ms for heading in the final profile run. The difference is within the run-to-run variation of the embedding-heavy pipeline, so **no full-pipeline speedup is claimed for the 10-document public collection**. The cold build remains dominated by embeddings. The value of persistence is the warm restart (about 25× faster process-level) and the value of the chunking change is clear in the chunking-only work and, on the large private tree, in the total build.
 
 A separate public cache-backed process was started later after unrelated heavy work had used the machine. Its process-spawn-to-ready time was 3,305 ms while its internal startup total was 117.0 ms. The same cache was only 295,364 bytes. The larger wall time is process/binary and filesystem-cache effect, not index construction. The repeated harness runs above were made immediately after a build in the same test sequence; they must not be described as cold-filesystem results.
 
@@ -702,10 +703,10 @@ Memory was read from `/proc/<pid>/status` (`VmHWM` for peak and `VmRSS` for resi
 
 | Observation | Public collection | Private collection |
 |---|---:|---:|
-| Cold peak RSS | 194,672–194,884 KiB | 550,452 KiB |
-| Cold resident at readiness | 126,944–126,980 KiB | 486,144 KiB |
-| Warm peak RSS | 195,704–195,856 KiB | 389,352 KiB |
-| Warm resident at readiness | 107,708–107,840 KiB | 302,412 KiB |
+| Cold peak RSS | 194,692–195,024 KiB | 550,452 KiB |
+| Cold resident at readiness | 126,648–126,960 KiB | 486,144 KiB |
+| Warm peak RSS | 195,704–195,808 KiB | 389,352 KiB |
+| Warm resident at readiness | 107,704–107,956 KiB | 302,412 KiB |
 | Representative search, resident before | 107,772 KiB | 486,180 KiB cold; 302,448 KiB warm |
 | Representative search, resident after | 118,672 KiB | 494,348 KiB cold; 314,808 KiB warm |
 
@@ -827,7 +828,39 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The artifact includes raw cold/warm samples, stale and corrupt scenarios, the library stage breakdown, chunking comparison, source identity, model identity, environment and Git state. Do not run it concurrently with another measured benchmark if the timings matter.
 
-### 12.6 Automated tests
+### 12.6 Chunking performance comparison
+
+From the repository root, with the cached model and the public collection:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example profile_chunking > /tmp/chapter-12-profile.json
+```
+
+This runs the fixed-128/0 and heading-128/0 pipelines and prints JSON. For each configuration it records source loading, model loading, chunking wall time, tokenizer calls and bytes, fit checks, total passage tokens and passage count, embedding time, semantic/BM25/hybrid construction and peak process memory. It is a performance profile, not a retrieval-quality benchmark; use `evaluate_chunking` for the labeled quality results.
+
+To isolate chunking on a read-only source, pass the root directly. This example uses the documented private collection name; no private root is required for the public reproduction:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example profile_chunking -- \
+  --root "$PRIVATE_DOCS_ROOT" --dataset forgelogicworks-docs --chunk-only
+```
+
+The output records the source fingerprint, source timings and the two chunking profiles without the source path. To verify aggregate output digests instead:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example chunking_hashes -- \
+  --root "$PWD/datasets/chunking/docs" --dataset larkspur-works-docs-v1 \
+  --strategy heading --tokens 128 --overlap 0
+```
+
+Expected: a JSON object with `dataset`, `documents`, `source_bytes` and a `configurations` array containing `passages` and a `sha256` digest. Use `--strategy fixed` for the fixed reference. The output includes no source path. These commands need the cached model and the source only; no synthetic index or backend server is required. Run them from the repository root, or pass an absolute `--root`.
+
+### 12.7 Automated tests
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -850,7 +883,7 @@ npm run build
 
 The fixture and integration browser procedures remain in [RUN-AND-TEST](RUN-AND-TEST.md). Build the production frontend before starting the production server used by the tests.
 
-### 12.7 Private acceptance procedure
+### 12.8 Private acceptance procedure
 
 The ForgeLogicWorks collection is optional and read-only. It is not required for any public reproduction step. To repeat the Phase 12 private acceptance, an operator with access would use the same directory variables with an external cache and a local port:
 
@@ -942,7 +975,7 @@ Phase 13 should begin only after owner review. Phase 12 stops here.
 ## 16. Closeout report
 
 - **Starting revision:** `e3b546f0452452107f6122e5c40c5cd076ecfadb`.
-- **Implementation revision tested:** the Phase 12 implementation commit; its hash is recorded in `benchmarks/chapter-12-persistence.json` and in the session closeout. The final evidence commit follows it and adds the clean benchmark artifact and documentation refinements.
+- **Implementation revision tested:** `bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85`. The final evidence commit follows it and adds the clean benchmark artifact and documentation refinements.
 - **Files created:** `backend/src/directory_index.rs`, `backend/src/progress.rs`; `backend/examples/persistence_demo.rs`, `evaluate_persistence.rs`, `profile_chunking.rs`, `chunking_snapshot.rs`, `chunking_hashes.rs`; `backend/tests/fingerprint.rs`, `persistence.rs`, `chunking_parity.rs` and `backend/tests/fixtures/phase11-chunking-snapshot.json`; `benchmarks/chapter-12-persistence.json` and `benchmarks/chapter-12-raw/`; `docs/12-persistent-directory-indexes-and-performance.md`; `prompts/12-persistent-directory-indexes-and-performance.md`.
 - **Files modified:** backend Cargo manifest and lockfile; `backend/src/source.rs`, `chunking.rs`, `search.rs`, `bm25.rs`, `api/mod.rs`, `main.rs`, `lib.rs`; existing API/directory API/startup tests; `backend/document-source.example.env`; frontend API types, search workspace and fixture tests; `README.md`, `docs/RUN-AND-TEST.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION.md`, `docs/BENCHMARK-METHODOLOGY.md` and `tutorial/README.md`.
 - **Preserved Phase 11A work:** the chunking strategy white paper, generated charts, chart generator and prompt files were committed separately before Phase 12 so they were not lost and were not mixed into the implementation diff. Their content was not changed by Phase 12.
@@ -951,7 +984,7 @@ Phase 13 should begin only after owner review. Phase 12 stops here.
 - **Optimization decisions:** section token offsets are computed once; a guarded fast window-fit path reuses them only when whitespace and token boundaries prove it safe; oversized pieces use a bounded tokenizer pass; the current window token count is reused. The production chunking path disables profiling. Fallbacks remain exact.
 - **Tests:** 58 Rust tests passed; `cargo fmt --check` and Clippy with `-D warnings` passed; frontend typecheck, lint and production build passed; 11 fixture/unit tests and 2 real-backend integration tests passed. The integration suite's regenerated screenshots and Chapter 8 observations were restored to preserve historical artifacts.
 - **Chunking summary:** private heading 128/0 wall time fell from 246,290.03 ms to 16,148.89 ms (about 15.25×), while fixed 128/0 remained about 11.6 s to 11.1 s. Heading tokenized bytes fell from 666,894,938 to 33,611,647 and tokenizer calls from 98,849 to 52,771. Public heading profiling fell from 96.06 ms to 65.80 ms; fixed remained within run variance. Public/private passage counts and all five public snapshot configurations matched their Phase 11/Phase 12 reference outputs.
-- **Persistence summary:** public cold/warm process medians were 3,683.49 ms / 152.75 ms (about 24×); private cold/warm process times were 896,630 ms / 2,280 ms. The private historical in-memory build was 1,132,825.14 ms, so the new cold observation was about 20.8% lower while the warm restart was about 497× faster than that historical build (the historical run was under concurrent load). Public index validation/load was 2.76 ms; the private warm cache load was 776.10 ms, with source fingerprinting at 23.32 ms and lifecycle initialization at 850.25 ms in the probe.
+- **Persistence summary:** public cold/warm process medians were 3,818.99 ms / 152.79 ms (about 25×); private cold/warm process times were 896,630 ms / 2,280 ms. The private historical in-memory build was 1,132,825.14 ms, so the new cold observation was about 20.8% lower while the warm restart was about 497× faster than that historical build (the historical run was under concurrent load). Public index validation/load was 4.21 ms; the private warm cache load was 776.10 ms, with source fingerprinting at 23.32 ms and lifecycle initialization at 850.25 ms in the probe.
 - **Disk and memory summary:** public index 295,364 bytes; private index 70,701,410 bytes. Public cold/warm peaks were about 195 MiB; private cold/warm peaks were 550,452 KiB / 389,352 KiB. The private cold resident at readiness was 486,144 KiB and warm was 302,412 KiB. Representative queries increased resident memory without raising the observed peak. The cache was not compressed and no cache eviction policy was added.
 - **Retrieval parity:** public five-configuration snapshot exact; public fresh/loaded semantic, BM25, hybrid and provenance parity tests passed; cross-process demo matched; private cold/warm rankings, scores within normalized representation, provenance and identifier outcomes matched for all six queries. `RR-P0-01` was found and `CAL-002` was absent. Top source paths matched the Phase 11 record 6/6; one section-heading string differed only by a parenthetical qualifier omitted from the historical prose table.
 - **Regression checks:** Phase 9 non-timing output matched exactly. Phase 11 non-timing output matched except the expected +47-byte `semantic_index_json_bytes` difference per configuration caused by the longer SHA fingerprint string. Historical artifacts were not overwritten.

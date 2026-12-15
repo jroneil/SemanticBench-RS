@@ -13,6 +13,7 @@ private filesystem paths.
 | `baseline-private-chunking-profile.json` | Pre-optimization chunking-only profiling on the read-only 1,126-document collection. It records counts, timings, tokenizer work and the old FNV fingerprint only. |
 | `optimized-private-chunking-profile.json` | Post-optimization profiling of the same private collection, including the Phase 12 SHA-256 source fingerprint and tokenization counters. |
 | `optimized-public-profile.json` | Final public full-pipeline profiling, including embedding, BM25, hybrid construction and process peak memory. |
+| `evaluate-persistence-public.json` | Clean-run public benchmark output from `evaluate_persistence`, recording all repeated cold/warm samples, stale/corrupt scenarios, library stages and Git state. |
 | `baseline-private-heading-hash.json` | Phase 11 heading-128/0 aggregate chunk digest and passage count. |
 | `baseline-private-fixed-hash.json` | Phase 11 fixed-128/0 aggregate chunk digest and passage count. |
 | `optimized-private-heading-hash.json` | Phase 12 heading-128/0 digest; it matches the Phase 11 baseline. |

@@ -1,0 +1,402 @@
+{
+  "chunking": {
+    "max_tokens": 128,
+    "overlap": 0,
+    "strategy": "heading"
+  },
+  "dataset": {
+    "documents": 10,
+    "fingerprint": "sha256:e1314ab68ca09041f93a236c0f4bdee802d2b87c09b59c7174a2ebaf3bd9d05c",
+    "id": "larkspur-works-docs-v1",
+    "source_bytes": 28325,
+    "source_load": {
+      "content_hash_ms": 0.027483,
+      "discovery_ms": 0.107237,
+      "fingerprint_ms": 0.11796899999999999,
+      "normalize_ms": 0.45137900000000003,
+      "read_ms": 0.047205,
+      "total_ms": 0.78595
+    }
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "available_parallelism": 12,
+    "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "cpu_model": "Intel(R) Xeon(R) W-2135 CPU @ 3.70GHz",
+    "memory_total_kb": 129221996,
+    "os": "linux",
+    "rustc_version": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "generated_at_unix_ms": 1797351152102,
+  "git_worktree_dirty": false,
+  "library_breakdown": {
+    "cold": {
+      "cache_bytes": 295364,
+      "index": {
+        "bm25_index_construction_ms": 5.022251,
+        "cache_load": null,
+        "cache_lookup_ms": 0.046034000000000005,
+        "embedding_generation_ms": 3780.965098,
+        "hybrid_construction_ms": 1.176318,
+        "model_load_ms": 123.76187,
+        "passage_generation_ms": 46.761131999999996,
+        "persistence_ms": 11.770566,
+        "semantic_index_assembly_ms": 0.001298,
+        "total_ms": 3976.216148
+      },
+      "lifecycle": {
+        "build_timestamp_unix_ms": 1797351151740,
+        "compatibility": "missing",
+        "disk_footprint_bytes": 295364,
+        "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+        "initialization_mode": "built",
+        "initialization_ms": 3845.696663,
+        "validation": "valid"
+      },
+      "readiness_ms": 3979.10596,
+      "source_load": {
+        "content_hash_ms": 0.10052799999999999,
+        "discovery_ms": 0.382957,
+        "fingerprint_ms": 0.475283,
+        "normalize_ms": 1.7309189999999997,
+        "read_ms": 0.17771600000000004,
+        "total_ms": 2.889812
+      }
+    },
+    "warm": {
+      "cache_load": {
+        "decode_ms": 2.3934379999999997,
+        "file_integrity_ms": 1.754093,
+        "manifest_ms": 0.048898,
+        "pointer_ms": 0.010186,
+        "total_ms": 4.2070549999999995
+      },
+      "index": {
+        "bm25_index_construction_ms": 0.0,
+        "cache_load": {
+          "decode_ms": 2.3934379999999997,
+          "file_integrity_ms": 1.754093,
+          "manifest_ms": 0.048898,
+          "pointer_ms": 0.010186,
+          "total_ms": 4.2070549999999995
+        },
+        "cache_lookup_ms": 4.25095,
+        "embedding_generation_ms": 0.0,
+        "hybrid_construction_ms": 0.34067400000000003,
+        "model_load_ms": 101.682322,
+        "passage_generation_ms": 0.0,
+        "persistence_ms": 0.0,
+        "semantic_index_assembly_ms": 0.0,
+        "total_ms": 106.29340499999999
+      },
+      "lifecycle": {
+        "build_timestamp_unix_ms": 1797351151740,
+        "compatibility": "compatible",
+        "disk_footprint_bytes": 295364,
+        "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+        "initialization_mode": "loaded",
+        "initialization_ms": 4.5477289999999995,
+        "validation": "valid"
+      },
+      "readiness_ms": 107.556614,
+      "source_load": {
+        "content_hash_ms": 0.043264,
+        "discovery_ms": 0.160507,
+        "fingerprint_ms": 0.178123,
+        "normalize_ms": 0.7897810000000001,
+        "read_ms": 0.08130000000000001,
+        "total_ms": 1.263209
+      }
+    }
+  },
+  "model": {
+    "dimensions": 384,
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "package_version": "0.1.0",
+  "repetitions": {
+    "cold": 3,
+    "warm": 5
+  },
+  "scenarios": {
+    "chunking": {
+      "configurations": [
+        {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "id": "heading-128-0-optimized",
+          "passages": 69,
+          "profile": {
+            "assembly_ms": 0.023534,
+            "chunks": 69,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 69,
+            "line_starts_ms": 0.028384999999999997,
+            "overlap_ms": 0.001325,
+            "pack_ms": 14.575959999999998,
+            "parse_ms": 0.320156,
+            "pieces": 91,
+            "sections": 45,
+            "span_generation_ms": 0.0,
+            "tokenization_ms": 14.312638,
+            "tokenized_bytes": 46550,
+            "tokenizer_calls": 75,
+            "total_ms": 51.060751999999994
+          },
+          "wall_ms": 51.102351999999996
+        },
+        {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "id": "fixed-128-0-reference",
+          "passages": 57,
+          "profile": {
+            "assembly_ms": 0.010370999999999998,
+            "chunks": 57,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 57,
+            "line_starts_ms": 0.028617999999999998,
+            "overlap_ms": 0.0,
+            "pack_ms": 0.0,
+            "parse_ms": 0.26530099999999995,
+            "pieces": 0,
+            "sections": 0,
+            "span_generation_ms": 25.941665999999998,
+            "tokenization_ms": 25.502931999999998,
+            "tokenized_bytes": 84975,
+            "tokenizer_calls": 124,
+            "total_ms": 60.659929
+          },
+          "wall_ms": 60.689848999999995
+        }
+      ],
+      "dataset": "larkspur-works-docs-v1"
+    },
+    "cold": {
+      "elapsed_ms": {
+        "count": 3,
+        "max_ms": 3836.4324380000003,
+        "median_ms": 3818.9947119999997,
+        "min_ms": 3785.075624,
+        "samples": [
+          3785.075624,
+          3818.9947119999997,
+          3836.4324380000003
+        ]
+      },
+      "runs": [
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 3818.9947119999997,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351119861,
+            "compatibility": "missing",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "built",
+            "initialization_ms": 3664.866256,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195024,
+          "resident_rss_kb": 126648
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 3785.075624,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351123676,
+            "compatibility": "missing",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "built",
+            "initialization_ms": 3638.145438,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 194692,
+          "resident_rss_kb": 126840
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 3836.4324380000003,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351127527,
+            "compatibility": "missing",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "built",
+            "initialization_ms": 3682.444970999999,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 194732,
+          "resident_rss_kb": 126960
+        }
+      ]
+    },
+    "corrupt": {
+      "auto_ready": {
+        "elapsed_ms": 3917.751707,
+        "index_lifecycle": {
+          "build_timestamp_unix_ms": 1797351147732,
+          "compatibility": "invalid-cache",
+          "disk_footprint_bytes": 295364,
+          "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+          "initialization_mode": "built",
+          "initialization_ms": 3763.761686,
+          "validation": "valid"
+        },
+        "peak_rss_kb": 194948,
+        "resident_rss_kb": 126696
+      },
+      "cache_only_failure": {
+        "elapsed_ms": 26.037868,
+        "exit_code": 1,
+        "exit_success": false,
+        "stderr_tail": "[startup 0.0s] document discovery\n[startup 0.0s] document discovery: 10/10 (100%); candidate files 10; 0.0s in stage\n[startup 0.0s] loading documents\n[startup 0.0s] loading documents: 1/10 (10%); documents 1; 0.0s in stage\n[startup 0.0s] loading documents: 2/10 (20%); documents 2; 0.0s in stage\n[startup 0.0s] loading documents: 3/10 (30%); documents 3; 0.0s in stage\n[startup 0.0s] loading documents: 4/10 (40%); documents 4; 0.0s in stage\n[startup 0.0s] loading documents: 5/10 (50%); documents 5; 0.0s in stage\n[startup 0.0s] loading documents: 6/10 (60%); documents 6; 0.0s in stage\n[startup 0.0s] loading documents: 7/10 (70%); documents 7; 0.0s in stage\n[startup 0.0s] loading documents: 8/10 (80%); documents 8; 0.0s in stage\n[startup 0.0s] loading documents: 9/10 (90%); documents 9; 0.0s in stage\n[startup 0.0s] loading documents: 10/10 (100%); documents 10; 0.0s in stage\n[startup 0.0s] source fingerprint calculation\n[startup 0.0s] source fingerprint calculation: 10/10 (100%); source bytes 28325; 0.0s in stage\n[startup 0.0s] loading persisted directory index\nError: Custom { kind: InvalidData, error: \"cached directory index is not usable (persisted index file 'embeddings.bin' has an unexpected size); cache-only startup refuses to build\" }\n"
+      },
+      "setup_elapsed_ms": 3639.108325
+    },
+    "stale": {
+      "auto_ready": {
+        "elapsed_ms": 3714.66629,
+        "index_lifecycle": {
+          "build_timestamp_unix_ms": 1797351140101,
+          "compatibility": "stale",
+          "disk_footprint_bytes": 295728,
+          "index_id": "34cfbdd4404749a75c370f757bb544cdbf5072262862f4f734114513c2d983cb",
+          "initialization_mode": "built",
+          "initialization_ms": 3553.604146,
+          "validation": "valid"
+        },
+        "peak_rss_kb": 194868,
+        "resident_rss_kb": 126788
+      },
+      "cache_only_failure": {
+        "elapsed_ms": 26.009451,
+        "exit_code": 1,
+        "exit_success": false,
+        "stderr_tail": "[startup 0.0s] document discovery\n[startup 0.0s] document discovery: 10/10 (100%); candidate files 10; 0.0s in stage\n[startup 0.0s] loading documents\n[startup 0.0s] loading documents: 1/10 (10%); documents 1; 0.0s in stage\n[startup 0.0s] loading documents: 2/10 (20%); documents 2; 0.0s in stage\n[startup 0.0s] loading documents: 3/10 (30%); documents 3; 0.0s in stage\n[startup 0.0s] loading documents: 4/10 (40%); documents 4; 0.0s in stage\n[startup 0.0s] loading documents: 5/10 (50%); documents 5; 0.0s in stage\n[startup 0.0s] loading documents: 6/10 (60%); documents 6; 0.0s in stage\n[startup 0.0s] loading documents: 7/10 (70%); documents 7; 0.0s in stage\n[startup 0.0s] loading documents: 8/10 (80%); documents 8; 0.0s in stage\n[startup 0.0s] loading documents: 9/10 (90%); documents 9; 0.0s in stage\n[startup 0.0s] loading documents: 10/10 (100%); documents 10; 0.0s in stage\n[startup 0.0s] source fingerprint calculation\n[startup 0.0s] source fingerprint calculation: 10/10 (100%); source bytes 28383; 0.0s in stage\n[startup 0.0s] checking for a compatible persisted directory index\nError: Custom { kind: InvalidData, error: \"no compatible persisted directory index was found for 34cfbdd4404749a75c370f757bb544cdbf5072262862f4f734114513c2d983cb; incompatible cached indexes: 6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164 (source fingerprint, source byte count); cache-only startup refuses to build\" }\n"
+      },
+      "setup_elapsed_ms": 3940.0584529999996
+    },
+    "warm": {
+      "elapsed_ms": {
+        "count": 5,
+        "max_ms": 153.03535,
+        "median_ms": 152.79350499999998,
+        "min_ms": 127.33730600000001,
+        "samples": [
+          127.33730600000001,
+          152.56435900000002,
+          152.79350499999998,
+          152.937989,
+          153.03535
+        ]
+      },
+      "runs": [
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 127.33730600000001,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351131566,
+            "compatibility": "compatible",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "loaded",
+            "initialization_ms": 5.028977,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195740,
+          "resident_rss_kb": 107764
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 152.79350499999998,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351131566,
+            "compatibility": "compatible",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "loaded",
+            "initialization_ms": 8.798766,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195808,
+          "resident_rss_kb": 107916
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 152.56435900000002,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351131566,
+            "compatibility": "compatible",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "loaded",
+            "initialization_ms": 8.493060999999999,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195704,
+          "resident_rss_kb": 107720
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 153.03535,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351131566,
+            "compatibility": "compatible",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "loaded",
+            "initialization_ms": 8.521762999999998,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195764,
+          "resident_rss_kb": 107704
+        },
+        {
+          "cache_bytes": 295364,
+          "document_count": 10,
+          "elapsed_ms": 152.937989,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351131566,
+            "compatibility": "compatible",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "loaded",
+            "initialization_ms": 9.195500999999998,
+            "validation": "valid"
+          },
+          "passage_count": 69,
+          "peak_rss_kb": 195784,
+          "resident_rss_kb": 107956
+        }
+      ],
+      "setup_elapsed_ms": 4012.972459
+    }
+  },
+  "tested_git_revision": "bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85",
+  "tool": "evaluate_persistence"
+}

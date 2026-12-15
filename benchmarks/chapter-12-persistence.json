@@ -1,0 +1,1809 @@
+{
+  "phase": 12,
+  "tested_git_revision": "bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85",
+  "git_worktree_dirty": false,
+  "baseline_revision": "e3b546f0452452107f6122e5c40c5cd076ecfadb",
+  "preparatory_phase_11a_commit": "f2cd69e1a4e6a0d82fd394149031cd0237d97561",
+  "implementation_commit": "bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85",
+  "environment": {
+    "architecture": "x86_64",
+    "available_parallelism": 12,
+    "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "cpu_model": "Intel(R) Xeon(R) W-2135 CPU @ 3.70GHz",
+    "memory_total_kb": 129221996,
+    "os": "linux",
+    "rustc_version": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "model": {
+    "dimensions": 384,
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "dataset": {
+    "documents": 10,
+    "fingerprint": "sha256:e1314ab68ca09041f93a236c0f4bdee802d2b87c09b59c7174a2ebaf3bd9d05c",
+    "id": "larkspur-works-docs-v1",
+    "source_bytes": 28325,
+    "source_load": {
+      "content_hash_ms": 0.027483,
+      "discovery_ms": 0.107237,
+      "fingerprint_ms": 0.11796899999999999,
+      "normalize_ms": 0.45137900000000003,
+      "read_ms": 0.047205,
+      "total_ms": 0.78595
+    }
+  },
+  "chunking": {
+    "max_tokens": 128,
+    "overlap": 0,
+    "strategy": "heading"
+  },
+  "source_fingerprint": "sha256:e1314ab68ca09041f93a236c0f4bdee802d2b87c09b59c7174a2ebaf3bd9d05c",
+  "reproducibility": {
+    "public_benchmark": "backend/examples/evaluate_persistence.rs",
+    "public_demo": "backend/examples/persistence_demo.rs",
+    "profile_example": "backend/examples/profile_chunking.rs",
+    "test_targets": [
+      "fingerprint",
+      "persistence",
+      "chunking_parity"
+    ],
+    "note": "The public harness does not drop the operating-system page cache. Cold means a fresh application cache/index, not a cold filesystem cache. Warm means a validated cache loaded after earlier reads of the same files."
+  },
+  "public_reproducible_results": {
+    "repetitions": {
+      "cold": 3,
+      "warm": 5
+    },
+    "scenarios": {
+      "chunking": {
+        "configurations": [
+          {
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "heading"
+            },
+            "id": "heading-128-0-optimized",
+            "passages": 69,
+            "profile": {
+              "assembly_ms": 0.023534,
+              "chunks": 69,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 69,
+              "line_starts_ms": 0.028384999999999997,
+              "overlap_ms": 0.001325,
+              "pack_ms": 14.575959999999998,
+              "parse_ms": 0.320156,
+              "pieces": 91,
+              "sections": 45,
+              "span_generation_ms": 0.0,
+              "tokenization_ms": 14.312638,
+              "tokenized_bytes": 46550,
+              "tokenizer_calls": 75,
+              "total_ms": 51.060751999999994
+            },
+            "wall_ms": 51.102351999999996
+          },
+          {
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "fixed"
+            },
+            "id": "fixed-128-0-reference",
+            "passages": 57,
+            "profile": {
+              "assembly_ms": 0.010370999999999998,
+              "chunks": 57,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 57,
+              "line_starts_ms": 0.028617999999999998,
+              "overlap_ms": 0.0,
+              "pack_ms": 0.0,
+              "parse_ms": 0.26530099999999995,
+              "pieces": 0,
+              "sections": 0,
+              "span_generation_ms": 25.941665999999998,
+              "tokenization_ms": 25.502931999999998,
+              "tokenized_bytes": 84975,
+              "tokenizer_calls": 124,
+              "total_ms": 60.659929
+            },
+            "wall_ms": 60.689848999999995
+          }
+        ],
+        "dataset": "larkspur-works-docs-v1"
+      },
+      "cold": {
+        "elapsed_ms": {
+          "count": 3,
+          "max_ms": 3836.4324380000003,
+          "median_ms": 3818.9947119999997,
+          "min_ms": 3785.075624,
+          "samples": [
+            3785.075624,
+            3818.9947119999997,
+            3836.4324380000003
+          ]
+        },
+        "runs": [
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 3818.9947119999997,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351119861,
+              "compatibility": "missing",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "built",
+              "initialization_ms": 3664.866256,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195024,
+            "resident_rss_kb": 126648
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 3785.075624,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351123676,
+              "compatibility": "missing",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "built",
+              "initialization_ms": 3638.145438,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 194692,
+            "resident_rss_kb": 126840
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 3836.4324380000003,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351127527,
+              "compatibility": "missing",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "built",
+              "initialization_ms": 3682.444970999999,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 194732,
+            "resident_rss_kb": 126960
+          }
+        ]
+      },
+      "corrupt": {
+        "auto_ready": {
+          "elapsed_ms": 3917.751707,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351147732,
+            "compatibility": "invalid-cache",
+            "disk_footprint_bytes": 295364,
+            "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+            "initialization_mode": "built",
+            "initialization_ms": 3763.761686,
+            "validation": "valid"
+          },
+          "peak_rss_kb": 194948,
+          "resident_rss_kb": 126696
+        },
+        "cache_only_failure": {
+          "elapsed_ms": 26.037868,
+          "exit_code": 1,
+          "exit_success": false,
+          "stderr_tail": "[startup 0.0s] document discovery\n[startup 0.0s] document discovery: 10/10 (100%); candidate files 10; 0.0s in stage\n[startup 0.0s] loading documents\n[startup 0.0s] loading documents: 1/10 (10%); documents 1; 0.0s in stage\n[startup 0.0s] loading documents: 2/10 (20%); documents 2; 0.0s in stage\n[startup 0.0s] loading documents: 3/10 (30%); documents 3; 0.0s in stage\n[startup 0.0s] loading documents: 4/10 (40%); documents 4; 0.0s in stage\n[startup 0.0s] loading documents: 5/10 (50%); documents 5; 0.0s in stage\n[startup 0.0s] loading documents: 6/10 (60%); documents 6; 0.0s in stage\n[startup 0.0s] loading documents: 7/10 (70%); documents 7; 0.0s in stage\n[startup 0.0s] loading documents: 8/10 (80%); documents 8; 0.0s in stage\n[startup 0.0s] loading documents: 9/10 (90%); documents 9; 0.0s in stage\n[startup 0.0s] loading documents: 10/10 (100%); documents 10; 0.0s in stage\n[startup 0.0s] source fingerprint calculation\n[startup 0.0s] source fingerprint calculation: 10/10 (100%); source bytes 28325; 0.0s in stage\n[startup 0.0s] loading persisted directory index\nError: Custom { kind: InvalidData, error: \"cached directory index is not usable (persisted index file 'embeddings.bin' has an unexpected size); cache-only startup refuses to build\" }\n"
+        },
+        "setup_elapsed_ms": 3639.108325
+      },
+      "stale": {
+        "auto_ready": {
+          "elapsed_ms": 3714.66629,
+          "index_lifecycle": {
+            "build_timestamp_unix_ms": 1797351140101,
+            "compatibility": "stale",
+            "disk_footprint_bytes": 295728,
+            "index_id": "34cfbdd4404749a75c370f757bb544cdbf5072262862f4f734114513c2d983cb",
+            "initialization_mode": "built",
+            "initialization_ms": 3553.604146,
+            "validation": "valid"
+          },
+          "peak_rss_kb": 194868,
+          "resident_rss_kb": 126788
+        },
+        "cache_only_failure": {
+          "elapsed_ms": 26.009451,
+          "exit_code": 1,
+          "exit_success": false,
+          "stderr_tail": "[startup 0.0s] document discovery\n[startup 0.0s] document discovery: 10/10 (100%); candidate files 10; 0.0s in stage\n[startup 0.0s] loading documents\n[startup 0.0s] loading documents: 1/10 (10%); documents 1; 0.0s in stage\n[startup 0.0s] loading documents: 2/10 (20%); documents 2; 0.0s in stage\n[startup 0.0s] loading documents: 3/10 (30%); documents 3; 0.0s in stage\n[startup 0.0s] loading documents: 4/10 (40%); documents 4; 0.0s in stage\n[startup 0.0s] loading documents: 5/10 (50%); documents 5; 0.0s in stage\n[startup 0.0s] loading documents: 6/10 (60%); documents 6; 0.0s in stage\n[startup 0.0s] loading documents: 7/10 (70%); documents 7; 0.0s in stage\n[startup 0.0s] loading documents: 8/10 (80%); documents 8; 0.0s in stage\n[startup 0.0s] loading documents: 9/10 (90%); documents 9; 0.0s in stage\n[startup 0.0s] loading documents: 10/10 (100%); documents 10; 0.0s in stage\n[startup 0.0s] source fingerprint calculation\n[startup 0.0s] source fingerprint calculation: 10/10 (100%); source bytes 28383; 0.0s in stage\n[startup 0.0s] checking for a compatible persisted directory index\nError: Custom { kind: InvalidData, error: \"no compatible persisted directory index was found for 34cfbdd4404749a75c370f757bb544cdbf5072262862f4f734114513c2d983cb; incompatible cached indexes: 6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164 (source fingerprint, source byte count); cache-only startup refuses to build\" }\n"
+        },
+        "setup_elapsed_ms": 3940.0584529999996
+      },
+      "warm": {
+        "elapsed_ms": {
+          "count": 5,
+          "max_ms": 153.03535,
+          "median_ms": 152.79350499999998,
+          "min_ms": 127.33730600000001,
+          "samples": [
+            127.33730600000001,
+            152.56435900000002,
+            152.79350499999998,
+            152.937989,
+            153.03535
+          ]
+        },
+        "runs": [
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 127.33730600000001,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351131566,
+              "compatibility": "compatible",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "loaded",
+              "initialization_ms": 5.028977,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195740,
+            "resident_rss_kb": 107764
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 152.79350499999998,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351131566,
+              "compatibility": "compatible",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "loaded",
+              "initialization_ms": 8.798766,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195808,
+            "resident_rss_kb": 107916
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 152.56435900000002,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351131566,
+              "compatibility": "compatible",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "loaded",
+              "initialization_ms": 8.493060999999999,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195704,
+            "resident_rss_kb": 107720
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 153.03535,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351131566,
+              "compatibility": "compatible",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "loaded",
+              "initialization_ms": 8.521762999999998,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195764,
+            "resident_rss_kb": 107704
+          },
+          {
+            "cache_bytes": 295364,
+            "document_count": 10,
+            "elapsed_ms": 152.937989,
+            "index_lifecycle": {
+              "build_timestamp_unix_ms": 1797351131566,
+              "compatibility": "compatible",
+              "disk_footprint_bytes": 295364,
+              "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+              "initialization_mode": "loaded",
+              "initialization_ms": 9.195500999999998,
+              "validation": "valid"
+            },
+            "passage_count": 69,
+            "peak_rss_kb": 195784,
+            "resident_rss_kb": 107956
+          }
+        ],
+        "setup_elapsed_ms": 4012.972459
+      }
+    },
+    "library_breakdown": {
+      "cold": {
+        "cache_bytes": 295364,
+        "index": {
+          "bm25_index_construction_ms": 5.022251,
+          "cache_load": null,
+          "cache_lookup_ms": 0.046034000000000005,
+          "embedding_generation_ms": 3780.965098,
+          "hybrid_construction_ms": 1.176318,
+          "model_load_ms": 123.76187,
+          "passage_generation_ms": 46.761131999999996,
+          "persistence_ms": 11.770566,
+          "semantic_index_assembly_ms": 0.001298,
+          "total_ms": 3976.216148
+        },
+        "lifecycle": {
+          "build_timestamp_unix_ms": 1797351151740,
+          "compatibility": "missing",
+          "disk_footprint_bytes": 295364,
+          "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+          "initialization_mode": "built",
+          "initialization_ms": 3845.696663,
+          "validation": "valid"
+        },
+        "readiness_ms": 3979.10596,
+        "source_load": {
+          "content_hash_ms": 0.10052799999999999,
+          "discovery_ms": 0.382957,
+          "fingerprint_ms": 0.475283,
+          "normalize_ms": 1.7309189999999997,
+          "read_ms": 0.17771600000000004,
+          "total_ms": 2.889812
+        }
+      },
+      "warm": {
+        "cache_load": {
+          "decode_ms": 2.3934379999999997,
+          "file_integrity_ms": 1.754093,
+          "manifest_ms": 0.048898,
+          "pointer_ms": 0.010186,
+          "total_ms": 4.2070549999999995
+        },
+        "index": {
+          "bm25_index_construction_ms": 0.0,
+          "cache_load": {
+            "decode_ms": 2.3934379999999997,
+            "file_integrity_ms": 1.754093,
+            "manifest_ms": 0.048898,
+            "pointer_ms": 0.010186,
+            "total_ms": 4.2070549999999995
+          },
+          "cache_lookup_ms": 4.25095,
+          "embedding_generation_ms": 0.0,
+          "hybrid_construction_ms": 0.34067400000000003,
+          "model_load_ms": 101.682322,
+          "passage_generation_ms": 0.0,
+          "persistence_ms": 0.0,
+          "semantic_index_assembly_ms": 0.0,
+          "total_ms": 106.29340499999999
+        },
+        "lifecycle": {
+          "build_timestamp_unix_ms": 1797351151740,
+          "compatibility": "compatible",
+          "disk_footprint_bytes": 295364,
+          "index_id": "6af5e8bfa1aad406bb5599bcb7e85458ec735a3e4783e03ff942e55c4c6b2164",
+          "initialization_mode": "loaded",
+          "initialization_ms": 4.5477289999999995,
+          "validation": "valid"
+        },
+        "readiness_ms": 107.556614,
+        "source_load": {
+          "content_hash_ms": 0.043264,
+          "discovery_ms": 0.160507,
+          "fingerprint_ms": 0.178123,
+          "normalize_ms": 0.7897810000000001,
+          "read_ms": 0.08130000000000001,
+          "total_ms": 1.263209
+        }
+      }
+    },
+    "process_memory": {
+      "cold": {
+        "peak_rss_kb": [
+          194692,
+          195024
+        ],
+        "resident_rss_kb": [
+          126648,
+          126960
+        ]
+      },
+      "warm": {
+        "peak_rss_kb": [
+          195704,
+          195808
+        ],
+        "resident_rss_kb": [
+          107704,
+          107956
+        ]
+      }
+    },
+    "search_memory": {
+      "sample": "20 repeated compare-all queries for RCV-204 after a readiness check",
+      "process_spawn_to_ready_ms": 3305,
+      "server_internal_startup_total_ms": 117.0,
+      "peak_rss_kb": 195724,
+      "resident_rss_before_queries_kb": 107772,
+      "resident_rss_after_queries_kb": 118672,
+      "query_result_hybrid_counts": {
+        "1": 1,
+        "5": 1,
+        "10": 1,
+        "20": 1
+      },
+      "identifier_found": true,
+      "os_cache_note": "This separate process used a pointer created much earlier and started after unrelated heavy work. Its process-spawn-to-ready time is not comparable to the repeated warm benchmark runs, which started immediately after their cold build. The internal startup total is 117.00 ms; the larger wall time is process/filesystem-cache effect."
+    },
+    "storage": {
+      "source_collection_bytes": 28325,
+      "documents_json_bytes": 31776,
+      "passages_json_bytes": 59184,
+      "bm25_json_bytes": 95973,
+      "embeddings_bin_bytes": 106008,
+      "manifest_json_bytes": 2199,
+      "current_json_bytes": 224,
+      "semantic_payload_bytes": 165192,
+      "semantic_payload_with_documents_bytes": 196968,
+      "metadata_bytes": 2423,
+      "total_bytes": 295364,
+      "documents": 10,
+      "passages": 69,
+      "bytes_per_document": 29536.4,
+      "bytes_per_passage": 4280.63768115942,
+      "component_definitions": {
+        "semantic_payload": "passages.json + embeddings.bin",
+        "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+        "bm25": "bm25.json",
+        "metadata": "manifest.json + current.json"
+      }
+    }
+  },
+  "baseline_profiling": {
+    "public": {
+      "available_parallelism": 12,
+      "chunk_only": false,
+      "configurations": [
+        {
+          "bm25_ms": 2.925363,
+          "bm25_vocabulary": 965,
+          "chunking": {
+            "assembly_ms": 0.010231000000000002,
+            "chunks": 57,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 57,
+            "line_starts_ms": 0.031493,
+            "overlap_ms": 0.0,
+            "pack_ms": 0.0,
+            "parse_ms": 0.271714,
+            "pieces": 0,
+            "profile_total_ms": 57.689542,
+            "sections": 0,
+            "span_generation_ms": 25.369584000000003,
+            "tokenization_ms": 25.040446999999997,
+            "tokenized_bytes": 84975,
+            "tokenizer_calls": 124,
+            "wall_ms": 57.737908
+          },
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "documents_chunked": 10,
+          "embedding_ms": 3036.2070449999997,
+          "estimated_total_from_process_start_ms": 3204.3754129999998,
+          "hybrid_ms": 0.652246,
+          "id": "fixed-128-0",
+          "passage_tokens": 5780,
+          "passages": 57,
+          "peak_rss_kb": {
+            "vm_hwm_kb": 193368,
+            "vm_rss_kb": 122620
+          },
+          "semantic_assembly_ms": 0.0006810000000000001
+        },
+        {
+          "bm25_ms": 1.714019,
+          "bm25_vocabulary": 960,
+          "chunking": {
+            "assembly_ms": 0.018772999999999998,
+            "chunks": 69,
+            "fits_bytes": 53215,
+            "fits_checks": 115,
+            "heading_path_clones": 69,
+            "line_starts_ms": 0.029396000000000005,
+            "overlap_ms": 0.0016430000000000001,
+            "pack_ms": 54.261072,
+            "parse_ms": 0.325306,
+            "pieces": 91,
+            "profile_total_ms": 95.941036,
+            "sections": 45,
+            "span_generation_ms": 0.0,
+            "tokenization_ms": 53.382573,
+            "tokenized_bytes": 163336,
+            "tokenizer_calls": 369,
+            "wall_ms": 96.058717
+          },
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "documents_chunked": 10,
+          "embedding_ms": 3542.426702,
+          "estimated_total_from_process_start_ms": 3747.4113770000004,
+          "hybrid_ms": 0.359007,
+          "id": "heading-128-0",
+          "passage_tokens": 5731,
+          "passages": 69,
+          "peak_rss_kb": {
+            "vm_hwm_kb": 193368,
+            "vm_rss_kb": 129892
+          },
+          "semantic_assembly_ms": 0.000762
+        }
+      ],
+      "dataset": {
+        "documents": 10,
+        "fingerprint": "fnv1a64:dd64e2f0d30418a6",
+        "id": "larkspur-works-docs-v1",
+        "source_bytes": 28325,
+        "source_timings": {
+          "content_hash_ms": 0.036673000000000004,
+          "discovery_ms": 0.208323,
+          "fingerprint_ms": 0.032205,
+          "normalize_ms": 0.536125,
+          "read_ms": 0.064985,
+          "total_ms": 0.919919
+        }
+      },
+      "model": {
+        "dimensions": 384,
+        "id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      },
+      "model_load_ms": 105.93225100000001,
+      "package_version": "0.1.0",
+      "platform": "linux-x86_64",
+      "process_elapsed_ms": 6852.36213,
+      "source_load_ms": 0.919919,
+      "tool": "profile_chunking"
+    },
+    "private": {
+      "available_parallelism": 12,
+      "chunk_only": true,
+      "configurations": [
+        {
+          "chunking": {
+            "assembly_ms": 3.385881999999992,
+            "chunks": 16612,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 16608,
+            "line_starts_ms": 4.575362999999987,
+            "overlap_ms": 0.0,
+            "pack_ms": 0.0,
+            "parse_ms": 48.01975900000001,
+            "pieces": 0,
+            "profile_total_ms": 11549.018504000003,
+            "sections": 0,
+            "span_generation_ms": 6889.026768000006,
+            "tokenization_ms": 6761.203676000016,
+            "tokenized_bytes": 18371838,
+            "tokenizer_calls": 34376,
+            "wall_ms": 11563.318235
+          },
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "documents_chunked": 1126,
+          "id": "fixed-128-0",
+          "passage_tokens": 1755206,
+          "passages": 16612,
+          "peak_rss_kb": {
+            "vm_hwm_kb": 536320,
+            "vm_rss_kb": 185996
+          }
+        },
+        {
+          "chunking": {
+            "assembly_ms": 5.0053120000000035,
+            "chunks": 19369,
+            "fits_bytes": 219719187,
+            "fits_checks": 24533,
+            "heading_path_clones": 19369,
+            "line_starts_ms": 4.605504999999999,
+            "overlap_ms": 0.2328659999999996,
+            "pack_ms": 240377.4324639999,
+            "parse_ms": 54.26078200000003,
+            "pieces": 11863,
+            "profile_total_ms": 246273.9233689998,
+            "sections": 6699,
+            "span_generation_ms": 0.0,
+            "tokenization_ms": 236265.5864099991,
+            "tokenized_bytes": 666894938,
+            "tokenizer_calls": 98849,
+            "wall_ms": 246290.03006299998
+          },
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "documents_chunked": 1126,
+          "id": "heading-128-0",
+          "passage_tokens": 1751764,
+          "passages": 19369,
+          "peak_rss_kb": {
+            "vm_hwm_kb": 536320,
+            "vm_rss_kb": 185996
+          }
+        }
+      ],
+      "dataset": {
+        "documents": 1126,
+        "fingerprint": "fnv1a64:d736354b34b292e5",
+        "id": "forgelogicworks-docs",
+        "source_bytes": 6120020,
+        "source_timings": {
+          "content_hash_ms": 5.769736999999992,
+          "discovery_ms": 9.711822,
+          "fingerprint_ms": 5.827874,
+          "normalize_ms": 96.97919199999998,
+          "read_ms": 7.926563999999996,
+          "total_ms": 127.086541
+        }
+      },
+      "model": {
+        "dimensions": 384,
+        "id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      },
+      "model_load_ms": 107.774688,
+      "package_version": "0.1.0",
+      "platform": "linux-x86_64",
+      "process_elapsed_ms": 258118.91386600002,
+      "source_load_ms": 127.086541,
+      "tool": "profile_chunking"
+    }
+  },
+  "identified_performance_bottlenecks": [
+    "The Phase 11 heading-aware path repeatedly tokenized section prefixes for fit checks, retokenized each completed window to count tokens, and tokenized oversized pieces from their starts.",
+    "On the private collection the baseline heading run tokenized 666,894,938 bytes through 98,849 tokenizer calls and performed 24,533 fits checks (219,719,187 fit-check bytes), versus 18,371,838 bytes and 34,376 calls for the fixed reference. Heading took 246.29 s versus 11.56 s for fixed, about 21.3x.",
+    "The old fits helper encoded both no-special and with-special versions, doubling tokenizer work. The final window count and many fit attempts were redundant.",
+    "The public full pipeline is embedding-dominated, so its heading-chunking improvement is visible in chunking-only work but does not produce a reliable full-pipeline speedup.",
+    "Directory source fingerprinting and cache validation are linear in source and cache size; on the private tree they were small relative to embedding on a cold build but material on a warm start."
+  ],
+  "optimization_results": {
+    "heading_chunking": {
+      "public_profile": {
+        "baseline": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "passages": 69,
+          "wall_ms": 96.058717,
+          "tokenized_bytes": 163336,
+          "tokenizer_calls": 369,
+          "fits_checks": 115,
+          "fits_bytes": 53215,
+          "sections": 45,
+          "pieces": 91
+        },
+        "optimized": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "passages": 69,
+          "wall_ms": 65.798936,
+          "tokenized_bytes": 46550,
+          "tokenizer_calls": 75,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 45,
+          "pieces": 91
+        },
+        "heading_speedup": 1.4599,
+        "fixed_baseline": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "passages": 57,
+          "wall_ms": 57.737908,
+          "tokenized_bytes": 84975,
+          "tokenizer_calls": 124,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 0,
+          "pieces": 0
+        },
+        "fixed_optimized": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "passages": 57,
+          "wall_ms": 58.378445,
+          "tokenized_bytes": 84975,
+          "tokenizer_calls": 124,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 0,
+          "pieces": 0
+        },
+        "fixed_note": "The fixed path is unchanged; its wall-time difference is run variance.",
+        "full_pipeline_baseline_ms": 3747.4113770000004,
+        "full_pipeline_optimized_ms": 3818.906465,
+        "full_pipeline_note": "The public full pipeline is embedding-dominated; no public full-pipeline speedup is claimed."
+      },
+      "private_profile": {
+        "baseline": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "passages": 19369,
+          "wall_ms": 246290.03006299998,
+          "tokenized_bytes": 666894938,
+          "tokenizer_calls": 98849,
+          "fits_checks": 24533,
+          "fits_bytes": 219719187,
+          "sections": 6699,
+          "pieces": 11863
+        },
+        "optimized": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "passages": 19369,
+          "wall_ms": 16148.885065999999,
+          "tokenized_bytes": 33611647,
+          "tokenizer_calls": 52771,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 6699,
+          "pieces": 11863
+        },
+        "heading_speedup": 15.2512,
+        "fixed_baseline": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "passages": 16612,
+          "wall_ms": 11563.318235,
+          "tokenized_bytes": 18371838,
+          "tokenizer_calls": 34376,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 0,
+          "pieces": 0
+        },
+        "fixed_optimized": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "passages": 16612,
+          "wall_ms": 11052.971761,
+          "tokenized_bytes": 18371838,
+          "tokenizer_calls": 34376,
+          "fits_checks": 0,
+          "fits_bytes": 0,
+          "sections": 0,
+          "pieces": 0
+        },
+        "fixed_note": "The fixed path is unchanged; the baseline and post-optimization digests match."
+      },
+      "public_harness_current": {
+        "heading": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "heading"
+          },
+          "id": "heading-128-0-optimized",
+          "passages": 69,
+          "profile": {
+            "assembly_ms": 0.023534,
+            "chunks": 69,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 69,
+            "line_starts_ms": 0.028384999999999997,
+            "overlap_ms": 0.001325,
+            "pack_ms": 14.575959999999998,
+            "parse_ms": 0.320156,
+            "pieces": 91,
+            "sections": 45,
+            "span_generation_ms": 0.0,
+            "tokenization_ms": 14.312638,
+            "tokenized_bytes": 46550,
+            "tokenizer_calls": 75,
+            "total_ms": 51.060751999999994
+          },
+          "wall_ms": 51.102351999999996
+        },
+        "fixed": {
+          "configuration": {
+            "max_tokens": 128,
+            "overlap": 0,
+            "strategy": "fixed"
+          },
+          "id": "fixed-128-0-reference",
+          "passages": 57,
+          "profile": {
+            "assembly_ms": 0.010370999999999998,
+            "chunks": 57,
+            "fits_bytes": 0,
+            "fits_checks": 0,
+            "heading_path_clones": 57,
+            "line_starts_ms": 0.028617999999999998,
+            "overlap_ms": 0.0,
+            "pack_ms": 0.0,
+            "parse_ms": 0.26530099999999995,
+            "pieces": 0,
+            "sections": 0,
+            "span_generation_ms": 25.941665999999998,
+            "tokenization_ms": 25.502931999999998,
+            "tokenized_bytes": 84975,
+            "tokenizer_calls": 124,
+            "total_ms": 60.659929
+          },
+          "wall_ms": 60.689848999999995
+        }
+      },
+      "private_chunk_digests": {
+        "heading_baseline": "eb39356f82980b792f647498a010c7c0c45a4e819b621ff50fd7e0d5a647cba0",
+        "heading_optimized": "eb39356f82980b792f647498a010c7c0c45a4e819b621ff50fd7e0d5a647cba0",
+        "fixed_baseline": "ec68028896e315e1743d6f1f9a2b50089d9c75f93f0eeaaf2c33b5b66071b36d",
+        "fixed_optimized": "ec68028896e315e1743d6f1f9a2b50089d9c75f93f0eeaaf2c33b5b66071b36d"
+      },
+      "public_snapshot": {
+        "fixture": "backend/tests/fixtures/phase11-chunking-snapshot.json",
+        "test": "backend/tests/chunking_parity.rs",
+        "result": "byte-equivalent for all five configurations"
+      }
+    },
+    "optimized_profiles": {
+      "public": {
+        "available_parallelism": 12,
+        "chunk_only": false,
+        "configurations": [
+          {
+            "bm25_ms": 5.1482,
+            "bm25_vocabulary": 965,
+            "chunking": {
+              "assembly_ms": 0.010764000000000001,
+              "chunks": 57,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 57,
+              "line_starts_ms": 0.026607999999999996,
+              "overlap_ms": 0.0,
+              "pack_ms": 0.0,
+              "parse_ms": 0.26723199999999997,
+              "pieces": 0,
+              "profile_total_ms": 58.324618,
+              "sections": 0,
+              "span_generation_ms": 25.203643999999997,
+              "tokenization_ms": 24.872857,
+              "tokenized_bytes": 84975,
+              "tokenizer_calls": 124,
+              "wall_ms": 58.378445
+            },
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "fixed"
+            },
+            "documents_chunked": 10,
+            "embedding_ms": 3299.042169,
+            "estimated_total_from_process_start_ms": 3472.032308,
+            "hybrid_ms": 0.986473,
+            "id": "fixed-128-0",
+            "passage_tokens": 5780,
+            "passages": 57,
+            "peak_rss_kb": {
+              "vm_hwm_kb": 193864,
+              "vm_rss_kb": 122852
+            },
+            "semantic_assembly_ms": 0.0018750000000000001
+          },
+          {
+            "bm25_ms": 1.996496,
+            "bm25_vocabulary": 960,
+            "chunking": {
+              "assembly_ms": 0.019764,
+              "chunks": 69,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 69,
+              "line_starts_ms": 0.03564199999999999,
+              "overlap_ms": 0.0018,
+              "pack_ms": 19.897461000000003,
+              "parse_ms": 0.408553,
+              "pieces": 91,
+              "profile_total_ms": 65.679706,
+              "sections": 45,
+              "span_generation_ms": 0.0,
+              "tokenization_ms": 19.552677,
+              "tokenized_bytes": 46550,
+              "tokenizer_calls": 75,
+              "wall_ms": 65.798936
+            },
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "heading"
+            },
+            "documents_chunked": 10,
+            "embedding_ms": 3642.25185,
+            "estimated_total_from_process_start_ms": 3818.906465,
+            "hybrid_ms": 0.383528,
+            "id": "heading-128-0",
+            "passage_tokens": 5731,
+            "passages": 69,
+            "peak_rss_kb": {
+              "vm_hwm_kb": 193864,
+              "vm_rss_kb": 130552
+            },
+            "semantic_assembly_ms": 0.000509
+          }
+        ],
+        "dataset": {
+          "documents": 10,
+          "fingerprint": "sha256:e1314ab68ca09041f93a236c0f4bdee802d2b87c09b59c7174a2ebaf3bd9d05c",
+          "id": "larkspur-works-docs-v1",
+          "source_bytes": 28325,
+          "source_timings": {
+            "content_hash_ms": 0.034166999999999996,
+            "discovery_ms": 0.227283,
+            "fingerprint_ms": 0.14026,
+            "normalize_ms": 0.616172,
+            "read_ms": 0.072912,
+            "total_ms": 1.142084
+          }
+        },
+        "model": {
+          "dimensions": 384,
+          "id": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+        },
+        "model_load_ms": 107.33306200000001,
+        "package_version": "0.1.0",
+        "platform": "linux-x86_64",
+        "process_elapsed_ms": 7190.420677,
+        "source_load_ms": 1.142084,
+        "tool": "profile_chunking"
+      },
+      "private": {
+        "available_parallelism": 12,
+        "chunk_only": true,
+        "configurations": [
+          {
+            "chunking": {
+              "assembly_ms": 3.567596000000012,
+              "chunks": 16612,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 16608,
+              "line_starts_ms": 4.625284000000004,
+              "overlap_ms": 0.0,
+              "pack_ms": 0.0,
+              "parse_ms": 45.04827900000003,
+              "pieces": 0,
+              "profile_total_ms": 11040.504818999996,
+              "sections": 0,
+              "span_generation_ms": 6716.611884000001,
+              "tokenization_ms": 6594.958325000001,
+              "tokenized_bytes": 18371838,
+              "tokenizer_calls": 34376,
+              "wall_ms": 11052.971761
+            },
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "fixed"
+            },
+            "documents_chunked": 1126,
+            "id": "fixed-128-0",
+            "passage_tokens": 1755206,
+            "passages": 16612,
+            "peak_rss_kb": {
+              "vm_hwm_kb": 533808,
+              "vm_rss_kb": 186172
+            }
+          },
+          {
+            "chunking": {
+              "assembly_ms": 4.562334000000013,
+              "chunks": 19369,
+              "fits_bytes": 0,
+              "fits_checks": 0,
+              "heading_path_clones": 19369,
+              "line_starts_ms": 4.643973000000002,
+              "overlap_ms": 0.2545180000000001,
+              "pack_ms": 11316.929444999972,
+              "parse_ms": 51.367249,
+              "pieces": 11863,
+              "profile_total_ms": 16135.803891000032,
+              "sections": 6699,
+              "span_generation_ms": 0.0,
+              "tokenization_ms": 11114.355950999994,
+              "tokenized_bytes": 33611647,
+              "tokenizer_calls": 52771,
+              "wall_ms": 16148.885065999999
+            },
+            "configuration": {
+              "max_tokens": 128,
+              "overlap": 0,
+              "strategy": "heading"
+            },
+            "documents_chunked": 1126,
+            "id": "heading-128-0",
+            "passage_tokens": 1751764,
+            "passages": 19369,
+            "peak_rss_kb": {
+              "vm_hwm_kb": 533808,
+              "vm_rss_kb": 186172
+            }
+          }
+        ],
+        "dataset": {
+          "documents": 1126,
+          "fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+          "id": "forgelogicworks-docs",
+          "source_bytes": 6120020,
+          "source_timings": {
+            "content_hash_ms": 5.758669999999996,
+            "discovery_ms": 10.004964999999999,
+            "fingerprint_ms": 23.388091,
+            "normalize_ms": 99.545078,
+            "read_ms": 7.513503999999998,
+            "total_ms": 146.992545
+          }
+        },
+        "model": {
+          "dimensions": 384,
+          "id": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+        },
+        "model_load_ms": 103.265074,
+        "package_version": "0.1.0",
+        "platform": "linux-x86_64",
+        "process_elapsed_ms": 27482.133044000002,
+        "source_load_ms": 146.992545,
+        "tool": "profile_chunking"
+      }
+    }
+  },
+  "index_validation": {
+    "public": {
+      "cache_load": {
+        "decode_ms": 2.3934379999999997,
+        "file_integrity_ms": 1.754093,
+        "manifest_ms": 0.048898,
+        "pointer_ms": 0.010186,
+        "total_ms": 4.2070549999999995
+      },
+      "source_fingerprint_ms": 0.178123,
+      "source_load_ms": 1.263209,
+      "model_load_ms": 101.682322,
+      "hybrid_construction_ms": 0.34067400000000003,
+      "lifecycle_initialization_ms": 4.5477289999999995,
+      "server_lifecycle_initialization_median_ms": 8.521762999999998,
+      "validation": "valid"
+    },
+    "private": {
+      "cache_load": {
+        "decode_ms": 489.341803,
+        "file_integrity_ms": 286.700702,
+        "manifest_ms": 0.041907,
+        "pointer_ms": 0.018931,
+        "total_ms": 776.1046729999999
+      },
+      "source_fingerprint_ms": 23.32465,
+      "source_load_ms": 163.601938,
+      "model_load_ms": 95.495763,
+      "hybrid_construction_ms": 74.142681,
+      "lifecycle_initialization_ms": 850.247354,
+      "server_lifecycle_initialization_ms": 937.803119,
+      "validation": "valid"
+    },
+    "measurement_note": "Cache load times include reading, size/SHA-256 validation, JSON/BM25 parsing, binary embedding decoding and search-structure assembly. Source fingerprint and model-load times are reported separately."
+  },
+  "disk_and_memory": {
+    "public": {
+      "storage": {
+        "source_collection_bytes": 28325,
+        "documents_json_bytes": 31776,
+        "passages_json_bytes": 59184,
+        "bm25_json_bytes": 95973,
+        "embeddings_bin_bytes": 106008,
+        "manifest_json_bytes": 2199,
+        "current_json_bytes": 224,
+        "semantic_payload_bytes": 165192,
+        "semantic_payload_with_documents_bytes": 196968,
+        "metadata_bytes": 2423,
+        "total_bytes": 295364,
+        "documents": 10,
+        "passages": 69,
+        "bytes_per_document": 29536.4,
+        "bytes_per_passage": 4280.63768115942,
+        "component_definitions": {
+          "semantic_payload": "passages.json + embeddings.bin",
+          "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+          "bm25": "bm25.json",
+          "metadata": "manifest.json + current.json"
+        }
+      },
+      "search_memory": {
+        "sample": "20 repeated compare-all queries for RCV-204 after a readiness check",
+        "process_spawn_to_ready_ms": 3305,
+        "server_internal_startup_total_ms": 117.0,
+        "peak_rss_kb": 195724,
+        "resident_rss_before_queries_kb": 107772,
+        "resident_rss_after_queries_kb": 118672,
+        "query_result_hybrid_counts": {
+          "1": 1,
+          "5": 1,
+          "10": 1,
+          "20": 1
+        },
+        "identifier_found": true,
+        "os_cache_note": "This separate process used a pointer created much earlier and started after unrelated heavy work. Its process-spawn-to-ready time is not comparable to the repeated warm benchmark runs, which started immediately after their cold build. The internal startup total is 117.00 ms; the larger wall time is process/filesystem-cache effect."
+      },
+      "process_memory": {
+        "cold": {
+          "peak_rss_kb": [
+            194692,
+            195024
+          ],
+          "resident_rss_kb": [
+            126648,
+            126960
+          ]
+        },
+        "warm": {
+          "peak_rss_kb": [
+            195704,
+            195808
+          ],
+          "resident_rss_kb": [
+            107704,
+            107956
+          ]
+        }
+      }
+    },
+    "private": {
+      "storage": {
+        "source_collection_bytes": 6120020,
+        "documents_json_bytes": 6573950,
+        "passages_json_bytes": 16407178,
+        "bm25_json_bytes": 17967032,
+        "embeddings_bin_bytes": 29750808,
+        "manifest_json_bytes": 2218,
+        "current_json_bytes": 224,
+        "semantic_payload_bytes": 46157986,
+        "semantic_payload_with_documents_bytes": 52731936,
+        "metadata_bytes": 2442,
+        "total_bytes": 70701410,
+        "documents": 1126,
+        "passages": 19369,
+        "bytes_per_document": 62789.88454706927,
+        "bytes_per_passage": 3650.2354277453665,
+        "component_definitions": {
+          "semantic_payload": "passages.json + embeddings.bin",
+          "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+          "bm25": "bm25.json",
+          "metadata": "manifest.json + current.json"
+        }
+      },
+      "memory": {
+        "cold": {
+          "process_spawn_to_ready_ms": 896630,
+          "peak_rss_kb": 550452,
+          "resident_rss_at_readiness_kb": 486144,
+          "resident_rss_before_representative_queries_kb": 486180,
+          "resident_rss_after_representative_queries_kb": 494348,
+          "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; peak includes the full cold build."
+        },
+        "warm": {
+          "process_spawn_to_ready_ms": 2280,
+          "peak_rss_kb": 389352,
+          "resident_rss_at_readiness_kb": 302412,
+          "resident_rss_before_representative_queries_kb": 302448,
+          "resident_rss_after_representative_queries_kb": 314808,
+          "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; cache and model files were already present in the OS filesystem cache."
+        }
+      },
+      "query_parity_memory": {
+        "cold": {
+          "process_spawn_to_ready_ms": 896630,
+          "peak_rss_kb": 550452,
+          "resident_rss_at_readiness_kb": 486144,
+          "resident_rss_before_representative_queries_kb": 486180,
+          "resident_rss_after_representative_queries_kb": 494348,
+          "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; peak includes the full cold build."
+        },
+        "warm": {
+          "process_spawn_to_ready_ms": 2280,
+          "peak_rss_kb": 389352,
+          "resident_rss_at_readiness_kb": 302412,
+          "resident_rss_before_representative_queries_kb": 302448,
+          "resident_rss_after_representative_queries_kb": 314808,
+          "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; cache and model files were already present in the OS filesystem cache."
+        }
+      }
+    },
+    "method": "Persisted component sizes were measured from the selected generation and current.json. Memory came from /proc/<pid>/status VmHWM/VmRSS for the backend process only; Next.js, browser and OS page cache are excluded. Peak and resident were taken after readiness and before stopping the process; search samples were taken before and after representative requests.",
+    "tradeoff_note": "The cache trades disk for avoided embedding work and makes source/config validation explicit on every startup. It is not compressed, and no eviction/quota policy is implemented."
+  },
+  "retrieval_parity": {
+    "public": {
+      "snapshot": "five configurations byte-equivalent to Phase 11",
+      "fresh_loaded": "semantic, BM25, hybrid, identifier and provenance parity tests passed",
+      "cross_process_demo": "identical rankings, scores within tolerance, passage provenance and identifier outcomes",
+      "phase_9_regression": {
+        "historical_artifact": "benchmarks/chapter-09-comparison.json",
+        "command": "cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example benchmark_hybrid -- /tmp/phase12-regression-phase9.json",
+        "timing_fields_removed": [
+          "setup_ms",
+          "latency_ms"
+        ],
+        "non_timing_equal": true,
+        "difference_count": 0,
+        "raw": "benchmarks/chapter-12-raw/regression-phase9.json"
+      },
+      "phase_11_regression": {
+        "historical_artifact": "benchmarks/chapter-11-chunking.json",
+        "command": "cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example evaluate_chunking -- /tmp/phase12-regression-phase11.json",
+        "timing_fields_removed": [
+          "corpus_load_ms",
+          "model_load_ms",
+          "index_build_ms",
+          "latency_ms"
+        ],
+        "non_timing_equal": false,
+        "difference_count": 5,
+        "differences": [
+          {
+            "field": "configurations[0].semantic_index_json_bytes",
+            "historical": 322744,
+            "rerun": 322791
+          },
+          {
+            "field": "configurations[1].semantic_index_json_bytes",
+            "historical": 400051,
+            "rerun": 400098
+          },
+          {
+            "field": "configurations[2].semantic_index_json_bytes",
+            "historical": 384640,
+            "rerun": 384687
+          },
+          {
+            "field": "configurations[3].semantic_index_json_bytes",
+            "historical": 407527,
+            "rerun": 407574
+          },
+          {
+            "field": "configurations[4].semantic_index_json_bytes",
+            "historical": 276944,
+            "rerun": 276991
+          }
+        ],
+        "explanation": "The Source fingerprint string in the serialized semantic index changed from 24-character fnv1a64:<16 hex> to 71-character sha256:<64 hex>; 47 bytes are added per configuration. Retrieval metrics, rankings, passage counts, passage payloads, BM25 bytes and query results are unchanged.",
+        "raw": "benchmarks/chapter-12-raw/regression-phase11.json"
+      }
+    },
+    "private": {
+      "cold_warm_aggregate_equal": true,
+      "aggregate": {
+        "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+        "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+      },
+      "queries_compared": 6,
+      "all_query_ranking_and_score_signatures_equal": true,
+      "provenance_checked": 6,
+      "provenance_passed": 6,
+      "identifier_checks_equal": true,
+      "identifier_checks": {
+        "CAL-002": {
+          "found": false,
+          "hybrid_returned": 0,
+          "mode": "identifier_only",
+          "ranking_signature_sha256": "1ffcae4326f7b08d31200d0a7c34ed6edbd797c74d675ba3d1b01064503a20f1",
+          "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
+          "semantic_returned": 5
+        },
+        "RR-P0-01": {
+          "found": true,
+          "hybrid_returned": 3,
+          "mode": "identifier_only",
+          "ranking_signature_sha256": "25ccd1bd09f5c32beb72904bc013be92eabbdf06d8a9c52bf1926cf392c5bee3",
+          "score_signature_sha256": "06f68b7654024dd690f2f47e1d9f78cda586820468dd2f5c9b18b83a449c64f0",
+          "semantic_returned": 5
+        }
+      },
+      "absolute_path_violations": [],
+      "phase11_top_result_comparison": {
+        "top_relative_path_matches": 6,
+        "top_section_heading_matches": 5,
+        "queries_checked": 6,
+        "per_query": [
+          {
+            "label": "Q1",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": true,
+            "hybrid_top_five_count": 5
+          },
+          {
+            "label": "Q2",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": true,
+            "hybrid_top_five_count": 5
+          },
+          {
+            "label": "Q3",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": true,
+            "hybrid_top_five_count": 5
+          },
+          {
+            "label": "Q4",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": false,
+            "hybrid_top_five_count": 5
+          },
+          {
+            "label": "Q5",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": true,
+            "hybrid_top_five_count": 5
+          },
+          {
+            "label": "Q6",
+            "top_relative_path_matches_phase11": true,
+            "top_section_heading_matches_phase11": true,
+            "hybrid_top_five_count": 5
+          }
+        ],
+        "note": "Expected top sources and section headings were read from the historical Phase 11 acceptance record. No private source text or paths are included in this artifact. All six top source paths matched. Five section headings matched exactly; the sixth was the same top source and section with an additional parenthetical qualifier present in the current metadata but omitted from the historical prose table. Chunk digest parity and cold/warm query parity are recorded separately."
+      },
+      "privacy_note": "Query texts, result passage text, source filenames and absolute source paths are not included. Signatures are SHA-256 digests over normalized results; provenance booleans are checks, not content."
+    }
+  },
+  "private_real_world_acceptance": {
+    "collection": "forgelogicworks-docs",
+    "source_tree_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
+    "source_tree_last_commit": "2026-12-11T15:53:42-05:00",
+    "source_tree_clean": true,
+    "phase_11_counts": "1126 documents / 19369 heading-128/0 passages; tree revision bac9970",
+    "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "document_count": 1126,
+    "passage_count": 19369,
+    "chunking": "heading / 128 tokens / 0 overlap",
+    "cold": {
+      "process_spawn_to_ready_ms": 896630,
+      "startup_total_ms": 896604.48,
+      "source_ms": 167.31,
+      "model_load_ms": 101.64,
+      "index_initialization_ms": 896327.9914600002,
+      "lifecycle": {
+        "build_timestamp_unix_ms": 1797350431937,
+        "compatibility": "missing",
+        "disk_footprint_bytes": 70701410,
+        "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+        "initialization_mode": "built",
+        "initialization_ms": 896327.9914600002,
+        "validation": "valid"
+      }
+    },
+    "warm": {
+      "process_spawn_to_ready_ms": 2280,
+      "startup_total_ms": 1203.91,
+      "source_ms": 158.77,
+      "model_load_ms": 98.89,
+      "index_initialization_ms": 937.803119,
+      "lifecycle": {
+        "build_timestamp_unix_ms": 1797350431937,
+        "compatibility": "compatible",
+        "disk_footprint_bytes": 70701410,
+        "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+        "initialization_mode": "loaded",
+        "initialization_ms": 937.803119,
+        "validation": "valid"
+      }
+    },
+    "source_load_probe": {
+      "content_hash_ms": 5.740898000000014,
+      "discovery_ms": 9.461839999999999,
+      "fingerprint_ms": 23.32465,
+      "normalize_ms": 116.99681299999982,
+      "read_ms": 7.282869999999988,
+      "total_ms": 163.601938
+    },
+    "cache_load_probe": {
+      "decode_ms": 489.341803,
+      "file_integrity_ms": 286.700702,
+      "manifest_ms": 0.041907,
+      "pointer_ms": 0.018931,
+      "total_ms": 776.1046729999999
+    },
+    "memory": {
+      "cold": {
+        "process_spawn_to_ready_ms": 896630,
+        "peak_rss_kb": 550452,
+        "resident_rss_at_readiness_kb": 486144,
+        "resident_rss_before_representative_queries_kb": 486180,
+        "resident_rss_after_representative_queries_kb": 494348,
+        "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; peak includes the full cold build."
+      },
+      "warm": {
+        "process_spawn_to_ready_ms": 2280,
+        "peak_rss_kb": 389352,
+        "resident_rss_at_readiness_kb": 302412,
+        "resident_rss_before_representative_queries_kb": 302448,
+        "resident_rss_after_representative_queries_kb": 314808,
+        "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; cache and model files were already present in the OS filesystem cache."
+      }
+    },
+    "storage": {
+      "source_collection_bytes": 6120020,
+      "documents_json_bytes": 6573950,
+      "passages_json_bytes": 16407178,
+      "bm25_json_bytes": 17967032,
+      "embeddings_bin_bytes": 29750808,
+      "manifest_json_bytes": 2218,
+      "current_json_bytes": 224,
+      "semantic_payload_bytes": 46157986,
+      "semantic_payload_with_documents_bytes": 52731936,
+      "metadata_bytes": 2442,
+      "total_bytes": 70701410,
+      "documents": 1126,
+      "passages": 19369,
+      "bytes_per_document": 62789.88454706927,
+      "bytes_per_passage": 3650.2354277453665,
+      "component_definitions": {
+        "semantic_payload": "passages.json + embeddings.bin",
+        "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+        "bm25": "bm25.json",
+        "metadata": "manifest.json + current.json"
+      }
+    },
+    "query_parity": {
+      "cold_aggregate": {
+        "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+        "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+      },
+      "warm_aggregate": {
+        "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+        "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+      },
+      "aggregate_equal": true,
+      "per_query": [
+        {
+          "label": "Q1",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        },
+        {
+          "label": "Q2",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        },
+        {
+          "label": "Q3",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        },
+        {
+          "label": "Q4",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        },
+        {
+          "label": "Q5",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        },
+        {
+          "label": "Q6",
+          "semantic_count": 5,
+          "bm25_count": 5,
+          "hybrid_count": 5,
+          "identifier_mode": "none",
+          "identifier_found": null,
+          "ranking_signature_equal": true,
+          "score_signature_equal": true,
+          "provenance": {
+            "checked": true,
+            "checks": {
+              "document_id": true,
+              "line_bounds": true,
+              "passage_substring": true,
+              "relative_path": true
+            },
+            "method": "hybrid",
+            "ok": true
+          }
+        }
+      ],
+      "provenance_checked": 6,
+      "provenance_passed": 6,
+      "identifier_checks_equal": true,
+      "identifier_checks": {
+        "CAL-002": {
+          "found": false,
+          "hybrid_returned": 0,
+          "mode": "identifier_only",
+          "ranking_signature_sha256": "1ffcae4326f7b08d31200d0a7c34ed6edbd797c74d675ba3d1b01064503a20f1",
+          "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
+          "semantic_returned": 5
+        },
+        "RR-P0-01": {
+          "found": true,
+          "hybrid_returned": 3,
+          "mode": "identifier_only",
+          "ranking_signature_sha256": "25ccd1bd09f5c32beb72904bc013be92eabbdf06d8a9c52bf1926cf392c5bee3",
+          "score_signature_sha256": "06f68b7654024dd690f2f47e1d9f78cda586820468dd2f5c9b18b83a449c64f0",
+          "semantic_returned": 5
+        }
+      },
+      "absolute_path_violations": [],
+      "privacy_note": "Query texts, result passage text, source filenames and absolute source paths are not included. Signatures are SHA-256 digests over normalized results; provenance booleans are checks, not content."
+    }
+  },
+  "regression_checks": {
+    "phase_9": {
+      "historical_artifact": "benchmarks/chapter-09-comparison.json",
+      "command": "cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example benchmark_hybrid -- /tmp/phase12-regression-phase9.json",
+      "timing_fields_removed": [
+        "setup_ms",
+        "latency_ms"
+      ],
+      "non_timing_equal": true,
+      "difference_count": 0,
+      "raw": "benchmarks/chapter-12-raw/regression-phase9.json"
+    },
+    "phase_11": {
+      "historical_artifact": "benchmarks/chapter-11-chunking.json",
+      "command": "cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example evaluate_chunking -- /tmp/phase12-regression-phase11.json",
+      "timing_fields_removed": [
+        "corpus_load_ms",
+        "model_load_ms",
+        "index_build_ms",
+        "latency_ms"
+      ],
+      "non_timing_equal": false,
+      "difference_count": 5,
+      "differences": [
+        {
+          "field": "configurations[0].semantic_index_json_bytes",
+          "historical": 322744,
+          "rerun": 322791
+        },
+        {
+          "field": "configurations[1].semantic_index_json_bytes",
+          "historical": 400051,
+          "rerun": 400098
+        },
+        {
+          "field": "configurations[2].semantic_index_json_bytes",
+          "historical": 384640,
+          "rerun": 384687
+        },
+        {
+          "field": "configurations[3].semantic_index_json_bytes",
+          "historical": 407527,
+          "rerun": 407574
+        },
+        {
+          "field": "configurations[4].semantic_index_json_bytes",
+          "historical": 276944,
+          "rerun": 276991
+        }
+      ],
+      "explanation": "The Source fingerprint string in the serialized semantic index changed from 24-character fnv1a64:<16 hex> to 71-character sha256:<64 hex>; 47 bytes are added per configuration. Retrieval metrics, rankings, passage counts, passage payloads, BM25 bytes and query results are unchanged.",
+      "raw": "benchmarks/chapter-12-raw/regression-phase11.json"
+    }
+  },
+  "verification": {
+    "rust": {
+      "tests_passed": 58,
+      "fmt_check": "passed",
+      "clippy": "passed with -D warnings",
+      "new_targets": {
+        "fingerprint": 4,
+        "persistence": 11,
+        "chunking_parity": 1
+      }
+    },
+    "frontend": {
+      "typecheck": "passed",
+      "lint": "passed",
+      "production_build": "passed",
+      "fixture_unit_tests_passed": 11,
+      "integration_tests_passed": 2,
+      "integration_artifact_note": "The integration suite regenerated tracked screenshots and benchmarks/chapter-08-observations.json; those historical files were restored after the run."
+    },
+    "public_demo": "persistence_demo completed build, cache-only reload, query comparison, stale detection, cache-only refusal and rebuild",
+    "cli": "index inspect, index rebuild and index remove verified against temporary caches",
+    "normal_application": {
+      "backend": "127.0.0.1:8080",
+      "frontend": "127.0.0.1:3000",
+      "documents": 48,
+      "passages": 48,
+      "chunking": "fixed 128/16",
+      "status": "restored and browser-checked"
+    },
+    "clean_git_public_run": true
+  },
+  "known_limitations": [
+    "One complete bundle per compatibility identity; partial semantic-only or BM25-only reuse is not implemented.",
+    "No incremental document-level indexing; any source change creates a complete new generation.",
+    "No filesystem watcher; a running process does not observe source or pointer changes until restart.",
+    "No cache eviction or cross-dataset quota policy.",
+    "Builders are locked but readers are not leased; a concurrent startup can fail validation after generation cleanup and retry under auto.",
+    "Windows pointer replacement is weaker than Unix and a crash can require a rebuild.",
+    "The cache contains source text and embeddings; filesystem permissions are the access-control boundary.",
+    "No cross-version migration; format changes create new identities and old caches require explicit inspection/removal.",
+    "The public benchmark is a 10-document fictional collection and one CPU/model; it is not a general performance or relevance claim.",
+    "The private acceptance is unlabeled and single-session; no private content or relative filenames are published.",
+    "The heading fast path is tokenizer-aware with guarded fallbacks; other tokenizers are untested.",
+    "The public full pipeline is embedding-dominated; the chunking improvement does not imply a public full-pipeline speedup.",
+    "No parent-heading embedding enrichment, tail balancing, reranking or fusion changes."
+  ],
+  "raw_measurements": {
+    "clean_public_harness": "benchmarks/chapter-12-raw/evaluate-persistence-public.json",
+    "baseline_public_profile": "benchmarks/chapter-12-raw/baseline-public-profile.json",
+    "baseline_private_profile": "benchmarks/chapter-12-raw/baseline-private-chunking-profile.json",
+    "optimized_public_profile": "benchmarks/chapter-12-raw/optimized-public-profile.json",
+    "optimized_private_profile": "benchmarks/chapter-12-raw/optimized-private-chunking-profile.json",
+    "phase9_regression": "benchmarks/chapter-12-raw/regression-phase9.json",
+    "phase11_regression": "benchmarks/chapter-12-raw/regression-phase11.json",
+    "public_storage": "benchmarks/chapter-12-raw/public-storage.json",
+    "public_search_memory": "benchmarks/chapter-12-raw/public-search-memory.json",
+    "private_acceptance": "benchmarks/chapter-12-raw/private-acceptance-summary.json",
+    "private_query_summaries": [
+      "benchmarks/chapter-12-raw/private-query-cold.json",
+      "benchmarks/chapter-12-raw/private-query-warm.json"
+    ],
+    "private_info": [
+      "benchmarks/chapter-12-raw/private-info-cold.json",
+      "benchmarks/chapter-12-raw/private-info-warm.json"
+    ],
+    "private_cache_probe": "benchmarks/chapter-12-raw/private-cache-probe.json",
+    "private_startup": [
+      "benchmarks/chapter-12-raw/private-startup-cold.txt",
+      "benchmarks/chapter-12-raw/private-startup-warm.txt"
+    ],
+    "private_memory": "benchmarks/chapter-12-raw/private-memory.json",
+    "private_storage": "benchmarks/chapter-12-raw/private-storage.json",
+    "private_phase11_comparison": "benchmarks/chapter-12-raw/private-phase11-top-result-comparison.json",
+    "raw_index": "benchmarks/chapter-12-raw/README.md"
+  },
+  "notes": [
+    "The public harness records the clean implementation commit bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85 with git_worktree_dirty=false.",
+    "The public profile, public search-memory, public storage, Phase 9/11 regression and private acceptance measurements were collected during final verification on the same working-tree code before the implementation commit; no source-code changes occurred between those measurements and the commit. The clean public harness above is the post-commit reproducibility run.",
+    "The private acceptance used a read-only source tree at bac997027986a01f29fbb6df451dfb25d3fb3c8a with no uncommitted changes and an external temporary cache that was not committed.",
+    "The source tree revision and dataset name are included; private document text, filenames, relative paths, absolute source paths and query text are not included.",
+    "No Phase 9, Phase 10 or Phase 11 historical artifact was overwritten."
+  ]
+}

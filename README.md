@@ -191,6 +191,15 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The demonstration builds, persists, restarts in `cache-only` mode, compares query results, modifies a copied document, detects the stale cache, demonstrates the cache-only refusal and rebuilds. The harness measures cold and warm server readiness, stale and corrupt startup behavior, library stages, memory, disk footprint and current heading/fixed chunking. Its committed evidence is [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json), with raw baseline and parity files in [benchmarks/chapter-12-raw/](benchmarks/chapter-12-raw/); the design, validation, format and limitations are in [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md).
 
+The before/after chunking performance profile is reproducible with:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example profile_chunking > /tmp/chapter-12-profile.json
+```
+
+It records tokenizer work, fits checks, passage counts, embedding and construction times and peak memory for fixed 128/0 and heading 128/0. The same [Phase 12 guide](docs/12-persistent-directory-indexes-and-performance.md) documents the chunking-only and digest-parity commands.
+
 ## What you will learn
 
 - Navigate the Hugging Face Hub and understand model cards, licenses, revisions, tokenizers, and model weights.

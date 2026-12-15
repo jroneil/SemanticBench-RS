@@ -1083,6 +1083,27 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The command validates the labels in `datasets/chunking/queries.json`, builds in-memory semantic/BM25/hybrid indexes for each of the five chunking configurations, and writes `benchmarks/chapter-11-chunking.json`. It records document-level and passage-level recall/MRR, identifier behavior, duplicate documents in the top five, passage counts and sizes, index build time, estimated index payload and repeated warm latency. See [the Phase 11 guide](11-heading-aware-chunking.md) for the design, results and recommended heading-aware 128/0 configuration.
 
+### Chunking performance profiling
+
+Requires the cached model and the public `datasets/chunking/docs` collection; it does not need generated indexes or a server. Run from the repository root so the default relative source path resolves:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example profile_chunking > /tmp/chapter-12-profile.json
+```
+
+The output is JSON for fixed 128/0 and heading 128/0. Each configuration records source and model loading, chunking wall time and tokenizer counters, passage count and total passage tokens, embedding time, semantic/BM25/hybrid construction, total estimated process work and peak RSS. The command does not modify the source. For chunking-only measurement with a read-only tree, use a placeholder root and the documented private dataset name:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example profile_chunking -- --root /path/to/private/docs \
+  --dataset forgelogicworks-docs --chunk-only
+```
+
+The output contains no source path. `--chunk-only` omits embedding and index construction. For aggregate digest parity, the `chunking_hashes` example accepts the same `--root`, `--dataset`, `--strategy`, `--tokens` and `--overlap` options. Both examples need the model; neither needs a running backend. See [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the measured results and source-digest comparison.
+
 ### Persistence demonstration
 
 Requires the cached model and public `datasets/chunking/docs`; it does not require ForgeLogicWorks or a running server. Build the server-independent example with the release profile:
@@ -1131,6 +1152,8 @@ The harness measures repeated cold and warm process readiness, stale and corrupt
 | `--test startup` | Yes | Yes (demo acceptance) | No (spawns the binary) | No |
 | `benchmark_hybrid` example | Yes | Yes | No | No |
 | `evaluate_chunking` example | Yes | No (builds a small labeled collection in memory) | No | No |
+| `profile_chunking` example | Yes | No (public docs or supplied root) | No | No |
+| `chunking_hashes` example | Yes | No (public docs or supplied root) | No | No |
 | `persistence_demo` example | Yes | No (uses public docs and temporary cache) | No | No |
 | `evaluate_persistence` example | Yes | No (spawns its own directory-mode servers) | No (spawns the binary) | No |
 | Full `cargo test` | Yes | Yes | No (startup tests spawn the binary) | No |
@@ -1534,7 +1557,7 @@ Phase 12 verification on 2026-12-15 included:
 - Running the complete Rust suite (**58 tests**), `cargo fmt --check` and Clippy with `-D warnings`; all passed. The new targets are fingerprint (4), persistence (11) and chunking parity (1).
 - Running frontend typecheck, lint and production build; all passed. The fixture/unit suite passed 11 tests and the real-backend integration suite passed 2 tests against a fresh backend on 18080 and Next.js on 13000. The integration-generated screenshots and `benchmarks/chapter-08-observations.json` were compared with the historical files and restored.
 - Running `persistence_demo`: it built a copied public collection, reloaded the persisted index in a separate `cache-only` child, matched semantic/BM25/hybrid rankings, scores within tolerance, provenance and identifier outcomes, modified a copied document, detected the stale source fingerprint, refused to build in `cache-only` mode and rebuilt with `auto`.
-- Running `evaluate_persistence` over the public collection: 3 cold and 5 warm server starts. The process-spawn-to-ready medians were **3,683.49 ms** cold and **152.75 ms** warm (about 24×); the stale/corrupt `cache-only` runs failed and their `auto` replacements succeeded. The public index footprint was 295,364 bytes. The harness does not drop OS page cache, so these are application-cold/index-cold and cache-warm measurements; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the filesystem-cache caveat.
+- Running `evaluate_persistence` over the public collection: 3 cold and 5 warm server starts. The process-spawn-to-ready medians were **3,818.99 ms** cold and **152.79 ms** warm (about 25×); the stale/corrupt `cache-only` runs failed and their `auto` replacements succeeded. The public index footprint was 295,364 bytes. The harness does not drop OS page cache, so these are application-cold/index-cold and cache-warm measurements; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the filesystem-cache caveat.
 - Comparing the rerun Phase 9 synthetic benchmark with its committed artifact after removing timing fields: exact match for every non-timing field. Comparing the rerun Phase 11 chunking benchmark after removing timing fields: all fields matched except `semantic_index_json_bytes`, which increased by exactly 47 bytes per configuration because the serialized source fingerprint changed from a 24-character FNV string to a 71-character SHA-256 string. Passage counts, metrics, rankings and queries were unchanged, and historical artifacts were not overwritten.
 - Running the heading improvement measurements: private heading chunking fell from 246.29 s to 16.15 s and public heading profiling fell from 96.06 ms to 65.80 ms, with exact passage-digest parity for the five public configurations and the private heading/fixed digests.
 - Running the read-only ForgeLogicWorks acceptance: 1,126 documents, 19,369 heading-128/0 passages, source fingerprint `sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c`, index footprint 70,701,410 bytes, cold build 896,630 ms, warm start 2,280 ms, warm cache load 776.10 ms. Cold and warm query results, rankings, scores, provenance and identifier outcomes matched for all six acceptance queries; top source paths matched the Phase 11 record 6/6. `RR-P0-01` was found and `CAL-002` was absent with no hybrid results. The source tree was unchanged at `bac9970`. No private source content, filenames, relative paths or absolute filesystem paths were added to the public evidence.
