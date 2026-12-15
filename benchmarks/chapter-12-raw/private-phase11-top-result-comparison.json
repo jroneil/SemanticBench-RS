@@ -1,0 +1,46 @@
+{
+  "phase11_direct_comparison": {
+    "top_relative_path_matches": 6,
+    "top_section_heading_matches": 5,
+    "queries_checked": 6,
+    "per_query": [
+      {
+        "label": "Q1",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": true,
+        "hybrid_top_five_count": 5
+      },
+      {
+        "label": "Q2",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": true,
+        "hybrid_top_five_count": 5
+      },
+      {
+        "label": "Q3",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": true,
+        "hybrid_top_five_count": 5
+      },
+      {
+        "label": "Q4",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": false,
+        "hybrid_top_five_count": 5
+      },
+      {
+        "label": "Q5",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": true,
+        "hybrid_top_five_count": 5
+      },
+      {
+        "label": "Q6",
+        "top_relative_path_matches_phase11": true,
+        "top_section_heading_matches_phase11": true,
+        "hybrid_top_five_count": 5
+      }
+    ],
+    "note": "Expected top sources and section headings were read from the historical Phase 11 acceptance record. No private source text or paths are included in this artifact. All six top source paths matched. Five section headings matched exactly; the sixth was the same top source and section with an additional parenthetical qualifier present in the current metadata but omitted from the historical prose table. Chunk digest parity and cold/warm query parity are recorded separately."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "sample": "20 repeated compare-all queries for RCV-204 after a readiness check",
+  "process_spawn_to_ready_ms": 3305,
+  "server_internal_startup_total_ms": 117.0,
+  "peak_rss_kb": 195724,
+  "resident_rss_before_queries_kb": 107772,
+  "resident_rss_after_queries_kb": 118672,
+  "query_result_hybrid_counts": {
+    "1": 1,
+    "5": 1,
+    "10": 1,
+    "20": 1
+  },
+  "identifier_found": true,
+  "os_cache_note": "This separate process used a pointer created much earlier and started after unrelated heavy work. Its process-spawn-to-ready time is not comparable to the repeated warm benchmark runs, which started immediately after their cold build. The internal startup total is 117.00 ms; the larger wall time is process/filesystem-cache effect."
+}

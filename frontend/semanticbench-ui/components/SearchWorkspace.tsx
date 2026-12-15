@@ -89,6 +89,20 @@ function methodTitle(method: "semantic" | "bm25" | "hybrid") {
       ? "BM25"
       : "Hybrid";
 }
+function formatIndexTimestamp(value: number | null) {
+  if (value === null) return "not recorded";
+  return `${new Date(value).toISOString().replace("T", " ").slice(0, 19)} UTC`;
+}
+function formatBytes(value: number | null) {
+  if (value === null) return "not available";
+  if (value < 1024) return `${value} B`;
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KiB`;
+  return `${(value / (1024 * 1024)).toFixed(2)} MiB`;
+}
+function shortIndexId(value: string | null) {
+  if (value === null) return "not applicable";
+  return value.length > 12 ? `${value.slice(0, 12)}…` : value;
+}
 function ResultColumn({
   title,
   response,
@@ -837,10 +851,20 @@ export default function SearchWorkspace() {
                     "Indexed documents": info.document_count,
                     "Indexed passages": info.passage_count,
                     "Index readiness": info.index_ready ? "Ready" : "Unavailable",
-                    "Index build":
-                      info.index_build_ms === null
-                        ? "—"
-                        : `${info.index_build_ms.toFixed(1)} ms`,
+                    "Index startup mode":
+                      info.index_lifecycle.initialization_mode,
+                    "Index compatibility": info.index_lifecycle.compatibility,
+                    "Index validation": info.index_lifecycle.validation,
+                    "Index created": formatIndexTimestamp(
+                      info.index_lifecycle.build_timestamp_unix_ms,
+                    ),
+                    "Index initialization": `${info.index_lifecycle.initialization_ms.toFixed(1)} ms`,
+                    "Index footprint": formatBytes(
+                      info.index_lifecycle.disk_footprint_bytes,
+                    ),
+                    "Index identity": shortIndexId(
+                      info.index_lifecycle.index_id,
+                    ),
                     "Active chunking": `${info.chunking.strategy} · ${info.chunking.max_tokens} tokens · overlap ${info.chunking.overlap}`,
                     Methods: info.methods.join(", "),
                     "Hybrid strategy": "RRF k=60 + exact identifier constraint",

@@ -1,6 +1,6 @@
 # Benchmark methodology
 
-Status: retrieval protocol, the Phase 09 identifier-aware hybrid comparison and the Phase 11 chunking comparison are defined; Chapter 4 records CPU embedding parity measurements, [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results and [Phase 11](11-heading-aware-chunking.md) records the chunking evaluation.
+Status: retrieval protocol, the Phase 09 identifier-aware hybrid comparison, the Phase 11 chunking comparison and the Phase 12 persistence/startup protocol are defined; Chapter 4 records CPU embedding parity measurements, [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results, [Phase 11](11-heading-aware-chunking.md) records the chunking evaluation and [Phase 12](12-persistent-directory-indexes-and-performance.md) records persistence measurements.
 
 ## Corpus and judgments
 Start with roughly 50–100 synthetic manufacturing documents and 20–30 labeled queries (targets, not required counts). Include exact identifiers, ordinary keyword questions, low-overlap paraphrases, multiple relevant documents and distractors. Review relevance labels independently of search output; freeze corpus and labels before evaluation. Keep any tuning queries separate from final evaluation. Use only publishable data. No-answer queries are reported separately, not included in recall/MRR denominators.
@@ -38,6 +38,20 @@ Record:
 
 Queries with no relevant documents (nonexistent identifiers and unrelated questions) are excluded from recall/MRR denominators and evaluated separately for identifier behavior and retrieval output. The reproducible command is `cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example evaluate_chunking`. Output is `benchmarks/chapter-11-chunking.json` and the full per-query top-ten results are retained there.
 
+## Persistence and startup protocol
+Phase 12 separates index construction from persisted-index loading. Cold means an empty cache with `DIRECTORY_INDEX_MODE=auto`; warm means a validated compatible cache with `cache-only`. Cold and warm runs must use the same source, model, chunking configuration and hardware. Record the source fingerprint, index identity, lifecycle mode, cache-probe compatibility, index validation and counts before comparing timings.
+
+- Report process-spawn-to-ready time for cold and warm server startups, repeated where practical, with the number of samples, median, minimum and maximum.
+- Separate source loading, model loading, passage generation, embedding, semantic/BM25/hybrid construction and persistence in a library-stage breakdown. The process-level total and the stage breakdown answer different questions; do not present one as the other.
+- Measure peak memory during construction and loading and resident memory after readiness, and record the measurement mechanism. Do not infer memory from timing.
+- Record cache disk bytes for the selected bundle and distinguish allocated filesystem size from reported bundle bytes.
+- Stale and corrupt scenarios must use a live source that changed or a persisted file that failed validation. Confirm that `cache-only` refuses to build and that `auto` rebuilds, and that a failed replacement preserves the last valid pointer.
+- Compare semantic, BM25 and hybrid rankings, scores where appropriate, passage identifiers, source provenance and identifier outcomes before and after persistence. Do not treat matching a single top result as proof of parity.
+- Chunking optimization comparisons must use identical source and configuration on both sides. Report passage count, wall time, tokenizer work and memory where available, and verify output parity independently.
+- Keep the public labeled collection results separate from any private, read-only real-world acceptance. Private observations report counts, identities, timings, memory, footprint, aggregate parity signatures and pass/fail checks only; they do not publish document text, filenames, relative paths or complete query observations.
+
+The reproducible implementation is `backend/examples/evaluate_persistence.rs`, with the cross-process demonstration in `backend/examples/persistence_demo.rs` and the committed evidence in `benchmarks/chapter-12-persistence.json`. Results remain specific to the recorded CPU, model, source and configuration.
+
 ## Directory-source acceptance
 The synthetic dataset and its frozen labels remain the benchmark source. Directory mode is a separate, configurable local collection and is not given synthetic benchmark ground truth automatically. A read-only acceptance run against an available project documentation directory may inspect returned source paths and passages qualitatively, but it must not copy the source documents into this repository or present the result as labeled retrieval accuracy. The exact directory, model cache, document/passage counts, startup index-build duration and query observations belong in [Phase 10](10-configurable-document-directory.md). Configuration and filesystem failures are reported explicitly and never fall back to the synthetic collection.
 
@@ -48,7 +62,7 @@ The synthetic dataset and its frozen labels remain the benchmark source. Directo
 - Query latency: warm-up first, then repeat a fixed query set; report median and p95, sample count and whether embedding is included (it should be for end-to-end semantic latency).
 
 ## Reproducibility
-Record CPU, OS, thread settings, software versions, model revision, corpus hash, run command and date. Use same hardware and comparable conditions. Save raw per-query results and summary JSON under benchmarks. Report cold startup separately. Avoid performance claims from unmeasured examples.
+Record CPU, OS, thread settings, software versions, model revision, corpus hash, run command and date. Use same hardware and comparable conditions. Save raw per-query results and summary JSON under benchmarks. Report cold startup separately. For Phase 12, record the source fingerprint, index identity, cache mode, Git revision, memory measurement method, disk footprint and raw repeated samples. Avoid performance claims from unmeasured examples.
 
 ## Interpretation
 Report wins and failures for every method by query category. A hybrid strategy is allowed to lose on conceptual queries even when it improves identifier retrieval. Synthetic data is small and potentially biased; results do not establish production accuracy or general model superiority. A public BEIR subset is an optional later validation, subject to licensing. GPU and memory measurements are out of core scope.

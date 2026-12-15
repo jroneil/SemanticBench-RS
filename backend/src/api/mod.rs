@@ -1,6 +1,10 @@
 use crate::{
     bm25,
     chunking::{ChunkingStrategy, DirectoryChunkConfig},
+    directory_index::{
+        DirectoryInitialization, IndexCompatibilityStatus, IndexInitializationMode, IndexLifecycle,
+        IndexValidationStatus,
+    },
     hybrid,
     search::{self, ChunkConfig, Corpus},
     source, Embedder, Result, MODEL, REVISION,
@@ -15,6 +19,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeSet,
+    fs,
     path::Path as FilePath,
     sync::{Arc, Mutex},
     time::Instant,
@@ -39,9 +44,11 @@ struct Inner {
     supported_file_types: Vec<&'static str>,
     index_build_ms: Option<f64>,
     chunking_strategy: ChunkingStrategy,
+    index_lifecycle: IndexLifecycle,
 }
 #[derive(Debug, Serialize)]
 pub struct StartupTimes {
+    pub source_ms: f64,
     pub model_ms: f64,
     pub indexes_ms: f64,
     pub total_ms: f64,
@@ -62,7 +69,9 @@ impl AppState {
             );
         }
         let start = Instant::now();
+        let source_start = Instant::now();
         let (corpus, fingerprint) = search::load_corpus(corpus_path)?;
+        let source_ms = millis(source_start);
         let t = Instant::now();
         let model = Embedder::load()?;
         let model_ms = millis(t);
@@ -86,6 +95,12 @@ impl AppState {
         let hybrid = hybrid::HybridIndex::build(&semantic);
         let indexes_ms = millis(t);
         validate_aligned(&semantic, &bm25)?;
+        let disk_footprint_bytes = [semantic_path, bm25_path]
+            .iter()
+            .filter_map(|path| fs::metadata(path).ok())
+            .map(|metadata| metadata.len())
+            .sum::<u64>();
+        let index_lifecycle = IndexLifecycle::synthetic(indexes_ms, Some(disk_footprint_bytes));
         Ok((
             Self {
                 inner: Arc::new(Inner {
@@ -99,9 +114,11 @@ impl AppState {
                     supported_file_types: vec!["json"],
                     index_build_ms: None,
                     chunking_strategy: ChunkingStrategy::Fixed,
+                    index_lifecycle,
                 }),
             },
             StartupTimes {
+                source_ms,
                 model_ms,
                 indexes_ms,
                 total_ms: millis(start),
@@ -140,6 +157,15 @@ impl AppState {
         let hybrid = hybrid::HybridIndex::build(&semantic);
         let indexes_ms = millis(t);
         validate_aligned(&semantic, &bm25)?;
+        let index_lifecycle = IndexLifecycle {
+            initialization_mode: IndexInitializationMode::Built,
+            compatibility: IndexCompatibilityStatus::Missing,
+            validation: IndexValidationStatus::Valid,
+            index_id: None,
+            build_timestamp_unix_ms: None,
+            initialization_ms: indexes_ms,
+            disk_footprint_bytes: None,
+        };
         Ok((
             Self {
                 inner: Arc::new(Inner {
@@ -153,14 +179,57 @@ impl AppState {
                     supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
                     index_build_ms: Some(indexes_ms),
                     chunking_strategy: chunking.strategy,
+                    index_lifecycle,
                 }),
             },
             StartupTimes {
+                source_ms: 0.0,
                 model_ms,
                 indexes_ms,
                 total_ms: millis(start),
             },
         ))
+    }
+
+    /// Build the application state from a persistent directory index
+    /// initialization result. The corpus is the live, fingerprint-validated
+    /// source collection.
+    pub fn load_persistent_directory(
+        corpus: Corpus,
+        initialization: DirectoryInitialization,
+        max_inflight: usize,
+    ) -> Result<Self> {
+        if max_inflight == 0 || max_inflight > 64 {
+            return Err(
+                std::io::Error::other("SEMANTIC_CONCURRENCY must be between 1 and 64").into(),
+            );
+        }
+        let DirectoryInitialization {
+            model,
+            semantic,
+            bm25,
+            hybrid,
+            chunking,
+            lifecycle,
+            ..
+        } = initialization;
+        validate_aligned(&semantic, &bm25)?;
+        let initialization_ms = lifecycle.initialization_ms;
+        Ok(Self {
+            inner: Arc::new(Inner {
+                corpus,
+                model: Mutex::new(model),
+                semantic,
+                bm25,
+                hybrid,
+                permits: Arc::new(Semaphore::new(max_inflight)),
+                source_type: "directory",
+                supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
+                index_build_ms: Some(initialization_ms),
+                chunking_strategy: chunking.strategy,
+                index_lifecycle: lifecycle,
+            }),
+        })
     }
 
     pub fn source_type(&self) -> &'static str {
@@ -181,6 +250,10 @@ impl AppState {
 
     pub fn index_build_ms(&self) -> Option<f64> {
         self.inner.index_build_ms
+    }
+
+    pub fn index_lifecycle(&self) -> &IndexLifecycle {
+        &self.inner.index_lifecycle
     }
 
     pub fn chunking(&self) -> (ChunkingStrategy, usize, usize) {
@@ -519,6 +592,7 @@ async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
         "passage_count": x.semantic.passages.len(),
         "index_ready": true,
         "index_build_ms": x.index_build_ms,
+        "index_lifecycle": x.index_lifecycle,
         "chunking": {
             "strategy": x.chunking_strategy,
             "max_tokens": x.semantic.chunking.max_tokens,

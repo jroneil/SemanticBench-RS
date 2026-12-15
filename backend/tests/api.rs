@@ -59,6 +59,10 @@ async fn contracts_errors_and_search_rankings() -> Result<()> {
     let (_, info) = request("GET", "/api/info", "").await;
     assert_eq!(info["document_count"], 48);
     assert_eq!(info["dimensions"], 384);
+    assert_eq!(info["index_lifecycle"]["initialization_mode"], "loaded");
+    assert_eq!(info["index_lifecycle"]["compatibility"], "compatible");
+    assert_eq!(info["index_lifecycle"]["validation"], "valid");
+    assert!(info["index_lifecycle"]["disk_footprint_bytes"].is_number());
     assert_eq!(
         info["chunking"],
         serde_json::json!({

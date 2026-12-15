@@ -119,6 +119,10 @@ pub mod bm25;
 
 pub mod hybrid;
 
+pub mod directory_index;
+
+pub mod progress;
+
 pub mod source;
 
 pub mod api;

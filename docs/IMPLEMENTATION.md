@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories and Phase 11 heading-aware chunking/evaluation implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories, Phase 11 heading-aware chunking/evaluation and Phase 12 persistent directory indexes/startup optimization implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -18,6 +18,8 @@ Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval, Pha
 Phase 10 (configurable document directory) is implemented outside the numbered tutorial chapters; see [the Phase 10 guide](10-configurable-document-directory.md). The planned Chapter 10 publishing work is unchanged.
 
 Phase 11 (heading-aware document chunking and retrieval evaluation) is implemented outside the numbered tutorial chapters; see [the Phase 11 guide](11-heading-aware-chunking.md). The planned Chapter 10 publishing work and broader evaluation remain unchanged.
+
+Phase 12 (persistent directory indexes and performance optimization) is implemented outside the numbered tutorial chapters; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md). Directory indexes are keyed by a deterministic source fingerprint and full compatibility identity, validated before reuse, published as immutable generations and exposed through `/api/info`, the frontend and cache-inspection commands. Heading-aware chunking uses guarded token-offset fast paths with output parity tests. The synthetic demonstration, Phase 11 chunking default and earlier benchmark artifacts remain preserved. The planned Chapter 10 publishing work and broader evaluation remain unchanged.
 
 ## Chapter workflow
 Explain the new concept first. Implement only the current chapter. Run relevant tests and commands. Update the matching tutorial chapter with actual examples, outputs and troubleshooting. Record remaining limitations and stop. Commit or tag only with owner authorization. Never mark a planned result as measured.

@@ -4,16 +4,21 @@ use crate::{
     chunking::{
         ChunkingStrategy, DirectoryChunkConfig, DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_TOKENS,
     },
+    progress::StartupProgress,
     search::{self, Corpus, Document, DocumentMetadata},
     Result,
 };
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeSet,
     env, fs, io,
     path::{Path, PathBuf},
+    time::Instant,
 };
 
 pub const SUPPORTED_EXTENSIONS: [&str; 2] = ["md", "txt"];
+pub const SOURCE_NORMALIZATION: &str = "utf8-preserve-v1";
 
 const FNV_OFFSET: u64 = 0xcbf29ce484222325;
 const FNV_PRIME: u64 = 0x100000001b3;
@@ -203,6 +208,52 @@ pub struct DirectoryLoad {
     pub fingerprint: String,
     pub stats: DiscoveryStats,
     pub warnings: Vec<String>,
+    pub source_bytes: usize,
+    pub inclusion: SourceInclusion,
+    pub timings: DirectoryLoadTimings,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct DirectoryLoadTimings {
+    pub discovery_ms: f64,
+    pub read_ms: f64,
+    pub normalize_ms: f64,
+    pub content_hash_ms: f64,
+    pub fingerprint_ms: f64,
+    pub total_ms: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SourceInclusion {
+    pub supported_extensions: Vec<String>,
+    pub exclusion_patterns: Vec<String>,
+    pub hidden_paths_included: bool,
+    pub follow_symlinks: bool,
+    pub normalization: String,
+}
+
+impl SourceInclusion {
+    pub fn new(exclude: &[String]) -> Self {
+        let mut exclusion_patterns: Vec<String> = exclude
+            .iter()
+            .map(|pattern| pattern.trim().to_owned())
+            .filter(|pattern| !pattern.is_empty())
+            .collect();
+        exclusion_patterns.sort();
+        exclusion_patterns.dedup();
+        let mut supported_extensions: Vec<String> = SUPPORTED_EXTENSIONS
+            .iter()
+            .map(|extension| (*extension).to_owned())
+            .collect();
+        supported_extensions.sort();
+        Self {
+            supported_extensions,
+            exclusion_patterns,
+            hidden_paths_included: false,
+            follow_symlinks: false,
+            normalization: SOURCE_NORMALIZATION.to_owned(),
+        }
+    }
 }
 
 /// Load Markdown and plain-text documents from a directory, read-only.
@@ -217,7 +268,21 @@ pub fn load_directory(
     dataset_name: Option<&str>,
     exclude: &[String],
 ) -> Result<DirectoryLoad> {
+    load_directory_with_progress(root, dataset_name, exclude, None)
+}
+
+pub fn load_directory_with_progress(
+    root: &Path,
+    dataset_name: Option<&str>,
+    exclude: &[String],
+    progress: Option<&StartupProgress>,
+) -> Result<DirectoryLoad> {
+    let total_start = Instant::now();
+    if let Some(progress) = progress {
+        progress.stage("document discovery");
+    }
     let root_label = root.display().to_string();
+    let discovery_start = Instant::now();
     let root = fs::canonicalize(root).map_err(|error| {
         io::Error::new(
             error.kind(),
@@ -255,19 +320,48 @@ pub fn load_directory(
 
     let mut stats = DiscoveryStats::default();
     let mut files = Vec::new();
-    discover(&root, &root, "", exclude, &mut stats, &mut files)?;
+    let inclusion = SourceInclusion::new(exclude);
+    discover(
+        &root,
+        &root,
+        "",
+        &inclusion.exclusion_patterns,
+        &mut stats,
+        &mut files,
+    )?;
     files.sort_by(|left, right| left.0.cmp(&right.0));
+    let discovery_ms = discovery_start.elapsed().as_secs_f64() * 1000.0;
+    if let Some(progress) = progress {
+        progress.update(
+            "document discovery",
+            files.len(),
+            files.len(),
+            Some(("candidate files", files.len())),
+        );
+    }
 
     let mut documents = Vec::new();
     let mut warnings = Vec::new();
     let mut identifiers = BTreeSet::new();
-    for (relative_path, path) in files {
+    let mut source_bytes = 0usize;
+    let mut timings = DirectoryLoadTimings {
+        discovery_ms,
+        ..DirectoryLoadTimings::default()
+    };
+    let total_files = files.len();
+    if let Some(progress) = progress {
+        progress.stage("loading documents");
+    }
+    for (index, (relative_path, path)) in files.into_iter().enumerate() {
+        let read_start = Instant::now();
         let bytes = fs::read(&path).map_err(|error| {
             io::Error::new(
                 error.kind(),
                 format!("cannot read document '{relative_path}': {error}"),
             )
         })?;
+        timings.read_ms += read_start.elapsed().as_secs_f64() * 1000.0;
+        let normalize_start = Instant::now();
         let text = std::str::from_utf8(&bytes).map_err(|_| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -280,6 +374,8 @@ pub fn load_directory(
             warnings.push(format!(
                 "skipped document with no searchable text: {relative_path}"
             ));
+            timings.normalize_ms += normalize_start.elapsed().as_secs_f64() * 1000.0;
+            report_loading(progress, index + 1, total_files, documents.len());
             continue;
         }
         let filename = Path::new(&relative_path)
@@ -296,19 +392,26 @@ pub fn load_directory(
             )
             .into());
         }
+        let title = document_title(&filename, &extension, &text);
+        timings.normalize_ms += normalize_start.elapsed().as_secs_f64() * 1000.0;
+        let hash_start = Instant::now();
+        let content_hash = format!("fnv1a64:{:016x}", fnv1a64(&bytes));
+        timings.content_hash_ms += hash_start.elapsed().as_secs_f64() * 1000.0;
         let metadata = DocumentMetadata {
             filename: filename.clone(),
             relative_path: relative_path.clone(),
             extension: extension.clone(),
             size_bytes: bytes.len(),
-            content_hash: format!("fnv1a64:{:016x}", fnv1a64(&bytes)),
+            content_hash,
         };
         documents.push(Document {
             id,
-            title: document_title(&filename, &extension, &text),
+            title,
             text,
             metadata: Some(metadata),
         });
+        source_bytes += bytes.len();
+        report_loading(progress, index + 1, total_files, documents.len());
     }
     if documents.is_empty() {
         return Err(io::Error::new(
@@ -325,12 +428,29 @@ pub fn load_directory(
         documents,
     };
     search::validate_corpus(&corpus)?;
-    let fingerprint = corpus_fingerprint(&corpus);
+    if let Some(progress) = progress {
+        progress.stage("source fingerprint calculation");
+    }
+    let fingerprint_start = Instant::now();
+    let fingerprint = source_fingerprint(&corpus, &inclusion);
+    timings.fingerprint_ms = fingerprint_start.elapsed().as_secs_f64() * 1000.0;
+    if let Some(progress) = progress {
+        progress.update(
+            "source fingerprint calculation",
+            corpus.documents.len(),
+            corpus.documents.len(),
+            Some(("source bytes", source_bytes)),
+        );
+    }
+    timings.total_ms = total_start.elapsed().as_secs_f64() * 1000.0;
     Ok(DirectoryLoad {
         corpus,
         fingerprint,
         stats,
         warnings,
+        source_bytes,
+        inclusion,
+        timings,
     })
 }
 
@@ -438,6 +558,22 @@ fn extension_of(name: &str) -> String {
         .to_ascii_lowercase()
 }
 
+fn report_loading(
+    progress: Option<&StartupProgress>,
+    processed: usize,
+    total: usize,
+    documents: usize,
+) {
+    if let Some(progress) = progress {
+        progress.update(
+            "loading documents",
+            processed,
+            total,
+            Some(("documents", documents)),
+        );
+    }
+}
+
 fn document_title(filename: &str, extension: &str, text: &str) -> String {
     if extension.eq_ignore_ascii_case("md") {
         for line in text.trim_start_matches('\u{feff}').lines() {
@@ -532,29 +668,77 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
     hash
 }
 
-fn corpus_fingerprint(corpus: &Corpus) -> String {
-    let mut hash = FNV_OFFSET;
-    let mut feed = |bytes: &[u8]| {
-        for byte in bytes {
-            hash ^= u64::from(*byte);
-            hash = hash.wrapping_mul(FNV_PRIME);
-        }
-    };
-    feed(corpus.dataset_id.as_bytes());
-    feed(&[0]);
-    for document in &corpus.documents {
-        feed(document.id.as_bytes());
-        feed(&[0]);
-        if let Some(metadata) = &document.metadata {
-            feed(metadata.relative_path.as_bytes());
-            feed(&[0]);
-            feed(metadata.content_hash.as_bytes());
-            feed(&[0]);
-        }
-        feed(document.text.as_bytes());
-        feed(&[0]);
+fn feed_string(hasher: &mut Sha256, bytes: &[u8]) {
+    hasher.update((bytes.len() as u64).to_le_bytes());
+    hasher.update(bytes);
+}
+
+fn feed_list(hasher: &mut Sha256, items: &[String]) {
+    hasher.update((items.len() as u64).to_le_bytes());
+    for item in items {
+        feed_string(hasher, item.as_bytes());
     }
-    format!("fnv1a64:{hash:016x}")
+}
+
+/// Compute the deterministic source fingerprint for a directory corpus.
+///
+/// The digest covers the dataset identity, normalized inclusion rules,
+/// normalization version, included relative paths and the SHA-256 digest of
+/// each included document's text. Documents are sorted by relative path, so
+/// filesystem traversal order cannot affect the result.
+pub fn source_fingerprint(corpus: &Corpus, inclusion: &SourceInclusion) -> String {
+    let mut hasher = Sha256::new();
+    feed_string(
+        &mut hasher,
+        b"semanticbench-directory-source-fingerprint-v1",
+    );
+    feed_string(&mut hasher, corpus.dataset_id.as_bytes());
+    feed_string(&mut hasher, inclusion.normalization.as_bytes());
+    hasher.update([u8::from(inclusion.hidden_paths_included)]);
+    hasher.update([u8::from(inclusion.follow_symlinks)]);
+    feed_list(&mut hasher, &inclusion.supported_extensions);
+    feed_list(&mut hasher, &inclusion.exclusion_patterns);
+    hasher.update((corpus.documents.len() as u64).to_le_bytes());
+    let source_bytes: u64 = corpus
+        .documents
+        .iter()
+        .map(|document| {
+            document
+                .metadata
+                .as_ref()
+                .map_or(document.text.len(), |metadata| metadata.size_bytes) as u64
+        })
+        .sum();
+    hasher.update(source_bytes.to_le_bytes());
+
+    let mut documents: Vec<_> = corpus.documents.iter().collect();
+    documents.sort_by(|left, right| {
+        let left_path = left
+            .metadata
+            .as_ref()
+            .map_or(left.id.as_str(), |metadata| metadata.relative_path.as_str());
+        let right_path = right
+            .metadata
+            .as_ref()
+            .map_or(right.id.as_str(), |metadata| {
+                metadata.relative_path.as_str()
+            });
+        left_path.cmp(right_path)
+    });
+    for document in documents {
+        let relative_path = document
+            .metadata
+            .as_ref()
+            .map_or(document.id.as_str(), |metadata| {
+                metadata.relative_path.as_str()
+            });
+        feed_string(&mut hasher, relative_path.as_bytes());
+        feed_string(&mut hasher, document.id.as_bytes());
+        let content_digest = Sha256::digest(document.text.as_bytes());
+        hasher.update(content_digest);
+        hasher.update((document.text.len() as u64).to_le_bytes());
+    }
+    format!("sha256:{:x}", hasher.finalize())
 }
 
 #[cfg(test)]

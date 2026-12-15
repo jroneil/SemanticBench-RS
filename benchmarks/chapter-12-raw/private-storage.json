@@ -1,0 +1,23 @@
+{
+  "source_collection_bytes": 6120020,
+  "documents_json_bytes": 6573950,
+  "passages_json_bytes": 16407178,
+  "bm25_json_bytes": 17967032,
+  "embeddings_bin_bytes": 29750808,
+  "manifest_json_bytes": 2218,
+  "current_json_bytes": 224,
+  "semantic_payload_bytes": 46157986,
+  "semantic_payload_with_documents_bytes": 52731936,
+  "metadata_bytes": 2442,
+  "total_bytes": 70701410,
+  "documents": 1126,
+  "passages": 19369,
+  "bytes_per_document": 62789.88454706927,
+  "bytes_per_passage": 3650.2354277453665,
+  "component_definitions": {
+    "semantic_payload": "passages.json + embeddings.bin",
+    "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+    "bm25": "bm25.json",
+    "metadata": "manifest.json + current.json"
+  }
+}

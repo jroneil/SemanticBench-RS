@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md) and the [Phase 11 chunking guide](11-heading-aware-chunking.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md) and the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -25,7 +25,8 @@ Verified on 2026-12-14 on Ubuntu 26.04.1 LTS, x86_64, with rustc/Cargo 1.100.0, 
 | Rust and Cargo | A current stable toolchain. `backend/Cargo.toml` does not declare a `rust-version`; it uses edition 2021. Verified with rustc/Cargo 1.100.0. `Cargo.lock` pins the dependencies. |
 | Node.js and npm | The installed Next.js 16.5.1 declares `engines.node >=20.9.0`. Verified with Node.js 24.18.0 and npm 12.1.0. Use `npm ci` so the lockfile is honored. |
 | Model cache | The pinned `sentence-transformers/all-MiniLM-L6-v2` revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, about 88 MB in the Hub cache. First download needs access to `huggingface.co`; no Hugging Face account or token is required. |
-| Both indexes | For the default synthetic collection, generated locally from `datasets/manufacturing/documents.json` into `backend/indexes/`. They are ignored by Git and must be built once. Directory mode builds its indexes in memory and does not use these files. |
+| Synthetic indexes | For the default synthetic collection, generated locally from `datasets/manufacturing/documents.json` into `backend/indexes/`. They are ignored by Git and must be built once. Directory mode does not use these files; it uses its own validated cache. |
+| Directory index cache | Optional. The first `auto` directory startup builds it; later startups can reuse it. Default cache root: `backend/indexes/directory`. Ignored by Git. Override with `DIRECTORY_INDEX_DIR`. |
 | A web browser | Any current browser for manual use. |
 | A C/C++ build toolchain | Needed by some Cargo dependencies on some systems. If Cargo reports a missing compiler or linker, install your platform's standard build tools. |
 
@@ -62,6 +63,8 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `DOCUMENT_CHUNK_STRATEGY` | Rust backend (directory mode) | `heading` | Directory chunking strategy: `heading` or `fixed`. Ignored in synthetic mode. `fixed` preserves the Phase 10 baseline. |
 | `DOCUMENT_CHUNK_TOKENS` | Rust backend (directory mode) | `128` | Maximum content tokens per directory passage. Must be between 1 and 254. Ignored in synthetic mode. |
 | `DOCUMENT_CHUNK_OVERLAP` | Rust backend (directory mode) | `0` | Maximum overlap tokens. Must be smaller than `DOCUMENT_CHUNK_TOKENS`. Ignored in synthetic mode. |
+| `DIRECTORY_INDEX_DIR` | Rust backend (directory mode) | `<backend>/indexes/directory` | Cache root for persisted directory indexes. Relative paths resolve against the backend process working directory. Ignored by Git. |
+| `DIRECTORY_INDEX_MODE` | Rust backend (directory mode) | `auto` | `auto` reuses a compatible valid cache or builds; `cache-only` refuses to build; `rebuild` ignores a compatible cache and builds a replacement. |
 | `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
 | `TEST_BASE_URL` | Playwright configuration | `http://127.0.0.1:13000` | Set to the Next.js address used by fixture or integration tests. |
 | `CHROME_PATH` | Playwright configuration | `/usr/bin/google-chrome` | Set to the Chrome/Chromium executable to launch. |
@@ -70,7 +73,7 @@ There is no `NEXT_PUBLIC_BACKEND_URL` variable in this implementation, and Playw
 
 No environment file is required when the backend is on 8080. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment. The Next.js server reads `BACKEND_URL` from its process environment and can also load the optional, ignored `frontend/semanticbench-ui/.env.local` file. Use only `KEY=value` lines in that file, such as `BACKEND_URL=http://127.0.0.1:18080`; a shell command is not valid there. The tests and examples below set variables directly in the shell or in `.env.local`.
 
-Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables, including the three `DOCUMENT_CHUNK_*` variables, are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE` and the `DOCUMENT_CHUNK_*` variables apply; the synthetic path variables are ignored and all indexes are rebuilt in memory. An invalid directory or chunking configuration fails startup and never falls back to the synthetic collection. See [the Phase 10 guide](10-configurable-document-directory.md) for loader rules and [the Phase 11 guide](11-heading-aware-chunking.md) for chunking rules and measured results.
+Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables, including the three `DOCUMENT_CHUNK_*` variables, are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, the `DOCUMENT_CHUNK_*` variables and the directory cache settings apply; the synthetic path variables are ignored. The first run builds and persists the directory indexes; a later run validates and can reuse them. An invalid directory, chunking or cache configuration fails startup and never falls back to the synthetic collection. The cache directory and mode are runtime settings and are not part of the index compatibility identity. See [the Phase 10 guide](10-configurable-document-directory.md) for loader rules, [the Phase 11 guide](11-heading-aware-chunking.md) for chunking rules and measured results, and [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the fingerprint, compatibility, validation and publication protocol.
 
 The backend's default synthetic filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly. A relative `DOCUMENT_ROOT` is resolved from the process working directory, not from the binary location.
 
@@ -81,7 +84,9 @@ Observed sizes on the verification machine:
 | Item | Approximate size |
 |---|---|
 | Pinned model cache | 88 MB |
-| Generated indexes | 288 KB total |
+| Generated synthetic indexes | 288 KB total |
+| Public directory cache (69 heading-128/0 passages) | 295,364 bytes of indexed bundle data, reported as 288.4 KiB |
+| Private directory cache (1,126 documents, 19,369 heading-128/0 passages) | 70,701,410 bytes (67.43 MiB) |
 | Rust `target/` directory after release builds | 4.5 GB |
 | Frontend `node_modules/` | 512 MB |
 | Frontend `.next/` production build | 86 MB |
@@ -89,7 +94,7 @@ Observed sizes on the verification machine:
 
 Allow roughly 8 GB of free disk for a full development checkout with Rust, Node.js and the optional Python reference environment. A checkout that only runs the compiled backend and the production frontend needs much less after the build artifacts are produced.
 
-The backend loads the model weights (about 90 MB) into memory. Measured peak resident memory during one startup and its resident memory after startup were approximately 194 MB and 113 MB respectively for the backend process alone. Next.js, a browser and a Python environment need additional memory. At least 1 GB of free RAM is a reasonable floor; 4 GB or more gives comfortable headroom for an editor, both servers and a browser. Memory was not profiled under load.
+The backend loads the model weights (about 90 MB) into memory. On the public directory collection, cold-build processes peaked at about 190 MiB and warmed cache-only processes settled near 105 MiB after readiness; a cold process that had just built the index settled near 124 MiB. The private 1,126-document acceptance collection peaked at about 538 MiB during cold construction and settled near 475 MiB; its warm cache-load process peaked near 380 MiB and settled near 295 MiB. Next.js, a browser and a Python environment need additional memory. At least 1 GB of free RAM is a reasonable floor; 4 GB or more gives comfortable headroom for an editor, both servers and a browser. Representative searches increased resident memory without raising the observed peak; memory was not profiled under sustained request load.
 
 ## B. First-time setup
 
@@ -239,7 +244,7 @@ The verification run created the indexes from an empty `backend/indexes/` direct
 
 ### Directory-mode setup
 
-Directory mode still needs the Rust dependencies, cached model, compiled backend and installed frontend dependencies, but it does not use the generated synthetic semantic or BM25 index files. Directory indexes are rebuilt in memory at every startup. Skip the synthetic index build commands when you only need a configured directory; see the directory startup commands in Section C and the complete rules in [the Phase 10 guide](10-configurable-document-directory.md) and [the Phase 11 guide](11-heading-aware-chunking.md).
+Directory mode still needs the Rust dependencies, cached model, compiled backend and installed frontend dependencies, but it does not use the generated synthetic semantic or BM25 index files. Its first `auto` startup builds and persists a validated generation under `DIRECTORY_INDEX_DIR`; later startups can load it. A first build can be expensive for a large tree. A missing or invalid cache never falls back to the synthetic collection. Skip the synthetic index build commands when you only need a configured directory; see the directory startup commands in Section C and the complete rules in [the Phase 10 guide](10-configurable-document-directory.md), [the Phase 11 guide](11-heading-aware-chunking.md) and [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md).
 
 ### Optional: Python reference environment
 
@@ -369,10 +374,25 @@ DOCUMENT_EXCLUDE=drafts,generated,*.draft.md \
 DOCUMENT_CHUNK_STRATEGY=heading \
 DOCUMENT_CHUNK_TOKENS=128 \
 DOCUMENT_CHUNK_OVERLAP=0 \
+DIRECTORY_INDEX_DIR=/var/tmp/my-project-indexes \
+DIRECTORY_INDEX_MODE=auto \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-`DOCUMENT_ROOT` may be absolute or relative to the backend process working directory. `DATASET_NAME` defaults to the root directory name, and `DOCUMENT_EXCLUDE` is optional. The backend recursively reads `.md` and `.txt` files, excludes hidden paths and configured patterns, never follows symbolic links, and builds all three indexes in memory at startup. Synthetic index files are ignored in this mode. Directory chunking defaults to heading-aware 128-token chunks with zero overlap. To reproduce the Phase 10 baseline, set `DOCUMENT_CHUNK_STRATEGY=fixed` and keep 128/0. The model input window is 256 tokens including two special tokens, so the largest accepted `DOCUMENT_CHUNK_TOKENS` value is 254; a 256 value fails startup. Startup prints a discovery summary, index build time and the active collection; large directories may take noticeably longer to start.
+`DOCUMENT_ROOT` may be absolute or relative to the backend process working directory. `DATASET_NAME` defaults to the root directory name, and `DOCUMENT_EXCLUDE` is optional. The backend recursively reads `.md` and `.txt` files, excludes hidden paths and configured patterns, never follows symbolic links, and builds or loads all three indexes. Synthetic index files are ignored in this mode. Directory chunking defaults to heading-aware 128-token chunks with zero overlap. To reproduce the Phase 10 baseline, set `DOCUMENT_CHUNK_STRATEGY=fixed` and keep 128/0. The model input window is 256 tokens including two special tokens, so the largest accepted `DOCUMENT_CHUNK_TOKENS` value is 254; a 256 value fails startup. Startup prints a discovery summary, source fingerprint timing, cache probe or build diagnostics, progress on standard error, index initialization time and the active collection. Large directories can take minutes on the first build; a validated warm cache removes the embedding work.
+
+`DIRECTORY_INDEX_DIR` defaults to `backend/indexes/directory`. `DIRECTORY_INDEX_MODE` defaults to `auto`. Use `cache-only` to require an existing compatible cache or fail, and `rebuild` to ignore a compatible cache and construct a replacement. A cache is reused only when the live source fingerprint, model, tokenizer, chunking configuration, semantic format, BM25 configuration and bundle schema all match and all persisted files validate. The old generation remains active if a replacement fails. A running process keeps its loaded generation until restart; it does not watch the source files or the cache pointer.
+
+Inspect, rebuild or remove cache entries with the compiled binary (the commands do not need a model load):
+
+```sh
+backend/target/release/semanticbench index inspect
+backend/target/release/semanticbench index inspect <INDEX_ID>
+backend/target/release/semanticbench index rebuild
+backend/target/release/semanticbench index remove <INDEX_ID>
+```
+
+`index inspect` prints validation, compatibility, source fingerprint, dataset, model, chunking, document and passage counts, creation time, format version, footprint and current generation. With `DOCUMENT_SOURCE=directory` and a valid root it also evaluates compatibility; otherwise it prints "not evaluated". `index rebuild` requires directory mode. `index remove` refuses to delete a live build.
 
 Use the same Terminal 2 frontend setup as above (set `BACKEND_URL` in `.env.local` if the backend port changes). Verify the active collection independently:
 
@@ -380,7 +400,7 @@ Use the same Terminal 2 frontend setup as above (set `BACKEND_URL` in `.env.loca
 curl -sS http://127.0.0.1:8080/api/info
 ```
 
-Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts, `"index_build_ms"` and a `"chunking"` object such as `{"strategy":"heading","max_tokens":128,"overlap":0}`. The search interface shows the active collection name, hides the manufacturing example-query buttons, and displays the active chunking configuration in **About this lab**. Directory result cards show the section breadcrumb and one-based source line range. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and Phase 10 acceptance results, and [the Phase 11 guide](11-heading-aware-chunking.md) for chunking configuration and results.
+Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts, `"index_build_ms"`, `"index_lifecycle"` and a `"chunking"` object such as `{"strategy":"heading","max_tokens":128,"overlap":0}`. `index_lifecycle` reports `initialization_mode` (`built` or `loaded`), `compatibility` (`compatible`, `missing`, `stale`, `incompatible`, `forced-rebuild` or `invalid-cache`), `validation`, `index_id`, `build_timestamp_unix_ms`, `initialization_ms` and `disk_footprint_bytes`. The frontend shows these as separate rows in **About this lab**. The search interface shows the active collection name, hides the manufacturing example-query buttons, and displays the active chunking configuration. Directory result cards show the section breadcrumb and one-based source line range. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and Phase 10 acceptance results, [the Phase 11 guide](11-heading-aware-chunking.md) for chunking configuration and results, and [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the cache lifecycle and validation rules.
 
 ## D. Manual browser testing
 
@@ -961,6 +981,36 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 
 Observed: 2 tests passed. They cover semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval, unsearchable segments, chunking information and heading metadata.
 
+### Fingerprint tests
+
+Does not require the model, generated indexes or a server. Creates temporary source trees and checks deterministic source fingerprints, traversal-order and root-path independence, changed documents, renames, deletions, exclusions, unsupported-file changes, normalized inclusion rules and compatibility identity separation for model, tokenizer, chunking, BM25 and format versions.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test fingerprint
+```
+
+Observed: 4 tests passed.
+
+### Persistence lifecycle tests
+
+Requires the cached model but not the generated synthetic indexes or a server. It builds temporary directory collections and caches, then checks compatible reuse, cache-only refusal, missing caches, explicit rebuilds, stale source detection, corrupt and truncated files, missing current pointers, abandoned temporary directories, stale and active build locks, preservation of the last valid index, inspection and removal, cache-key separation, and semantic/BM25/hybrid/provenance parity between fresh and loaded indexes.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test persistence
+```
+
+Observed: 11 tests passed.
+
+### Chunking parity test
+
+Requires the cached model and the public `datasets/chunking/docs` collection; it does not need generated indexes or a server. It compares optimized chunk output with the committed Phase 11 snapshot for all five configurations, including text, byte offsets, token counts, section headings, heading paths, line ranges and strategies.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test chunking_parity
+```
+
+Observed: 1 test passed.
+
 ### Startup acceptance tests
 
 Requires the cached model and both generated synthetic indexes. Spawns the compiled backend, verifies the default demonstration startup with document variables removed, and checks that directory mode without a root or with a missing root fails explicitly rather than falling back.
@@ -999,7 +1049,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **42 tests passed** (7 source/config + 4 API + 5 BM25 + 6 chunking + 1 chunking dataset + 5 directory loader + 2 directory API + 1 embeddings + 3 hybrid + 2 parity + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
+Observed: **58 tests passed** (7 source/config + 4 API + 5 BM25 + 6 chunking + 1 chunking dataset + 1 chunking parity + 5 directory loader + 2 directory API + 1 embeddings + 4 fingerprint + 3 hybrid + 2 parity + 11 persistence + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -1033,6 +1083,33 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The command validates the labels in `datasets/chunking/queries.json`, builds in-memory semantic/BM25/hybrid indexes for each of the five chunking configurations, and writes `benchmarks/chapter-11-chunking.json`. It records document-level and passage-level recall/MRR, identifier behavior, duplicate documents in the top five, passage counts and sizes, index build time, estimated index payload and repeated warm latency. See [the Phase 11 guide](11-heading-aware-chunking.md) for the design, results and recommended heading-aware 128/0 configuration.
 
+### Persistence demonstration
+
+Requires the cached model and public `datasets/chunking/docs`; it does not require ForgeLogicWorks or a running server. Build the server-independent example with the release profile:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example persistence_demo
+```
+
+The parent copies the public documents into a temporary workspace, builds and persists an index, starts a fresh child process that loads it with `cache-only` and compares four semantic/BM25/hybrid queries, modifies one copied source document, then starts a second fresh child that detects the stale source identity, refuses to rebuild in `cache-only` mode and rebuilds with `auto`. The workspace remains for inspection. Observed: the warm child matched rankings, scores within tolerance, passage provenance and identifier outcomes; the stale child reported source fingerprint and source byte changes. See [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the complete flow and code.
+
+### Persistence benchmark
+
+Build the server binary first because the harness starts it as a child process. The harness does not need ForgeLogicWorks or a pre-existing backend server:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo build --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_persistence -- --output /tmp/chapter-12-public.json
+```
+
+The harness measures repeated cold and warm process readiness, stale and corrupt startup behavior, library stage timings, memory, disk footprint and current heading/fixed chunking. It records the Git state and environment. The committed evidence is `benchmarks/chapter-12-persistence.json`; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the methodology and results.
+
 ### What needs what
 
 | Test command | Model cache | Generated indexes | Running server | Python environment |
@@ -1044,13 +1121,18 @@ The command validates the labels in `datasets/chunking/queries.json`, builds in-
 | `--test bm25` | No | No | No | No |
 | `--test chunking` | Yes | No (uses temp indexes) | No | No |
 | `--test chunking_dataset` | No | No | No | No |
+| `--test chunking_parity` | Yes | No (public docs) | No | No |
 | `--test directory` | No | No | No | No |
 | `--test directory_api` | Yes | No | No (in-process router) | No |
+| `--test fingerprint` | No | No | No | No |
 | `--test hybrid` | No | No | No | No |
+| `--test persistence` | Yes | No (temporary caches) | No | No |
 | `--test api` | Yes | Yes | No (in-process router) | No |
 | `--test startup` | Yes | Yes (demo acceptance) | No (spawns the binary) | No |
 | `benchmark_hybrid` example | Yes | Yes | No | No |
 | `evaluate_chunking` example | Yes | No (builds a small labeled collection in memory) | No | No |
+| `persistence_demo` example | Yes | No (uses public docs and temporary cache) | No | No |
+| `evaluate_persistence` example | Yes | No (spawns its own directory-mode servers) | No (spawns the binary) | No |
 | Full `cargo test` | Yes | Yes | No (startup tests spawn the binary) | No |
 | `cargo fmt` / `cargo clippy` | No | No | No | No |
 
@@ -1258,6 +1340,21 @@ Directory-mode failures occur before the server binds and are reported as startu
 
 Directory mode ignores `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH`, so missing synthetic indexes do not prevent a directory startup. Conversely, directory variables, including `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS` and `DOCUMENT_CHUNK_OVERLAP`, are ignored in synthetic mode. For large collections, wait for the discovery and indexing lines and the final `startup:` line before checking `/api/health`; the port is not opened before indexing completes. Set `DOCUMENT_SOURCE=synthetic` or unset the directory variables and restart to return to the demonstration collection. The full discovery, exclusion and metadata rules are in [Phase 10](10-configurable-document-directory.md); chunking rules and measured trade-offs are in [Phase 11](11-heading-aware-chunking.md).
 
+### Directory index cache
+
+Directory cache failures also occur before the server binds. Check the exact error, the directory source settings and `DIRECTORY_INDEX_DIR`/`DIRECTORY_INDEX_MODE`:
+
+- `cache-only` with no compatible cache reports `no compatible persisted directory index was found ... cache-only startup refuses to build`. Start once with `auto` or `rebuild`, or point `DIRECTORY_INDEX_DIR` at the intended cache.
+- A source change produces a new source fingerprint and index ID. `auto` builds a new generation and reports `stale`; the old entry remains available to `index inspect`. `cache-only` refuses and leaves the source untouched.
+- A truncated or corrupt file, missing manifest, missing pointer or wrong format version is reported as an invalid cache. `auto` rebuilds; `cache-only` fails. Use `index inspect` to see validation and compatibility, then `index remove <INDEX_ID>` to delete a selected disposable cache entry. Do not edit cache files by hand.
+- A read-only cache directory or a live `.build.lock` prevents publication. The previous valid generation remains active. Wait for a concurrent build, or inspect ownership/permissions. The lock records the process ID; a dead lock is reclaimed and an old lock is treated as stale after six hours.
+- `index rebuild` ignores a compatible cache and requires `DOCUMENT_SOURCE=directory`. `index remove` refuses a live lock.
+- The cache contains source text and embeddings. Keep it out of version control and protect it with appropriate filesystem permissions. The default `<backend>/indexes/directory` is ignored by Git.
+- A running process does not watch source files or `current.json`. Restart it, or run `index rebuild`, to use a new generation. There is no automatic cache eviction across dataset IDs; remove unused entries explicitly.
+- A failed replacement never destroys the last valid current pointer. On Windows, replacing a pointer can require removing the old file before the rename; an interrupted replacement can leave no pointer and cause an `auto` rebuild.
+
+The format, identity, validation and publication protocol are described in [Phase 12](12-persistent-directory-indexes-and-performance.md).
+
 ### Hugging Face model cache missing
 
 With `HF_HUB_OFFLINE=1`, a missing file produces an error such as:
@@ -1375,7 +1472,9 @@ A rebuild while the backend is running does not update its already-loaded state.
 
 ### Restart after changing backend configuration
 
-The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
+The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP`, `DIRECTORY_INDEX_DIR`, `DIRECTORY_INDEX_MODE`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
+
+Directory mode also reads `DIRECTORY_INDEX_DIR` and `DIRECTORY_INDEX_MODE`. `auto` reuses a validated compatible generation; `cache-only` requires one; `rebuild` ignores one. The cache path and mode are runtime settings and do not enter the index identity. A source or chunking change creates a new index ID. Stop and restart the backend to load a replacement generation.
 
 ### Run the compiled Rust executable directly
 
@@ -1387,7 +1486,7 @@ export HF_HUB_OFFLINE=1
 PORT=8080 backend/target/release/semanticbench
 ```
 
-It prints the same `startup: ... listening ...` line and serves the same API. Its default synthetic paths are compiled from the build's `CARGO_MANIFEST_DIR`; if you copy the binary elsewhere, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly and ensure `HF_HOME` points at the model cache. Directory mode uses `DOCUMENT_ROOT` and rebuilds in memory regardless of the binary location.
+It prints the same `startup: ... listening ...` line and serves the same API. Its default synthetic paths are compiled from the build's `CARGO_MANIFEST_DIR`; if you copy the binary elsewhere, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly and ensure `HF_HOME` points at the model cache. Directory mode uses `DOCUMENT_ROOT`, builds or loads its validated cache, and resolves a relative `DIRECTORY_INDEX_DIR` against the process working directory. The default directory cache is compiled from the build's `CARGO_MANIFEST_DIR`; set `DIRECTORY_INDEX_DIR` explicitly if the binary is moved. The cache is not rebuilt in memory on every startup once a compatible valid generation exists.
 
 ### Run the production frontend
 
@@ -1430,6 +1529,18 @@ Phase 11 verification on 2026-12-15 included:
 - Restarting the normal application after verification: backend on 8080 and Next.js on 3000, with the preserved synthetic 48-document/48-passage collection and `fixed · 128 tokens · overlap 16`.
 - Re-running the synthetic hybrid benchmark to a temporary output and comparing it with the committed Phase 09 comparison: rankings, labels, identifier outcomes and non-timing metadata were unchanged; only timing values differed. The integration suite regenerated the tracked screenshots and observations; their rankings and overlap counts stayed unchanged.
 
+Phase 12 verification on 2026-12-15 included:
+
+- Running the complete Rust suite (**58 tests**), `cargo fmt --check` and Clippy with `-D warnings`; all passed. The new targets are fingerprint (4), persistence (11) and chunking parity (1).
+- Running frontend typecheck, lint and production build; all passed. The fixture/unit suite passed 11 tests and the real-backend integration suite passed 2 tests against a fresh backend on 18080 and Next.js on 13000. The integration-generated screenshots and `benchmarks/chapter-08-observations.json` were compared with the historical files and restored.
+- Running `persistence_demo`: it built a copied public collection, reloaded the persisted index in a separate `cache-only` child, matched semantic/BM25/hybrid rankings, scores within tolerance, provenance and identifier outcomes, modified a copied document, detected the stale source fingerprint, refused to build in `cache-only` mode and rebuilt with `auto`.
+- Running `evaluate_persistence` over the public collection: 3 cold and 5 warm server starts. The process-spawn-to-ready medians were **3,683.49 ms** cold and **152.75 ms** warm (about 24×); the stale/corrupt `cache-only` runs failed and their `auto` replacements succeeded. The public index footprint was 295,364 bytes. The harness does not drop OS page cache, so these are application-cold/index-cold and cache-warm measurements; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the filesystem-cache caveat.
+- Comparing the rerun Phase 9 synthetic benchmark with its committed artifact after removing timing fields: exact match for every non-timing field. Comparing the rerun Phase 11 chunking benchmark after removing timing fields: all fields matched except `semantic_index_json_bytes`, which increased by exactly 47 bytes per configuration because the serialized source fingerprint changed from a 24-character FNV string to a 71-character SHA-256 string. Passage counts, metrics, rankings and queries were unchanged, and historical artifacts were not overwritten.
+- Running the heading improvement measurements: private heading chunking fell from 246.29 s to 16.15 s and public heading profiling fell from 96.06 ms to 65.80 ms, with exact passage-digest parity for the five public configurations and the private heading/fixed digests.
+- Running the read-only ForgeLogicWorks acceptance: 1,126 documents, 19,369 heading-128/0 passages, source fingerprint `sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c`, index footprint 70,701,410 bytes, cold build 896,630 ms, warm start 2,280 ms, warm cache load 776.10 ms. Cold and warm query results, rankings, scores, provenance and identifier outcomes matched for all six acceptance queries; top source paths matched the Phase 11 record 6/6. `RR-P0-01` was found and `CAL-002` was absent with no hybrid results. The source tree was unchanged at `bac9970`. No private source content, filenames, relative paths or absolute filesystem paths were added to the public evidence.
+- Testing `index inspect`, `index rebuild` and `index remove` against temporary caches, including cache-only refusal, stale detection and validation of selected entries. The commands did not modify source documents.
+- Restoring the normal application after verification: backend on `127.0.0.1:8080`, production Next.js on `127.0.0.1:3000`, 48 synthetic documents, 48 synthetic passages and fixed 128/16. The frontend proxy reported healthy and a browser check showed the synthetic collection, search workspace and the lifecycle rows in **About this lab**.
+
 Remaining limitations of this verification and documentation:
 
 - The earlier Chapter 8A verification found port 8080 occupied by an unrelated local service. During the Phase 09 verification, the normal backend was started on the default port 8080 and verified; the integration tests continued to use 18080/13000.
@@ -1441,6 +1552,7 @@ Remaining limitations of this verification and documentation:
 - The Phase 11 labeled collection is small and its relevance labels were authored during this task without independent human cross-annotation. It is evidence for this design decision, not a general retrieval benchmark.
 - The selected heading candidate's full-tree build was measured while other local verification work was active, so the 1,132,825.14 ms real-world build duration is an observed acceptance cost, not a controlled speed comparison. The controlled labeled timing and the separate chunking-only measurement are the better evidence for the trade-off.
 - Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top receipt-reversal result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
-- Directory indexes are still rebuilt in memory at every startup; persisted directory indexes and startup optimization remain Phase 12 work.
+- Directory indexes are now persisted and validated, but there is no incremental document-level indexing, filesystem watcher, cross-dataset eviction policy or partial semantic/BM25 component reuse. A changed source still rebuilds a complete generation.
+- Windows pointer replacement is weaker than Unix replacement and can require a rebuild after an interrupted replacement. The verification machine was Linux.
 - Python is optional for normal operation. The Python lock and virtual environment were verified on the recorded environment; other operating systems, Python versions and GPU configurations are not covered.
 - No network-interface-level isolation was performed to prove offline operation; offline model/index/backend commands were verified with `HF_HUB_OFFLINE=1` and Cargo's `--offline`.

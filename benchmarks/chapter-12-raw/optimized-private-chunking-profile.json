@@ -1,0 +1,99 @@
+{
+  "available_parallelism": 12,
+  "chunk_only": true,
+  "configurations": [
+    {
+      "chunking": {
+        "assembly_ms": 3.567596000000012,
+        "chunks": 16612,
+        "fits_bytes": 0,
+        "fits_checks": 0,
+        "heading_path_clones": 16608,
+        "line_starts_ms": 4.625284000000004,
+        "overlap_ms": 0.0,
+        "pack_ms": 0.0,
+        "parse_ms": 45.04827900000003,
+        "pieces": 0,
+        "profile_total_ms": 11040.504818999996,
+        "sections": 0,
+        "span_generation_ms": 6716.611884000001,
+        "tokenization_ms": 6594.958325000001,
+        "tokenized_bytes": 18371838,
+        "tokenizer_calls": 34376,
+        "wall_ms": 11052.971761
+      },
+      "configuration": {
+        "max_tokens": 128,
+        "overlap": 0,
+        "strategy": "fixed"
+      },
+      "documents_chunked": 1126,
+      "id": "fixed-128-0",
+      "passage_tokens": 1755206,
+      "passages": 16612,
+      "peak_rss_kb": {
+        "vm_hwm_kb": 533808,
+        "vm_rss_kb": 186172
+      }
+    },
+    {
+      "chunking": {
+        "assembly_ms": 4.562334000000013,
+        "chunks": 19369,
+        "fits_bytes": 0,
+        "fits_checks": 0,
+        "heading_path_clones": 19369,
+        "line_starts_ms": 4.643973000000002,
+        "overlap_ms": 0.2545180000000001,
+        "pack_ms": 11316.929444999972,
+        "parse_ms": 51.367249,
+        "pieces": 11863,
+        "profile_total_ms": 16135.803891000032,
+        "sections": 6699,
+        "span_generation_ms": 0.0,
+        "tokenization_ms": 11114.355950999994,
+        "tokenized_bytes": 33611647,
+        "tokenizer_calls": 52771,
+        "wall_ms": 16148.885065999999
+      },
+      "configuration": {
+        "max_tokens": 128,
+        "overlap": 0,
+        "strategy": "heading"
+      },
+      "documents_chunked": 1126,
+      "id": "heading-128-0",
+      "passage_tokens": 1751764,
+      "passages": 19369,
+      "peak_rss_kb": {
+        "vm_hwm_kb": 533808,
+        "vm_rss_kb": 186172
+      }
+    }
+  ],
+  "dataset": {
+    "documents": 1126,
+    "fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+    "id": "forgelogicworks-docs",
+    "source_bytes": 6120020,
+    "source_timings": {
+      "content_hash_ms": 5.758669999999996,
+      "discovery_ms": 10.004964999999999,
+      "fingerprint_ms": 23.388091,
+      "normalize_ms": 99.545078,
+      "read_ms": 7.513503999999998,
+      "total_ms": 146.992545
+    }
+  },
+  "model": {
+    "dimensions": 384,
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "model_load_ms": 103.265074,
+  "package_version": "0.1.0",
+  "platform": "linux-x86_64",
+  "process_elapsed_ms": 27482.133044000002,
+  "source_load_ms": 146.992545,
+  "tool": "profile_chunking"
+}

@@ -1,0 +1,262 @@
+{
+  "collection": "forgelogicworks-docs",
+  "source_tree_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
+  "source_tree_last_commit": "2026-12-11T15:53:42-05:00",
+  "source_tree_clean": true,
+  "phase_11_counts": "1126 documents / 19369 heading-128/0 passages; tree revision bac9970",
+  "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+  "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+  "document_count": 1126,
+  "passage_count": 19369,
+  "chunking": "heading / 128 tokens / 0 overlap",
+  "cold": {
+    "process_spawn_to_ready_ms": 896630,
+    "startup_total_ms": 896604.48,
+    "source_ms": 167.31,
+    "model_load_ms": 101.64,
+    "index_initialization_ms": 896327.9914600002,
+    "lifecycle": {
+      "build_timestamp_unix_ms": 1797350431937,
+      "compatibility": "missing",
+      "disk_footprint_bytes": 70701410,
+      "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+      "initialization_mode": "built",
+      "initialization_ms": 896327.9914600002,
+      "validation": "valid"
+    }
+  },
+  "warm": {
+    "process_spawn_to_ready_ms": 2280,
+    "startup_total_ms": 1203.91,
+    "source_ms": 158.77,
+    "model_load_ms": 98.89,
+    "index_initialization_ms": 937.803119,
+    "lifecycle": {
+      "build_timestamp_unix_ms": 1797350431937,
+      "compatibility": "compatible",
+      "disk_footprint_bytes": 70701410,
+      "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+      "initialization_mode": "loaded",
+      "initialization_ms": 937.803119,
+      "validation": "valid"
+    }
+  },
+  "source_load_probe": {
+    "content_hash_ms": 5.740898000000014,
+    "discovery_ms": 9.461839999999999,
+    "fingerprint_ms": 23.32465,
+    "normalize_ms": 116.99681299999982,
+    "read_ms": 7.282869999999988,
+    "total_ms": 163.601938
+  },
+  "cache_load_probe": {
+    "decode_ms": 489.341803,
+    "file_integrity_ms": 286.700702,
+    "manifest_ms": 0.041907,
+    "pointer_ms": 0.018931,
+    "total_ms": 776.1046729999999
+  },
+  "memory": {
+    "cold": {
+      "process_spawn_to_ready_ms": 896630,
+      "peak_rss_kb": 550452,
+      "resident_rss_at_readiness_kb": 486144,
+      "resident_rss_before_representative_queries_kb": 486180,
+      "resident_rss_after_representative_queries_kb": 494348,
+      "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; peak includes the full cold build."
+    },
+    "warm": {
+      "process_spawn_to_ready_ms": 2280,
+      "peak_rss_kb": 389352,
+      "resident_rss_at_readiness_kb": 302412,
+      "resident_rss_before_representative_queries_kb": 302448,
+      "resident_rss_after_representative_queries_kb": 314808,
+      "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; cache and model files were already present in the OS filesystem cache."
+    }
+  },
+  "storage": {
+    "source_collection_bytes": 6120020,
+    "documents_json_bytes": 6573950,
+    "passages_json_bytes": 16407178,
+    "bm25_json_bytes": 17967032,
+    "embeddings_bin_bytes": 29750808,
+    "manifest_json_bytes": 2218,
+    "current_json_bytes": 224,
+    "semantic_payload_bytes": 46157986,
+    "semantic_payload_with_documents_bytes": 52731936,
+    "metadata_bytes": 2442,
+    "total_bytes": 70701410,
+    "documents": 1126,
+    "passages": 19369,
+    "bytes_per_document": 62789.88454706927,
+    "bytes_per_passage": 3650.2354277453665,
+    "component_definitions": {
+      "semantic_payload": "passages.json + embeddings.bin",
+      "semantic_payload_with_documents": "documents.json + passages.json + embeddings.bin",
+      "bm25": "bm25.json",
+      "metadata": "manifest.json + current.json"
+    }
+  },
+  "query_parity": {
+    "cold_aggregate": {
+      "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+      "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+    },
+    "warm_aggregate": {
+      "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+      "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+    },
+    "aggregate_equal": true,
+    "per_query": [
+      {
+        "label": "Q1",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      },
+      {
+        "label": "Q2",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      },
+      {
+        "label": "Q3",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      },
+      {
+        "label": "Q4",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      },
+      {
+        "label": "Q5",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      },
+      {
+        "label": "Q6",
+        "semantic_count": 5,
+        "bm25_count": 5,
+        "hybrid_count": 5,
+        "identifier_mode": "none",
+        "identifier_found": null,
+        "ranking_signature_equal": true,
+        "score_signature_equal": true,
+        "provenance": {
+          "checked": true,
+          "checks": {
+            "document_id": true,
+            "line_bounds": true,
+            "passage_substring": true,
+            "relative_path": true
+          },
+          "method": "hybrid",
+          "ok": true
+        }
+      }
+    ],
+    "provenance_checked": 6,
+    "provenance_passed": 6,
+    "identifier_checks_equal": true,
+    "identifier_checks": {
+      "CAL-002": {
+        "found": false,
+        "hybrid_returned": 0,
+        "mode": "identifier_only",
+        "ranking_signature_sha256": "1ffcae4326f7b08d31200d0a7c34ed6edbd797c74d675ba3d1b01064503a20f1",
+        "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
+        "semantic_returned": 5
+      },
+      "RR-P0-01": {
+        "found": true,
+        "hybrid_returned": 3,
+        "mode": "identifier_only",
+        "ranking_signature_sha256": "25ccd1bd09f5c32beb72904bc013be92eabbdf06d8a9c52bf1926cf392c5bee3",
+        "score_signature_sha256": "06f68b7654024dd690f2f47e1d9f78cda586820468dd2f5c9b18b83a449c64f0",
+        "semantic_returned": 5
+      }
+    },
+    "absolute_path_violations": [],
+    "privacy_note": "Query texts, result passage text, source filenames and absolute source paths are not included. Signatures are SHA-256 digests over normalized results; provenance booleans are checks, not content."
+  }
+}

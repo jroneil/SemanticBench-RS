@@ -1,0 +1,16 @@
+{
+  "configurations": [
+    {
+      "documents": 1126,
+      "id": "fixed-128-0",
+      "max_tokens": 128,
+      "overlap": 0,
+      "passages": 16612,
+      "sha256": "ec68028896e315e1743d6f1f9a2b50089d9c75f93f0eeaaf2c33b5b66071b36d",
+      "strategy": "fixed"
+    }
+  ],
+  "dataset": "forgelogicworks-docs",
+  "documents": 1126,
+  "source_bytes": 6120020
+}

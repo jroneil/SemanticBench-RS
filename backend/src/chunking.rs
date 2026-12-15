@@ -7,13 +7,18 @@
 use crate::Result;
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use serde::{Deserialize, Serialize};
-use std::{collections::VecDeque, fmt, io, str::FromStr};
+use std::{collections::VecDeque, fmt, io, str::FromStr, time::Instant};
 use tokenizers::{Tokenizer, TruncationParams};
 
 pub const MODEL_MAX_TOKENS: usize = 256;
 pub const MAX_PASSAGE_TOKENS: usize = 254;
 pub const DEFAULT_CHUNK_TOKENS: usize = 128;
 pub const DEFAULT_CHUNK_OVERLAP: usize = 0;
+/// The observable boundary algorithm introduced in Phase 11.
+///
+/// Phase 12 optimizations must preserve this version's output. Any later
+/// change to passage boundaries, text or provenance must bump the version.
+pub const CHUNKING_ALGORITHM_VERSION: &str = "phase11-heading-aware-v1";
 
 fn invalid(message: impl Into<String>) -> Box<dyn std::error::Error + Send + Sync> {
     io::Error::new(io::ErrorKind::InvalidData, message.into()).into()
@@ -48,7 +53,7 @@ impl FromStr for ChunkingStrategy {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DirectoryChunkConfig {
     pub strategy: ChunkingStrategy,
     pub max_tokens: usize,
@@ -100,6 +105,49 @@ pub struct Chunk {
     pub strategy: ChunkingStrategy,
 }
 
+/// Optional timing and counter diagnostics for chunking benchmarks.
+///
+/// The production `chunk_document` path runs with diagnostics disabled. The
+/// counters and timings are active only in `chunk_document_profiled`.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct ChunkingProfile {
+    pub total_ms: f64,
+    pub parse_ms: f64,
+    pub line_starts_ms: f64,
+    pub tokenization_ms: f64,
+    pub span_generation_ms: f64,
+    pub pack_ms: f64,
+    pub overlap_ms: f64,
+    pub assembly_ms: f64,
+    pub tokenizer_calls: usize,
+    pub tokenized_bytes: usize,
+    pub fits_checks: usize,
+    pub fits_bytes: usize,
+    pub sections: usize,
+    pub pieces: usize,
+    pub chunks: usize,
+    pub heading_path_clones: usize,
+    #[serde(skip)]
+    active: bool,
+}
+
+impl ChunkingProfile {
+    fn enabled() -> Self {
+        Self {
+            active: true,
+            ..Self::default()
+        }
+    }
+
+    fn record_encode(&mut self, text: &str, elapsed: std::time::Duration) {
+        if self.active {
+            self.tokenizer_calls += 1;
+            self.tokenized_bytes += text.len();
+            self.tokenization_ms += elapsed.as_secs_f64() * 1000.0;
+        }
+    }
+}
+
 fn prepared_tokenizer(tokenizer: &Tokenizer) -> Result<Tokenizer> {
     let mut tokenizer = tokenizer.clone();
     tokenizer.with_padding(None);
@@ -107,8 +155,26 @@ fn prepared_tokenizer(tokenizer: &Tokenizer) -> Result<Tokenizer> {
     Ok(tokenizer)
 }
 
-fn encode_offsets(tokenizer: &Tokenizer, text: &str) -> Result<Vec<(usize, usize)>> {
-    let encoding = tokenizer.encode(text, false)?;
+fn encode(
+    tokenizer: &Tokenizer,
+    text: &str,
+    add_special_tokens: bool,
+    profile: &mut ChunkingProfile,
+) -> Result<tokenizers::Encoding> {
+    let start = profile.active.then(Instant::now);
+    let encoding = tokenizer.encode(text, add_special_tokens)?;
+    if let Some(start) = start {
+        profile.record_encode(text, start.elapsed());
+    }
+    Ok(encoding)
+}
+
+fn encode_offsets(
+    tokenizer: &Tokenizer,
+    text: &str,
+    profile: &mut ChunkingProfile,
+) -> Result<Vec<(usize, usize)>> {
+    let encoding = encode(tokenizer, text, false, profile)?;
     let offsets = encoding.get_offsets();
     if offsets.is_empty() {
         return Err(invalid("document contains no tokens"));
@@ -116,14 +182,27 @@ fn encode_offsets(tokenizer: &Tokenizer, text: &str) -> Result<Vec<(usize, usize
     Ok(offsets.to_vec())
 }
 
-fn token_counts(tokenizer: &Tokenizer, text: &str) -> Result<(usize, usize)> {
-    let no_special = tokenizer.encode(text, false)?.len();
-    let with_special = tokenizer.encode(text, true)?.len();
+fn token_counts(
+    tokenizer: &Tokenizer,
+    text: &str,
+    profile: &mut ChunkingProfile,
+) -> Result<(usize, usize)> {
+    let no_special = encode(tokenizer, text, false, profile)?.len();
+    let with_special = encode(tokenizer, text, true, profile)?.len();
     Ok((no_special, with_special))
 }
 
-fn fits(tokenizer: &Tokenizer, text: &str, max_tokens: usize) -> Result<bool> {
-    let (no_special, with_special) = token_counts(tokenizer, text)?;
+fn fits(
+    tokenizer: &Tokenizer,
+    text: &str,
+    max_tokens: usize,
+    profile: &mut ChunkingProfile,
+) -> Result<bool> {
+    if profile.active {
+        profile.fits_checks += 1;
+        profile.fits_bytes += text.len();
+    }
+    let (no_special, with_special) = token_counts(tokenizer, text, profile)?;
     Ok(with_special <= MODEL_MAX_TOKENS && no_special <= max_tokens)
 }
 
@@ -133,6 +212,7 @@ fn span_end_for_start(
     offsets: &[(usize, usize)],
     start: usize,
     max_tokens: usize,
+    profile: &mut ChunkingProfile,
 ) -> Result<(usize, usize, usize)> {
     let start_byte = offsets[start].0;
     let mut end = (start + max_tokens).min(offsets.len());
@@ -164,7 +244,7 @@ fn span_end_for_start(
             return Err(invalid("token offsets cannot form a valid passage"));
         }
         let candidate = &text[start_byte..end_byte];
-        let (no_special, with_special) = token_counts(tokenizer, candidate)?;
+        let (no_special, with_special) = token_counts(tokenizer, candidate, profile)?;
         if with_special <= MODEL_MAX_TOKENS && no_special <= max_tokens {
             return Ok((end, end_byte, no_special));
         }
@@ -180,18 +260,19 @@ fn fixed_token_spans_prepared(
     tokenizer: &Tokenizer,
     max_tokens: usize,
     overlap: usize,
+    profile: &mut ChunkingProfile,
 ) -> Result<Vec<FixedChunkSpan>> {
     validate_limits(max_tokens, overlap)?;
     if text.trim().is_empty() {
         return Err(invalid("empty document text"));
     }
-    let offsets = encode_offsets(tokenizer, text)?;
+    let offsets = encode_offsets(tokenizer, text, profile)?;
     let mut result = Vec::new();
     let mut start = 0usize;
     while start < offsets.len() {
         let start_byte = offsets[start].0;
         let (next_start, end_byte, token_count) =
-            span_end_for_start(text, tokenizer, &offsets, start, max_tokens)?;
+            span_end_for_start(text, tokenizer, &offsets, start, max_tokens, profile)?;
         result.push(FixedChunkSpan {
             start_byte,
             end_byte,
@@ -213,19 +294,27 @@ pub fn fixed_token_spans(
 ) -> Result<Vec<FixedChunkSpan>> {
     validate_limits(max_tokens, overlap)?;
     let tokenizer = prepared_tokenizer(tokenizer)?;
-    fixed_token_spans_prepared(text, &tokenizer, max_tokens, overlap)
+    fixed_token_spans_prepared(
+        text,
+        &tokenizer,
+        max_tokens,
+        overlap,
+        &mut ChunkingProfile::default(),
+    )
 }
 
 fn first_fixed_span_prepared(
     text: &str,
     tokenizer: &Tokenizer,
     max_tokens: usize,
+    profile: &mut ChunkingProfile,
 ) -> Result<FixedChunkSpan> {
     if text.trim().is_empty() {
         return Err(invalid("empty document text"));
     }
-    let offsets = encode_offsets(tokenizer, text)?;
-    let (_, end_byte, token_count) = span_end_for_start(text, tokenizer, &offsets, 0, max_tokens)?;
+    let offsets = bounded_token_offsets(tokenizer, text, max_tokens, profile)?;
+    let (_, end_byte, token_count) =
+        span_end_for_start(text, tokenizer, &offsets, 0, max_tokens, profile)?;
     Ok(FixedChunkSpan {
         start_byte: 0,
         end_byte,
@@ -523,30 +612,209 @@ fn section_pieces(section: &Section) -> Vec<Piece> {
     pieces
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct WindowFit {
+    tokens: usize,
+    fits: bool,
+}
+
+fn next_char_boundary(text: &str, mut index: usize) -> usize {
+    index = index.min(text.len());
+    while index < text.len() && !text.is_char_boundary(index) {
+        index += 1;
+    }
+    index
+}
+
+fn whitespace_cut(text: &str, start: usize) -> usize {
+    for (offset, character) in text[start..].char_indices() {
+        if character.is_whitespace() {
+            return start + offset + character.len_utf8();
+        }
+    }
+    text.len()
+}
+
+/// Tokenize only the prefix needed to know whether a window fits.
+///
+/// BERT tokenization is word-local for this pinned tokenizer. The prefix is
+/// cut after whitespace, so every token returned is identical to the
+/// corresponding token in the full text. The result contains at least
+/// `limit + 1` offsets when the full text is longer than the limit, or every
+/// offset when the full text fits.
+fn bounded_token_offsets(
+    tokenizer: &Tokenizer,
+    text: &str,
+    limit: usize,
+    profile: &mut ChunkingProfile,
+) -> Result<Vec<(usize, usize)>> {
+    if text.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut target = ((limit + 1).saturating_mul(8)).max(512);
+    loop {
+        let capped = target.min(text.len());
+        let boundary = next_char_boundary(text, capped);
+        let cut = if boundary >= text.len() {
+            text.len()
+        } else {
+            whitespace_cut(text, boundary)
+        };
+        let encoding = encode(tokenizer, &text[..cut], false, profile)?;
+        let offsets = encoding.get_offsets();
+        if offsets.len() > limit {
+            let mut offsets = offsets.to_vec();
+            offsets.truncate(limit + 1);
+            return Ok(offsets);
+        }
+        if cut >= text.len() {
+            return Ok(offsets.to_vec());
+        }
+        target = target.saturating_mul(2).max(cut.saturating_add(1));
+    }
+}
+
+fn section_offsets_if_any(
+    tokenizer: &Tokenizer,
+    text: &str,
+    profile: &mut ChunkingProfile,
+) -> Result<Option<Vec<(usize, usize)>>> {
+    let encoding = encode(tokenizer, text, false, profile)?;
+    let offsets = encoding.get_offsets();
+    if offsets.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(offsets.to_vec()))
+    }
+}
+
+/// Try to count a section window using the section tokenization.
+///
+/// The fast path is used only when both boundaries are adjacent to whitespace
+/// or a document edge and align with token boundaries in the section. Those
+/// conditions make the BERT word-boundary tokenization of the window agree
+/// with the corresponding range of the section tokens. Anything else falls
+/// back to the exact per-window encoder so the historical boundary behavior is
+/// preserved.
+fn fast_window_fit(
+    text: &str,
+    section: &Section,
+    section_text: &str,
+    offsets: &[(usize, usize)],
+    start_byte: usize,
+    end_byte: usize,
+    budget: usize,
+) -> Option<WindowFit> {
+    if start_byte >= end_byte
+        || start_byte < section.start_byte
+        || end_byte > section.end_byte
+        || !text.is_char_boundary(start_byte)
+        || !text.is_char_boundary(end_byte)
+    {
+        return None;
+    }
+    if start_byte > 0 && !text[..start_byte].chars().next_back()?.is_whitespace() {
+        return None;
+    }
+    if end_byte < text.len() && !text[end_byte..].chars().next()?.is_whitespace() {
+        return None;
+    }
+    let start = start_byte - section.start_byte;
+    let end = end_byte - section.start_byte;
+    if end > section_text.len() {
+        return None;
+    }
+    let first = offsets.partition_point(|(token_start, _)| *token_start < start);
+    if first >= offsets.len() || offsets[first].0 != start {
+        return None;
+    }
+    let last = offsets.partition_point(|(token_start, _)| *token_start < end);
+    if last == 0 || offsets[last - 1].1 > end {
+        return None;
+    }
+    if first > last {
+        return None;
+    }
+    let tokens = last - first;
+    Some(WindowFit {
+        tokens,
+        fits: tokens <= budget,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn window_fit(
+    text: &str,
+    tokenizer: &Tokenizer,
+    section: &Section,
+    section_text: &str,
+    offsets: Option<&[(usize, usize)]>,
+    start_byte: usize,
+    end_byte: usize,
+    budget: usize,
+    profile: &mut ChunkingProfile,
+) -> Result<WindowFit> {
+    if let Some(offsets) = offsets {
+        if let Some(fit) = fast_window_fit(
+            text,
+            section,
+            section_text,
+            offsets,
+            start_byte,
+            end_byte,
+            budget,
+        ) {
+            return Ok(fit);
+        }
+    }
+    let offsets = bounded_token_offsets(tokenizer, &text[start_byte..end_byte], budget, profile)?;
+    let tokens = offsets.len();
+    Ok(WindowFit {
+        tokens,
+        fits: tokens <= budget,
+    })
+}
+
 fn pack_section(
     text: &str,
     tokenizer: &Tokenizer,
     section: &Section,
     first_budget: usize,
     later_budget: usize,
+    profile: &mut ChunkingProfile,
 ) -> Result<Vec<FixedChunkSpan>> {
     let pieces = section_pieces(section);
+    if profile.active {
+        profile.pieces += pieces.len();
+    }
     if pieces.is_empty() {
         return Ok(Vec::new());
     }
+    let section_text = &text[section.start_byte..section.end_byte];
+    let offsets = section_offsets_if_any(tokenizer, section_text, profile)?;
     let mut queue = VecDeque::from(pieces);
     let mut result = Vec::new();
-    let mut current: Option<(usize, usize, usize)> = None;
+    let mut current: Option<(usize, usize, usize, usize)> = None;
     while let Some(mut piece) = queue.pop_front() {
         if piece.start_byte >= piece.end_byte {
             continue;
         }
-        if let Some((start_byte, end_byte, budget)) = current {
-            if fits(tokenizer, &text[start_byte..piece.end_byte], budget)? {
-                current = Some((start_byte, piece.end_byte, budget));
+        if let Some((start_byte, end_byte, budget, token_count)) = current {
+            let fit = window_fit(
+                text,
+                tokenizer,
+                section,
+                section_text,
+                offsets.as_deref(),
+                start_byte,
+                piece.end_byte,
+                budget,
+                profile,
+            )?;
+            if fit.fits {
+                current = Some((start_byte, piece.end_byte, budget, fit.tokens));
                 continue;
             }
-            let (token_count, _) = token_counts(tokenizer, &text[start_byte..end_byte])?;
             result.push(FixedChunkSpan {
                 start_byte,
                 end_byte,
@@ -561,12 +829,23 @@ fn pack_section(
         } else {
             later_budget
         };
-        let piece_text = &text[piece.start_byte..piece.end_byte];
-        if fits(tokenizer, piece_text, budget)? {
-            current = Some((piece.start_byte, piece.end_byte, budget));
+        let fit = window_fit(
+            text,
+            tokenizer,
+            section,
+            section_text,
+            offsets.as_deref(),
+            piece.start_byte,
+            piece.end_byte,
+            budget,
+            profile,
+        )?;
+        if fit.fits {
+            current = Some((piece.start_byte, piece.end_byte, budget, fit.tokens));
             continue;
         }
-        let first = first_fixed_span_prepared(piece_text, tokenizer, budget)?;
+        let piece_text = &text[piece.start_byte..piece.end_byte];
+        let first = first_fixed_span_prepared(piece_text, tokenizer, budget, profile)?;
         let prefix_end = piece.start_byte + first.end_byte;
         if prefix_end <= piece.start_byte {
             return Err(invalid("could not split an oversized section"));
@@ -581,8 +860,7 @@ fn pack_section(
             queue.push_front(piece);
         }
     }
-    if let Some((start_byte, end_byte, _)) = current {
-        let (token_count, _) = token_counts(tokenizer, &text[start_byte..end_byte])?;
+    if let Some((start_byte, end_byte, _, token_count)) = current {
         result.push(FixedChunkSpan {
             start_byte,
             end_byte,
@@ -603,12 +881,13 @@ fn apply_overlap_within_section(
     overlap: usize,
     max_tokens: usize,
     spans: Vec<FixedChunkSpan>,
+    profile: &mut ChunkingProfile,
 ) -> Result<Vec<FixedChunkSpan>> {
     if overlap == 0 || spans.len() <= 1 {
         return Ok(spans);
     }
     let section_text = &text[section.start_byte..section.end_byte];
-    let offsets = encode_offsets(tokenizer, section_text)?;
+    let offsets = encode_offsets(tokenizer, section_text, profile)?;
     let mut result = Vec::with_capacity(spans.len());
     for (index, span) in spans.into_iter().enumerate() {
         if index == 0 {
@@ -631,8 +910,14 @@ fn apply_overlap_within_section(
             if new_start > span.start_byte {
                 break;
             }
-            if fits(tokenizer, &text[new_start..span.end_byte], max_tokens)? {
-                let (token_count, _) = token_counts(tokenizer, &text[new_start..span.end_byte])?;
+            if fits(
+                tokenizer,
+                &text[new_start..span.end_byte],
+                max_tokens,
+                profile,
+            )? {
+                let (token_count, _) =
+                    token_counts(tokenizer, &text[new_start..span.end_byte], profile)?;
                 chosen = Some(FixedChunkSpan {
                     start_byte: new_start,
                     end_byte: span.end_byte,
@@ -677,17 +962,35 @@ fn fixed_chunks(
     tokenizer: &Tokenizer,
     is_markdown: bool,
     config: DirectoryChunkConfig,
+    profile: &mut ChunkingProfile,
 ) -> Result<Vec<Chunk>> {
-    let spans = fixed_token_spans_prepared(text, tokenizer, config.max_tokens, config.overlap)?;
+    let span_start = profile.active.then(Instant::now);
+    let spans =
+        fixed_token_spans_prepared(text, tokenizer, config.max_tokens, config.overlap, profile)?;
+    if let Some(start) = span_start {
+        profile.span_generation_ms += start.elapsed().as_secs_f64() * 1000.0;
+    }
+    let line_start = profile.active.then(Instant::now);
     let starts = line_starts(text);
+    if let Some(start) = line_start {
+        profile.line_starts_ms += start.elapsed().as_secs_f64() * 1000.0;
+    }
+    let parse_start = profile.active.then(Instant::now);
     let structure = if is_markdown {
         parse_markdown(text)
     } else {
         ParsedDocument::default()
     };
+    if let Some(start) = parse_start {
+        profile.parse_ms += start.elapsed().as_secs_f64() * 1000.0;
+    }
     let mut chunks = Vec::with_capacity(spans.len());
     for span in spans {
+        let assembly_start = profile.active.then(Instant::now);
         let (section_heading, heading_path) = if is_markdown {
+            if profile.active {
+                profile.heading_path_clones += 1;
+            }
             section_at(&structure.sections, span.start_byte)
         } else {
             (None, Vec::new())
@@ -705,6 +1008,12 @@ fn fixed_chunks(
             line_end,
             strategy: ChunkingStrategy::Fixed,
         });
+        if let Some(start) = assembly_start {
+            profile.assembly_ms += start.elapsed().as_secs_f64() * 1000.0;
+        }
+    }
+    if profile.active {
+        profile.chunks = chunks.len();
     }
     Ok(chunks)
 }
@@ -722,13 +1031,22 @@ fn heading_chunks(
     tokenizer: &Tokenizer,
     is_markdown: bool,
     config: DirectoryChunkConfig,
+    profile: &mut ChunkingProfile,
 ) -> Result<Vec<Chunk>> {
+    let parse_start = profile.active.then(Instant::now);
     let structure = if is_markdown {
         parse_markdown(text)
     } else {
         parse_plain_text(text)
     };
+    if let Some(start) = parse_start {
+        profile.parse_ms += start.elapsed().as_secs_f64() * 1000.0;
+    }
+    let line_start = profile.active.then(Instant::now);
     let starts = line_starts(text);
+    if let Some(start) = line_start {
+        profile.line_starts_ms += start.elapsed().as_secs_f64() * 1000.0;
+    }
     let mut chunks = Vec::new();
     for section in &structure.sections {
         if section_is_empty(section) {
@@ -737,8 +1055,23 @@ fn heading_chunks(
         if text[section.start_byte..section.end_byte].trim().is_empty() {
             continue;
         }
+        if profile.active {
+            profile.sections += 1;
+        }
         let later_budget = config.max_tokens - config.overlap;
-        let spans = pack_section(text, tokenizer, section, config.max_tokens, later_budget)?;
+        let pack_start = profile.active.then(Instant::now);
+        let spans = pack_section(
+            text,
+            tokenizer,
+            section,
+            config.max_tokens,
+            later_budget,
+            profile,
+        )?;
+        if let Some(start) = pack_start {
+            profile.pack_ms += start.elapsed().as_secs_f64() * 1000.0;
+        }
+        let overlap_start = profile.active.then(Instant::now);
         let spans = apply_overlap_within_section(
             text,
             tokenizer,
@@ -746,11 +1079,19 @@ fn heading_chunks(
             config.overlap,
             config.max_tokens,
             spans,
+            profile,
         )?;
+        if let Some(start) = overlap_start {
+            profile.overlap_ms += start.elapsed().as_secs_f64() * 1000.0;
+        }
         for span in spans {
+            let assembly_start = profile.active.then(Instant::now);
             let (line_start, line_end) =
                 line_range(&starts, text.len(), span.start_byte, span.end_byte);
             let (section_heading, heading_path) = section_heading_and_path(section);
+            if profile.active {
+                profile.heading_path_clones += 1;
+            }
             chunks.push(Chunk {
                 text: text[span.start_byte..span.end_byte].to_owned(),
                 start_byte: span.start_byte,
@@ -762,7 +1103,13 @@ fn heading_chunks(
                 line_end,
                 strategy: ChunkingStrategy::Heading,
             });
+            if let Some(start) = assembly_start {
+                profile.assembly_ms += start.elapsed().as_secs_f64() * 1000.0;
+            }
         }
+    }
+    if profile.active {
+        profile.chunks = chunks.len();
     }
     Ok(chunks)
 }
@@ -773,14 +1120,47 @@ pub fn chunk_document(
     is_markdown: bool,
     config: DirectoryChunkConfig,
 ) -> Result<Vec<Chunk>> {
+    chunk_document_impl(
+        text,
+        tokenizer,
+        is_markdown,
+        config,
+        &mut ChunkingProfile::default(),
+    )
+}
+
+/// Chunk a document and return diagnostic timings and tokenization counters.
+///
+/// The chunking algorithm is identical to `chunk_document`; only diagnostics
+/// are enabled.
+pub fn chunk_document_profiled(
+    text: &str,
+    tokenizer: &Tokenizer,
+    is_markdown: bool,
+    config: DirectoryChunkConfig,
+) -> Result<(Vec<Chunk>, ChunkingProfile)> {
+    let mut profile = ChunkingProfile::enabled();
+    let start = Instant::now();
+    let chunks = chunk_document_impl(text, tokenizer, is_markdown, config, &mut profile)?;
+    profile.total_ms = start.elapsed().as_secs_f64() * 1000.0;
+    Ok((chunks, profile))
+}
+
+fn chunk_document_impl(
+    text: &str,
+    tokenizer: &Tokenizer,
+    is_markdown: bool,
+    config: DirectoryChunkConfig,
+    profile: &mut ChunkingProfile,
+) -> Result<Vec<Chunk>> {
     config.validate()?;
     if text.trim().is_empty() {
         return Err(invalid("empty document text"));
     }
     let tokenizer = prepared_tokenizer(tokenizer)?;
     match config.strategy {
-        ChunkingStrategy::Fixed => fixed_chunks(text, &tokenizer, is_markdown, config),
-        ChunkingStrategy::Heading => heading_chunks(text, &tokenizer, is_markdown, config),
+        ChunkingStrategy::Fixed => fixed_chunks(text, &tokenizer, is_markdown, config, profile),
+        ChunkingStrategy::Heading => heading_chunks(text, &tokenizer, is_markdown, config, profile),
     }
 }
 

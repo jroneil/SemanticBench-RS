@@ -1,0 +1,49 @@
+{
+  "cache_load": {
+    "decode_ms": 489.341803,
+    "file_integrity_ms": 286.700702,
+    "manifest_ms": 0.041907,
+    "pointer_ms": 0.018931,
+    "total_ms": 776.1046729999999
+  },
+  "dataset": "forgelogicworks-docs",
+  "documents": 1126,
+  "index": {
+    "build_timestamp_unix_ms": 1797350431937,
+    "compatibility": "compatible",
+    "disk_footprint_bytes": 70701410,
+    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "initialization_mode": "loaded",
+    "initialization_ms": 850.247354,
+    "validation": "valid"
+  },
+  "index_timings": {
+    "bm25_index_construction_ms": 0.0,
+    "cache_load": {
+      "decode_ms": 489.341803,
+      "file_integrity_ms": 286.700702,
+      "manifest_ms": 0.041907,
+      "pointer_ms": 0.018931,
+      "total_ms": 776.1046729999999
+    },
+    "cache_lookup_ms": 783.232717,
+    "embedding_generation_ms": 0.0,
+    "hybrid_construction_ms": 74.142681,
+    "model_load_ms": 95.495763,
+    "passage_generation_ms": 0.0,
+    "persistence_ms": 0.0,
+    "semantic_index_assembly_ms": 0.0,
+    "total_ms": 952.904961
+  },
+  "passages": 19369,
+  "source_bytes": 6120020,
+  "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+  "source_load": {
+    "content_hash_ms": 5.740898000000014,
+    "discovery_ms": 9.461839999999999,
+    "fingerprint_ms": 23.32465,
+    "normalize_ms": 116.99681299999982,
+    "read_ms": 7.282869999999988,
+    "total_ms": 163.601938
+  }
+}

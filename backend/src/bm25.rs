@@ -85,6 +85,23 @@ pub struct Index {
     pub inverted_index: BTreeMap<String, Vec<Posting>>,
     pub average_length: f64,
 }
+
+/// Compact on-disk form of the BM25 index.
+///
+/// Passage text, IDs, titles and provenance live in the shared directory
+/// passage store. This form stores only the per-passage lengths, postings and
+/// compatibility metadata needed to rebuild the BM25 index.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PersistedIndex {
+    pub format_version: u32,
+    pub tokenizer: String,
+    pub parameters: Parameters,
+    pub document_count: usize,
+    pub lengths: Vec<usize>,
+    pub average_length: f64,
+    pub inverted_index: BTreeMap<String, Vec<Posting>>,
+}
 #[derive(Debug)]
 pub struct Hit<'a> {
     pub passage: &'a Passage,
@@ -139,6 +156,102 @@ impl Index {
                 )
             }),
         )
+    }
+
+    /// Convert this index to the compact persisted representation.
+    pub fn persisted(&self) -> PersistedIndex {
+        PersistedIndex {
+            format_version: self.format_version,
+            tokenizer: self.tokenizer.clone(),
+            parameters: self.parameters,
+            document_count: self.document_count,
+            lengths: self.passages.iter().map(|passage| passage.length).collect(),
+            average_length: self.average_length,
+            inverted_index: self.inverted_index.clone(),
+        }
+    }
+
+    /// Rebuild a validated BM25 index from its compact representation and the
+    /// shared passage catalog.
+    pub fn from_persisted(
+        persisted: PersistedIndex,
+        dataset_id: String,
+        fingerprint: String,
+        document_count: usize,
+        shared_passages: &[crate::search::Passage],
+    ) -> Result<Self> {
+        if persisted.format_version != 1
+            || persisted.tokenizer != TOKENIZER
+            || persisted.document_count != document_count
+            || persisted.lengths.len() != shared_passages.len()
+        {
+            return Err(invalid("stale or incompatible BM25 index"));
+        }
+        persisted.parameters.validate()?;
+        if shared_passages.is_empty() {
+            return Err(invalid("empty document collection"));
+        }
+        let mut frequencies: Vec<BTreeMap<String, usize>> =
+            vec![BTreeMap::new(); shared_passages.len()];
+        let mut document_frequencies = BTreeMap::new();
+        for (term, postings) in &persisted.inverted_index {
+            if term.is_empty() || postings.is_empty() {
+                return Err(invalid("malformed BM25 posting list"));
+            }
+            document_frequencies.insert(term.clone(), postings.len());
+            for posting in postings {
+                if posting.passage >= shared_passages.len() || posting.frequency == 0 {
+                    return Err(invalid("invalid BM25 posting"));
+                }
+                if frequencies[posting.passage]
+                    .insert(term.clone(), posting.frequency)
+                    .is_some()
+                {
+                    return Err(invalid("duplicate BM25 posting"));
+                }
+            }
+        }
+        for (passage_index, length) in persisted.lengths.iter().enumerate() {
+            let total: usize = frequencies[passage_index].values().sum();
+            if total != *length {
+                return Err(invalid(
+                    "BM25 passage length does not match posting frequencies",
+                ));
+            }
+        }
+        let total_length: usize = persisted.lengths.iter().sum();
+        let average_length = total_length as f64 / shared_passages.len() as f64;
+        if average_length <= 0.0
+            || !persisted.average_length.is_finite()
+            || (average_length - persisted.average_length).abs() > 1e-9
+        {
+            return Err(invalid("malformed BM25 average passage length"));
+        }
+        let passages = shared_passages
+            .iter()
+            .enumerate()
+            .map(|(index, passage)| Passage {
+                document_id: passage.document_id.clone(),
+                title: passage.title.clone(),
+                passage_id: passage.passage_id.clone(),
+                ordinal: passage.ordinal,
+                text: passage.text.clone(),
+                length: persisted.lengths[index],
+                frequencies: frequencies[index].clone(),
+            })
+            .collect();
+        Ok(Self {
+            format_version: 1,
+            dataset_id,
+            fingerprint,
+            tokenizer: TOKENIZER.into(),
+            parameters: persisted.parameters,
+            document_count,
+            passages,
+            document_frequencies,
+            inverted_index: persisted.inverted_index,
+            average_length: persisted.average_length,
+        })
     }
 
     fn assemble(

@@ -81,15 +81,30 @@ pub struct Hit<'a> {
     pub score: f32,
 }
 
-fn embed_passages(model: &Embedder, passages: &mut [Passage]) -> Result<()> {
+pub(crate) fn embed_passages_with_progress<F>(
+    model: &Embedder,
+    passages: &mut [Passage],
+    mut progress: F,
+) -> Result<()>
+where
+    F: FnMut(usize, usize),
+{
+    let total = passages.len();
+    let mut completed = 0;
     for batch in passages.chunks_mut(8) {
         let inputs: Vec<&str> = batch.iter().map(|p| p.text.as_str()).collect();
         let embeddings = model.embed_batch(&inputs)?;
         for (passage, embedding) in batch.iter_mut().zip(embeddings) {
             passage.embedding = embedding;
         }
+        completed += batch.len();
+        progress(completed, total);
     }
     Ok(())
+}
+
+fn embed_passages(model: &Embedder, passages: &mut [Passage]) -> Result<()> {
+    embed_passages_with_progress(model, passages, |_, _| {})
 }
 
 pub fn load_corpus(path: &Path) -> Result<(Corpus, String)> {
@@ -189,58 +204,11 @@ impl Index {
         fingerprint: String,
         config: DirectoryChunkConfig,
     ) -> Result<Self> {
-        validate_corpus(corpus)?;
-        config.validate()?;
         let tokenizer = model.tokenizer();
-        let mut passages = Vec::new();
-        for document in &corpus.documents {
-            let Some(metadata) = &document.metadata else {
-                return Err(invalid(
-                    "directory document is missing required source metadata",
-                ));
-            };
-            let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
-            for (ordinal, chunk) in chunk_document(&document.text, &tokenizer, is_markdown, config)?
-                .into_iter()
-                .enumerate()
-            {
-                passages.push(Passage {
-                    document_id: document.id.clone(),
-                    title: document.title.clone(),
-                    passage_id: format!("{}:{ordinal}", document.id),
-                    ordinal,
-                    text: chunk.text,
-                    embedding: Vec::new(),
-                    metadata: Some(PassageMetadata {
-                        relative_path: metadata.relative_path.clone(),
-                        section_heading: chunk.section_heading,
-                        heading_path: chunk.heading_path,
-                        line_start: chunk.line_start,
-                        line_end: chunk.line_end,
-                        token_count: chunk.token_count,
-                        chunking_strategy: chunk.strategy,
-                    }),
-                });
-            }
-        }
-        if passages.is_empty() {
-            return Err(invalid("directory chunking produced no passages"));
-        }
+        let mut passages =
+            directory_passages_with_progress(corpus, config, &tokenizer, |_, _, _| {})?;
         embed_passages(model, &mut passages)?;
-        Ok(Self {
-            format_version: 1,
-            dataset_id: corpus.dataset_id.clone(),
-            fingerprint,
-            model: MODEL.into(),
-            revision: REVISION.into(),
-            dimensions: 384,
-            chunking: ChunkConfig {
-                max_tokens: config.max_tokens,
-                overlap: config.overlap,
-            },
-            document_count: corpus.documents.len(),
-            passages,
-        })
+        directory_index_from_passages(corpus, fingerprint, config, passages)
     }
     pub fn save(&self, path: &Path) -> Result<()> {
         if let Some(parent) = path.parent().filter(|x| !x.as_os_str().is_empty()) {
@@ -352,6 +320,85 @@ impl Index {
         self.rank(&model.embed(query)?, top_k)
     }
 }
+
+/// Generate directory passages with the configured chunker.
+///
+/// The callback receives `(documents_processed, total_documents, passages)`.
+/// Chunking and passage wrapping for one document are atomic with respect to
+/// the callback; the callback is never invoked for a partial document.
+pub(crate) fn directory_passages_with_progress<F>(
+    corpus: &Corpus,
+    config: DirectoryChunkConfig,
+    tokenizer: &Tokenizer,
+    mut progress: F,
+) -> Result<Vec<Passage>>
+where
+    F: FnMut(usize, usize, usize),
+{
+    validate_corpus(corpus)?;
+    config.validate()?;
+    let mut passages = Vec::new();
+    let total_documents = corpus.documents.len();
+    for (processed, document) in corpus.documents.iter().enumerate() {
+        let Some(metadata) = &document.metadata else {
+            return Err(invalid(
+                "directory document is missing required source metadata",
+            ));
+        };
+        let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
+        for (ordinal, chunk) in chunk_document(&document.text, tokenizer, is_markdown, config)?
+            .into_iter()
+            .enumerate()
+        {
+            passages.push(Passage {
+                document_id: document.id.clone(),
+                title: document.title.clone(),
+                passage_id: format!("{}:{ordinal}", document.id),
+                ordinal,
+                text: chunk.text,
+                embedding: Vec::new(),
+                metadata: Some(PassageMetadata {
+                    relative_path: metadata.relative_path.clone(),
+                    section_heading: chunk.section_heading,
+                    heading_path: chunk.heading_path,
+                    line_start: chunk.line_start,
+                    line_end: chunk.line_end,
+                    token_count: chunk.token_count,
+                    chunking_strategy: chunk.strategy,
+                }),
+            });
+        }
+        progress(processed + 1, total_documents, passages.len());
+    }
+    if passages.is_empty() {
+        return Err(invalid("directory chunking produced no passages"));
+    }
+    Ok(passages)
+}
+
+/// Assemble the semantic index from already-generated and embedded passages.
+pub(crate) fn directory_index_from_passages(
+    corpus: &Corpus,
+    fingerprint: String,
+    config: DirectoryChunkConfig,
+    passages: Vec<Passage>,
+) -> Result<Index> {
+    Ok(Index {
+        format_version: 1,
+        dataset_id: corpus.dataset_id.clone(),
+        fingerprint,
+        model: MODEL.into(),
+        revision: REVISION.into(),
+        dimensions: 384,
+        chunking: ChunkConfig {
+            max_tokens: config.max_tokens,
+            overlap: config.overlap,
+        },
+        document_count: corpus.documents.len(),
+        passages,
+    })
+}
+
 /// Report one query's embedding and linear-ranking times separately.
 pub fn timed_search<'a>(
     index: &'a Index,

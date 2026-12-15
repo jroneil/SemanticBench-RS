@@ -1,0 +1,111 @@
+{
+  "available_parallelism": 12,
+  "chunk_only": false,
+  "configurations": [
+    {
+      "bm25_ms": 5.1482,
+      "bm25_vocabulary": 965,
+      "chunking": {
+        "assembly_ms": 0.010764000000000001,
+        "chunks": 57,
+        "fits_bytes": 0,
+        "fits_checks": 0,
+        "heading_path_clones": 57,
+        "line_starts_ms": 0.026607999999999996,
+        "overlap_ms": 0.0,
+        "pack_ms": 0.0,
+        "parse_ms": 0.26723199999999997,
+        "pieces": 0,
+        "profile_total_ms": 58.324618,
+        "sections": 0,
+        "span_generation_ms": 25.203643999999997,
+        "tokenization_ms": 24.872857,
+        "tokenized_bytes": 84975,
+        "tokenizer_calls": 124,
+        "wall_ms": 58.378445
+      },
+      "configuration": {
+        "max_tokens": 128,
+        "overlap": 0,
+        "strategy": "fixed"
+      },
+      "documents_chunked": 10,
+      "embedding_ms": 3299.042169,
+      "estimated_total_from_process_start_ms": 3472.032308,
+      "hybrid_ms": 0.986473,
+      "id": "fixed-128-0",
+      "passage_tokens": 5780,
+      "passages": 57,
+      "peak_rss_kb": {
+        "vm_hwm_kb": 193864,
+        "vm_rss_kb": 122852
+      },
+      "semantic_assembly_ms": 0.0018750000000000001
+    },
+    {
+      "bm25_ms": 1.996496,
+      "bm25_vocabulary": 960,
+      "chunking": {
+        "assembly_ms": 0.019764,
+        "chunks": 69,
+        "fits_bytes": 0,
+        "fits_checks": 0,
+        "heading_path_clones": 69,
+        "line_starts_ms": 0.03564199999999999,
+        "overlap_ms": 0.0018,
+        "pack_ms": 19.897461000000003,
+        "parse_ms": 0.408553,
+        "pieces": 91,
+        "profile_total_ms": 65.679706,
+        "sections": 45,
+        "span_generation_ms": 0.0,
+        "tokenization_ms": 19.552677,
+        "tokenized_bytes": 46550,
+        "tokenizer_calls": 75,
+        "wall_ms": 65.798936
+      },
+      "configuration": {
+        "max_tokens": 128,
+        "overlap": 0,
+        "strategy": "heading"
+      },
+      "documents_chunked": 10,
+      "embedding_ms": 3642.25185,
+      "estimated_total_from_process_start_ms": 3818.906465,
+      "hybrid_ms": 0.383528,
+      "id": "heading-128-0",
+      "passage_tokens": 5731,
+      "passages": 69,
+      "peak_rss_kb": {
+        "vm_hwm_kb": 193864,
+        "vm_rss_kb": 130552
+      },
+      "semantic_assembly_ms": 0.000509
+    }
+  ],
+  "dataset": {
+    "documents": 10,
+    "fingerprint": "sha256:e1314ab68ca09041f93a236c0f4bdee802d2b87c09b59c7174a2ebaf3bd9d05c",
+    "id": "larkspur-works-docs-v1",
+    "source_bytes": 28325,
+    "source_timings": {
+      "content_hash_ms": 0.034166999999999996,
+      "discovery_ms": 0.227283,
+      "fingerprint_ms": 0.14026,
+      "normalize_ms": 0.616172,
+      "read_ms": 0.072912,
+      "total_ms": 1.142084
+    }
+  },
+  "model": {
+    "dimensions": 384,
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "model_load_ms": 107.33306200000001,
+  "package_version": "0.1.0",
+  "platform": "linux-x86_64",
+  "process_elapsed_ms": 7190.420677,
+  "source_load_ms": 1.142084,
+  "tool": "profile_chunking"
+}

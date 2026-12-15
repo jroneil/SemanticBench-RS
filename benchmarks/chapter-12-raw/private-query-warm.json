@@ -1,0 +1,175 @@
+{
+  "absolute_path_violations": [],
+  "aggregate": {
+    "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
+    "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
+  },
+  "collection_name": "forgelogicworks-docs",
+  "document_count": 1126,
+  "identifier_checks": {
+    "CAL-002": {
+      "found": false,
+      "hybrid_returned": 0,
+      "mode": "identifier_only",
+      "ranking_signature_sha256": "1ffcae4326f7b08d31200d0a7c34ed6edbd797c74d675ba3d1b01064503a20f1",
+      "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
+      "semantic_returned": 5
+    },
+    "RR-P0-01": {
+      "found": true,
+      "hybrid_returned": 3,
+      "mode": "identifier_only",
+      "ranking_signature_sha256": "25ccd1bd09f5c32beb72904bc013be92eabbdf06d8a9c52bf1926cf392c5bee3",
+      "score_signature_sha256": "06f68b7654024dd690f2f47e1d9f78cda586820468dd2f5c9b18b83a449c64f0",
+      "semantic_returned": 5
+    }
+  },
+  "index_lifecycle": {
+    "build_timestamp_unix_ms": 1797350431937,
+    "compatibility": "compatible",
+    "disk_footprint_bytes": 70701410,
+    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "initialization_mode": "loaded",
+    "initialization_ms": 937.803119,
+    "validation": "valid"
+  },
+  "passage_count": 19369,
+  "provenance": {
+    "checked": 6,
+    "passed": 6
+  },
+  "queries": [
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q1",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "9ac9acc429624df229ef9a5a9e8e3059d87ae16aa6e2254e1c48f2e652154599",
+      "ranking_signature_sha256": "edf3418cfc78e0172da719a89566b257a9f30cecdb6a48ab7ccaa97c8a2fc67a",
+      "score_signature_sha256": "756bce0af66bd4c9bdafe45a37cc574a94e9882930b7b49412ed0d372dd29e5a",
+      "semantic_count": 5
+    },
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q2",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "d8ae5d997e8896e610e193d98b01bbc3bf0b6e9de678380ffbda26b8de17abfb",
+      "ranking_signature_sha256": "4e8ace95c6af128b0eecb5737c7fa485f7f6b524103c5788188d5f27325c9962",
+      "score_signature_sha256": "aeb4f4e5c0972e9fd429909fc2b23a2d2b9fdb2d72fbd2a4f7edb7ccfcfecac5",
+      "semantic_count": 5
+    },
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q3",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "0da72496f6f1d34a41c9f68fbb4e185c4582dad9e85f12af27bf94a75c92b96c",
+      "ranking_signature_sha256": "5f1169a9cc11ac9d29e854aff658c65b831472779f29c87be90d179ce33b2e7f",
+      "score_signature_sha256": "16a7d33d3d3ef9985073e00e687de346d631b3296066ab6dac589e8034db3575",
+      "semantic_count": 5
+    },
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q4",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "a570aefe5617273d328ec5757445d30495e3f05ec97ad735edd35f274beaeebf",
+      "ranking_signature_sha256": "7446fa4da0e6125714a781b79448f9e40772331840e07af00b47277c02e6b73b",
+      "score_signature_sha256": "3c1103560e33557f6dde80f4600aca5a3a83e8e87938ad2d9b00c19ef11ba30a",
+      "semantic_count": 5
+    },
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q5",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "880fe79443808c2bf27701b817c401bcc0ddc2496e1148d5b305aef17622d24e",
+      "ranking_signature_sha256": "af9493b50a3290d50b067fc0768a1cc52b50a94ff33ad6cfbfeb76ddc6c3847a",
+      "score_signature_sha256": "4b648b5277b09cac0ec390edfeac721ea70552c4d83c4621747347a52dd079a1",
+      "semantic_count": 5
+    },
+    {
+      "bm25_count": 5,
+      "hybrid_count": 5,
+      "identifier_found": null,
+      "identifier_mode": "none",
+      "label": "Q6",
+      "provenance": {
+        "checked": true,
+        "checks": {
+          "document_id": true,
+          "line_bounds": true,
+          "passage_substring": true,
+          "relative_path": true
+        },
+        "method": "hybrid",
+        "ok": true
+      },
+      "query_sha256": "ad83a6717370ce937de6708f3b09a2d5890eb9f4523ee794ce947db150b178eb",
+      "ranking_signature_sha256": "24e3dfabd391bca8b81beea029139ee1be501952f661de80724aacbff28ee7d9",
+      "score_signature_sha256": "0061f33e8534f1799bb0fbd34adcecac7701cc88add21f23978fc5b3fdbdddca",
+      "semantic_count": 5
+    }
+  ]
+}

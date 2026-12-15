@@ -129,6 +129,10 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     );
     assert_eq!(info["index_ready"], true);
     assert!(info["index_build_ms"].is_number());
+    assert_eq!(info["index_lifecycle"]["initialization_mode"], "built");
+    assert_eq!(info["index_lifecycle"]["compatibility"], "missing");
+    assert_eq!(info["index_lifecycle"]["validation"], "valid");
+    assert!(info["index_lifecycle"]["disk_footprint_bytes"].is_null());
     assert_eq!(
         info["chunking"],
         serde_json::json!({

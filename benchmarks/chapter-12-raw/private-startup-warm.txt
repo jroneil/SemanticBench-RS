@@ -1,0 +1,6 @@
+documents: discovered 1126 documents from 1126 candidate files in 12.38 ms; read 7.56 ms; normalize 108.17 ms; hash 5.76 ms; fingerprint 23.63 ms; source bytes 6120020; skipped empty 0, unsupported 414, hidden 0, excluded 0, symlinks 0
+index: loaded compatible persisted directory index b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3 in 863.1 ms
+source: directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369
+chunking: heading; max tokens: 128; overlap: 0
+index lifecycle: initialization loaded; compatibility compatible; validation valid; id b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3; created 2026-12-15 16:00:31 UTC; initialization 937.80 ms; footprint 67.43 MiB
+startup: source 158.77 ms; model 98.89 ms; indexes 937.80 ms; total 1203.91 ms; listening 127.0.0.1:18082

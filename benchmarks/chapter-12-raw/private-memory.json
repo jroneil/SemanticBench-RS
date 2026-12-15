@@ -1,0 +1,18 @@
+{
+  "cold": {
+    "process_spawn_to_ready_ms": 896630,
+    "peak_rss_kb": 550452,
+    "resident_rss_at_readiness_kb": 486144,
+    "resident_rss_before_representative_queries_kb": 486180,
+    "resident_rss_after_representative_queries_kb": 494348,
+    "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; peak includes the full cold build."
+  },
+  "warm": {
+    "process_spawn_to_ready_ms": 2280,
+    "peak_rss_kb": 389352,
+    "resident_rss_at_readiness_kb": 302412,
+    "resident_rss_before_representative_queries_kb": 302448,
+    "resident_rss_after_representative_queries_kb": 314808,
+    "wall_note": "VmHWM and VmRSS from /proc/<pid>/status; cache and model files were already present in the OS filesystem cache."
+  }
+}

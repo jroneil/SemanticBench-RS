@@ -18,6 +18,7 @@ export interface Info {
   passage_count: number;
   index_ready: boolean;
   index_build_ms: number | null;
+  index_lifecycle: IndexLifecycle;
   chunking: {
     strategy: "fixed" | "heading";
     max_tokens: number;
@@ -26,6 +27,21 @@ export interface Info {
   methods: string[];
   bm25_parameters: { k1: number; b: number };
   index_format_versions: { semantic: number; bm25: number };
+}
+export interface IndexLifecycle {
+  initialization_mode: "built" | "loaded";
+  compatibility:
+    | "compatible"
+    | "missing"
+    | "stale"
+    | "incompatible"
+    | "forced-rebuild"
+    | "invalid-cache";
+  validation: "valid" | "invalid";
+  index_id: string | null;
+  build_timestamp_unix_ms: number | null;
+  initialization_ms: number;
+  disk_footprint_bytes: number | null;
 }
 export interface DocumentMetadata {
   filename: string;
@@ -138,6 +154,21 @@ const metadata = (v: unknown): v is DocumentMetadata =>
   str(v.content_hash);
 const chunkingStrategy = (v: unknown): v is "fixed" | "heading" =>
   v === "fixed" || v === "heading";
+const indexLifecycle = (v: unknown): v is IndexLifecycle =>
+  object(v) &&
+  (v.initialization_mode === "built" || v.initialization_mode === "loaded") &&
+  (v.compatibility === "compatible" ||
+    v.compatibility === "missing" ||
+    v.compatibility === "stale" ||
+    v.compatibility === "incompatible" ||
+    v.compatibility === "forced-rebuild" ||
+    v.compatibility === "invalid-cache") &&
+  (v.validation === "valid" || v.validation === "invalid") &&
+  (v.index_id === null || str(v.index_id)) &&
+  (v.build_timestamp_unix_ms === null ||
+    num(v.build_timestamp_unix_ms)) &&
+  num(v.initialization_ms) &&
+  (v.disk_footprint_bytes === null || num(v.disk_footprint_bytes));
 const passageMetadata = (v: unknown): v is PassageMetadata =>
   object(v) &&
   str(v.relative_path) &&
@@ -170,6 +201,7 @@ const info = (v: unknown): v is Info =>
   num(v.passage_count) &&
   typeof v.index_ready === "boolean" &&
   (v.index_build_ms === null || num(v.index_build_ms)) &&
+  indexLifecycle(v.index_lifecycle) &&
   object(v.chunking) &&
   chunkingStrategy(v.chunking.strategy) &&
   num(v.chunking.max_tokens) &&
