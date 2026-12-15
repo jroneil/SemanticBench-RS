@@ -1,6 +1,6 @@
 # SemanticBench-RS tutorial
 
-This tutorial helps software developers who know how to build applications but are new to machine learning learn how model artifacts become local embeddings, and how to evaluate retrieval. The goal is to understand Hugging Face, reproduce a Python reference, implement CPU inference in Rust, verify parity, compare semantic search with BM25, and report actual results.
+This tutorial helps software developers who know how to build applications but are new to machine learning learn how model artifacts become local embeddings, and how to evaluate retrieval. Readers unfamiliar with practical AI architecture should start with [Paper 00: AI Where It Matters](../docs/whitepapers/00-ai-where-it-matters.md); the tutorial remains the build path. The goal is to understand Hugging Face, reproduce a Python reference, implement CPU inference in Rust, verify parity, compare semantic search with BM25, and report actual results.
 
 ## Prerequisites and setup
 

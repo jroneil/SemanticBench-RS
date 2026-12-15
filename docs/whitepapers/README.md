@@ -3,15 +3,17 @@
 SemanticBench-RS has three complementary learning paths: building through the
 [tutorial](../../tutorial/README.md), reproducing development through preserved
 prompts, and investigating through technical white papers and reproducible
-experiments. This register lists the committed research papers and the
-unnumbered companion documents. The papers are research reports, not
-implementation guides; each links to the code, data and benchmark artifacts
-that support its claims.
+experiments. This register lists the committed papers and the unnumbered companion
+documents. The numbered papers include conceptual introductions and research
+reports, not implementation guides; each links to the code, data and benchmark
+artifacts that support its claims. Readers unfamiliar with practical AI
+architecture should start with Paper 00.
 
 ## Numbered papers
 
 | Paper | Title | Phase | Publication date | File |
 |---|---|---|---|---|
+| 00 | AI Where It Matters: Integrating Neural Networks with Traditional Software Engineering | Conceptual introduction, written after Phase 14 | December 15, 2026 (retrospective) | [00-ai-where-it-matters.md](00-ai-where-it-matters.md) |
 | 02 | The Impact of Document Structure and Chunking Strategy on Semantic, Lexical and Hybrid Information Retrieval | Phase 11A | December 15, 2026 | [02-document-structure-and-chunking-strategy.md](02-document-structure-and-chunking-strategy.md) |
 | 03 | The Computational Cost of Local Semantic Search: Index Persistence, Startup Performance and Retrieval Correctness | Phase 12A | December 15, 2026 (retrospective; published after Paper 04) | [03-index-persistence-and-performance.md](03-index-persistence-and-performance.md) |
 | 04 | Beyond Token Boundaries: The Effects of Contextual Enrichment and Passage Balancing on Information Retrieval | Phase 13A | December 15, 2026 | [04-contextual-passage-enrichment.md](04-contextual-passage-enrichment.md) |
@@ -26,9 +28,112 @@ publication released after Paper 04; it fills the missing Phase 12 position
 without changing Paper 04's publication-time record. Paper 04's own text noted
 that no Markdown paper numbered `03` was committed when it was published; that
 statement is preserved as part of Paper 04's history, and Paper 03 is the later
-retrospective paper. The Phase 12 persistence work is documented by Paper 03,
+retrospective paper.
+
+Paper 00 is a retrospective conceptual introduction written after Phase 14. It
+is numbered 00 for reading order, not chronology; it does not alter the
+publication-time record above. It is the recommended starting point for readers
+unfamiliar with practical AI architecture. The Phase 12 persistence work is documented by Paper 03,
 [docs/12-persistent-directory-indexes-and-performance.md](../12-persistent-directory-indexes-and-performance.md)
 and [benchmarks/chapter-12-persistence.json](../../benchmarks/chapter-12-persistence.json).
+
+## Suggested reading order
+
+Start with [Paper 00](00-ai-where-it-matters.md), then progress through the
+technical research papers:
+
+1. [Paper 00 — AI Where It Matters](00-ai-where-it-matters.md) — conceptual introduction.
+2. [Paper 02 — Document Structure and Chunking Strategy](02-document-structure-and-chunking-strategy.md).
+3. [Paper 03 — The Computational Cost of Local Semantic Search](03-index-persistence-and-performance.md).
+4. [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md).
+5. The implementation guides for [Phase 09](../09-identifier-aware-hybrid-retrieval.md), [Phase 10](../10-configurable-document-directory.md), [Phase 11](../11-heading-aware-chunking.md), [Phase 12](../12-persistent-directory-indexes-and-performance.md), [Phase 13](../13-contextual-passage-enrichment.md) and [Phase 14](../14-incremental-document-indexing.md).
+
+This is reading order, not publication order. The chronology above records the
+earlier publication relationships; Paper 00 was written after Phase 14.
+
+## Paper 00 — AI Where It Matters
+
+**Paper number:** 00  
+**Title:** AI Where It Matters: Integrating Neural Networks with Traditional Software Engineering  
+**Subtitle:** A Practical Study of Local Artificial Intelligence Using Hugging Face, Rust and Candle  
+**Author:** Joe ONeil  
+**Project:** SemanticBench-RS  
+**Publication date:** December 15, 2026 (retrospective; written after Phase 14)  
+**Paper version:** 1.0  
+**Status:** Technical white paper — retrospective introductory paper  
+**Referenced repository revision:** `7f44f29e22a5e07efaadd594618a2113e09e01fa`  
+**Phase 14 implementation revision:** `400dd96a938a706e64b30d5742788acdba23451f`  
+**Paper file:** [00-ai-where-it-matters.md](00-ai-where-it-matters.md)
+
+### Abstract
+
+Modern AI-powered applications do not necessarily require conversational large
+language models, autonomous agents or hosted AI services. They can use a
+pretrained neural network for one bounded capability while conventional software
+handles preparation, retrieval, persistence, validation and application
+behavior. SemanticBench-RS illustrates this architecture with a local
+`all-MiniLM-L6-v2` embedding model, Rust Candle inference, semantic and BM25
+retrieval, hybrid rank fusion, persistent indexes and Phase 14 incremental
+indexing. The paper explains why AI is an architectural component rather than
+the whole architecture, distinguishes learned inference from deterministic
+processing, examines computational reuse and local deployment, and argues for
+deterministic verification. It treats AI-assisted development as separate from
+AI-powered runtime behavior. It does not introduce a new benchmark or change
+application behavior.
+
+### Related tutorials
+
+- [Chapter 01 — Hugging Face fundamentals](../../tutorial/01-hugging-face.md)
+- [Chapter 02 — Python reference embeddings](../../tutorial/02-python-reference.md)
+- [Chapter 03 — Rust and Candle inference](../../tutorial/03-rust-candle-inference.md)
+- [Chapter 04 — Embedding correctness and parity](../../tutorial/04-embedding-correctness-and-parity.md)
+- [Chapter 05 — Semantic document search](../../tutorial/05-semantic-document-search.md)
+- [Chapter 06 — BM25 keyword search](../../tutorial/06-bm25-keyword-search.md)
+- [Chapter 07 — Axum REST API](../../tutorial/07-axum-rest-api.md)
+- [Chapter 08 — Next.js frontend](../../tutorial/08-nextjs-search-interface.md)
+- [Phase 09 — Identifier-aware hybrid retrieval](../09-identifier-aware-hybrid-retrieval.md)
+- [Phase 10 — Configurable document directories](../10-configurable-document-directory.md)
+- [Phase 11 — Heading-aware chunking](../11-heading-aware-chunking.md)
+- [Phase 12 — Persistent directory indexes](../12-persistent-directory-indexes-and-performance.md)
+- [Phase 13 — Contextual passage enrichment](../13-contextual-passage-enrichment.md)
+- [Phase 14 — Incremental document indexing](../14-incremental-document-indexing.md)
+
+### Related research papers
+
+- [Paper 02 — Document Structure and Chunking Strategy](02-document-structure-and-chunking-strategy.md)
+- [Paper 03 — The Computational Cost of Local Semantic Search](03-index-persistence-and-performance.md)
+- [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md)
+- [Preliminary paraphrase study](semantic-search-paraphrase-sensitivity.md) (unnumbered)
+
+### Supporting artifacts
+
+- [Paper 00 file](00-ai-where-it-matters.md)
+- [Paper 00 diagram generator](charts/generate_paper00_diagrams.py)
+- [Paper 00 figure source data](charts/paper00-sources.json)
+- [Phase 14 benchmark artifact](../../benchmarks/chapter-14-incremental-indexing.json)
+- [Phase 14 guide](../14-incremental-document-indexing.md)
+- [Phase 14 prompt](../../prompts/00a-ai-architecture-whitepaper.md)
+- [White paper register](README.md)
+
+### Reproducibility
+
+The paper uses committed repository evidence and verified public literature. It
+runs no new benchmark. Its seven conceptual SVG figures are generated by:
+
+```sh
+python3 docs/whitepapers/charts/generate_paper00_diagrams.py
+```
+
+The script uses the Python standard library and the existing shared SVG helpers;
+it reads `paper00-sources.json` and the Phase 14 benchmark artifact. The figures
+are conceptual and should not be read as experimental measurements. The paper's
+project-specific values are cited to committed guides, papers and benchmark
+artifacts. The author-reported 98% execution estimate is not an independent
+productivity measurement. The project records owner review and automated
+verification; no formal independent peer review is claimed. No private source
+content is added by Paper 00, and no application behavior, model inference,
+retrieval algorithm, persistence schema, default configuration, relevance label
+or historical benchmark artifact is changed.
 
 ## Paper 03 — The Computational Cost of Local Semantic Search
 

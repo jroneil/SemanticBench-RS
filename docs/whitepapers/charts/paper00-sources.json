@@ -1,0 +1,97 @@
+{
+  "paper": "00",
+  "title": "AI Where It Matters: Integrating Neural Networks with Traditional Software Engineering",
+  "subtitle": "A Practical Study of Local Artificial Intelligence Using Hugging Face, Rust and Candle",
+  "referenced_repository_revision": "7f44f29e22a5e07efaadd594618a2113e09e01fa",
+  "phase14_implementation_revision": "400dd96a938a706e64b30d5742788acdba23451f",
+  "model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "embedding_dimensions": 384,
+    "parameters": "22.7M",
+    "max_sequence_tokens": 256,
+    "max_content_tokens": 254,
+    "pooling": "mean pooling over attended token states",
+    "normalization": "L2 norm",
+    "runtime_precision": "CPU float32"
+  },
+  "software": {
+    "inference_framework": "Candle 0.11.1",
+    "tokenizer": "Hugging Face Tokenizers 0.22.2",
+    "model_hub": "hf-hub 0.4.3",
+    "api": "Axum 0.8.9 / Tokio 1.54.2",
+    "frontend": "Next.js / TypeScript",
+    "bm25": "k1=1.2, b=0.75",
+    "hybrid": "reciprocal rank fusion, k=60, exact identifier constraint",
+    "directory_chunking_default": "heading-aware, 128 tokens, overlap 0",
+    "synthetic_default": "fixed-token, 128 tokens, overlap 16",
+    "directory_schema": 3,
+    "synthetic_demonstration": "48 documents, 48 passages"
+  },
+  "selected_evidence": {
+    "phase09": {
+      "query_count": 18,
+      "semantic_recall_at_1": 0.591,
+      "bm25_recall_at_1": 0.682,
+      "hybrid_recall_at_1": 0.864,
+      "hybrid_recall_at_5": 0.939,
+      "hybrid_mrr_at_10": 0.932,
+      "source": "docs/whitepapers/02-document-structure-and-chunking-strategy.md"
+    },
+    "phase11": {
+      "collection": "10 documents, 29 labeled queries",
+      "semantic_passage_recall_at_1_fixed_128_0": 0.500,
+      "semantic_passage_recall_at_1_heading_128_0": 0.910,
+      "bm25_passage_recall_at_1_fixed_128_0": 0.350,
+      "bm25_passage_recall_at_1_heading_128_0": 0.820,
+      "hybrid_passage_recall_at_1_fixed_128_0": 0.430,
+      "hybrid_passage_recall_at_1_heading_128_0": 0.870,
+      "hybrid_mrr_fixed_128_0": 0.660,
+      "hybrid_mrr_heading_128_0": 0.960,
+      "source": "benchmarks/chapter-11-chunking.json"
+    },
+    "phase12": {
+      "public_process_cold_ms": 3818.99,
+      "public_process_warm_ms": 152.79,
+      "private_process_cold_ms": 896630,
+      "private_process_warm_ms": 2280,
+      "source": "benchmarks/chapter-12-persistence.json"
+    },
+    "phase13": {
+      "collection": "8 documents, 33 queries, 15 procedural spans",
+      "semantic_passage_mrr_baseline": 0.714,
+      "semantic_passage_mrr_configuration_f": 0.789,
+      "bm25_passage_mrr_baseline": 0.798,
+      "bm25_passage_mrr_configuration_f": 0.899,
+      "hybrid_passage_mrr_baseline": 0.724,
+      "hybrid_passage_mrr_configuration_f": 0.842,
+      "best_semantic_passage_mrr_configurations_c_e": 0.804,
+      "hybrid_procedural_completeness_baseline": 0.800,
+      "hybrid_procedural_completeness_configuration_f": 1.000,
+      "source": "benchmarks/chapter-13-contextual-enrichment.json"
+    },
+    "phase14": {
+      "scenario_s2": "20 documents, 1 modified, 60 of 64 embeddings reused (93.75%)",
+      "scenario_s6": "100 documents, 1 modified, 99 of 101 embeddings reused (98.02%)",
+      "scenario_s11": "100 documents, 100 modified, 0 of 200 embeddings reused (0%)",
+      "all_parity": true,
+      "max_embedding_difference": 1.126900315284729e-7,
+      "source": "benchmarks/chapter-14-incremental-indexing.json"
+    },
+    "paraphrase_study": {
+      "maximum_embedding_component_difference": 2.12e-7,
+      "note": "Two similar supplier-quality queries produced materially different rankings in the preliminary paraphrase study; numerical parity did not guarantee the same top-ranked document.",
+      "source": "docs/whitepapers/semantic-search-paraphrase-sensitivity.md"
+    }
+  },
+  "figures": [
+    "fig-00-1-traditional-vs-ai.svg",
+    "fig-00-2-text-to-embedding.svg",
+    "fig-00-3-index-and-query.svg",
+    "fig-00-4-semanticbench-architecture.svg",
+    "fig-00-5-reuse-and-incremental.svg",
+    "fig-00-6-development-vs-runtime-ai.svg",
+    "fig-00-7-learning-paths.svg"
+  ],
+  "notes": "All project-specific values are taken from committed repository evidence. The 1,000-document example in the paper is explicitly illustrative. The diagram script does not read private source content."
+}

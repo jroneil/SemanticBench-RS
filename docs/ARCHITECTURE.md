@@ -2,6 +2,8 @@
 
 Status: Chapters 1–8 and the Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directory, Phase 11 heading-aware chunking/evaluation, Phase 12 persistent directory indexes/startup optimization, Phase 13 contextual passage enrichment/tail balancing and Phase 14 incremental document indexing/computational reuse implementations are complete; broader evaluation remains planned.
 
+For a conceptual introduction to how the neural component, deterministic retrieval and the surrounding application fit together, start with [Paper 00 — AI Where It Matters](whitepapers/00-ai-where-it-matters.md). It is a retrospective introduction written after Phase 14; it does not replace the architecture contract below.
+
 ## Components
 ```mermaid
 flowchart TD
