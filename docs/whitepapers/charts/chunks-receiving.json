@@ -1,0 +1,601 @@
+{
+  "source": "datasets/chunking/docs/operations/receiving.md",
+  "source_lines": 83,
+  "description": "Actual chunk outputs for the Phase 11A white paper. Not a benchmark run.",
+  "configurations": [
+    {
+      "id": "fixed-128-0",
+      "strategy": "fixed",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 0,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 0,
+          "end_byte": 608,
+          "token_count": 115,
+          "line_start": 1,
+          "line_end": 14,
+          "section_heading": "Receiving and Receipt Reversal",
+          "heading_path": [
+            "Receiving and Receipt Reversal"
+          ],
+          "text": "# Receiving and Receipt Reversal\n\n## Receiving workflow\n\nReceive deliveries at the inbound dock and compare the packing slip against the\npurchase order before moving material into the inspection area. If a shipment\ndoes not reference an approved purchase order, create an exception and notify\npurchasing rather than posting a receipt.\n\n1. Scan the carrier tracking number and select the purchase order.\n2. Confirm the supplier, ship-to location and line items.\n3. Record the received quantity for each line and note any damage.\n4. Move the material to an inspection location and leave the receipt in draft.\n\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 608,
+          "end_byte": 1189,
+          "token_count": 127,
+          "line_start": 15,
+          "line_end": 24,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "| Receipt status | Meaning | Next action |\n| --- | --- | --- |\n| Draft | Quantities are being entered and no stock has moved | Complete the review and post, or discard the draft |\n| Posted | Stock and ledger balances have been updated | Continue to inspection or reverse with approval |\n| Reversed | The posting has been offset and stock restored | Retain the audit record and review the reason code |\n\nThe standard receiving policy is RCV-101. A receipt must not be posted for a\nsupplier that is on hold, and material without a valid purchase order must be\nheld as an exception.\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 1189,
+          "end_byte": 1856,
+          "token_count": 122,
+          "line_start": 25,
+          "line_end": 39,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving inspection"
+          ],
+          "text": "## Receiving inspection\n\nIncoming material remains in the inspection location until its sampling plan is\ncomplete. Use the plan attached to the purchased item, record every required\nmeasurement, and enter a passing or failing result. Missing samples or missing\nmeasurements fail closed: the receiver cannot post a purchase-order receipt\nwithout an accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n- Record the lot, serial or batch reference for every measured unit.\n- Quarantine rejected material and notify the quality team.\n- Do not release stock to production until inspection is accepted.\n\n## Reversing a posted receipt\n\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1856,
+          "end_byte": 2524,
+          "token_count": 128,
+          "line_start": 40,
+          "line_end": 50,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "A posted receipt can be reversed when the material has not been consumed or\ntransferred to another location. The reversal policy is RCV-204. Reversal is a\ncontrolled correction, not a way to edit a receipt that is still in draft.\n\nBefore opening a reversal, reconcile the receipt against the inspection record,\nthe current stock balance and any open quality hold. If the receipt created lots\nor serial records, confirm that those records can be restored or marked as\nreversed without losing their history. Reversal requires a reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n\n1. Open the posted receipt and select **Reverse**.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 2524,
+          "end_byte": 3064,
+          "token_count": 102,
+          "line_start": 51,
+          "line_end": 60,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "2. Choose the reason code: wrong quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. Record a note explaining the correction and reference the original receipt.\n4. Submit the reversal for approval. The approver must not be the person who\n   posted the receipt.\n5. After approval, confirm that stock returns to its previous balance and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 3064,
+          "end_byte": 3631,
+          "token_count": 111,
+          "line_start": 61,
+          "line_end": 70,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "| Reversal reason | Example | Required evidence |\n| --- | --- | --- |\n| Wrong quantity | 120 units received instead of 100 | Packing slip or count sheet |\n| Duplicate receipt | Same delivery posted twice | Original receipt reference |\n| Rejected material | Inspection failed after posting | Inspection failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n\nDo not create a new receipt to correct an old one without reversing the old\nrecord. A reversal that leaves the original receipt active creates a duplicate\nstock balance. "
+        },
+        {
+          "index": 6,
+          "start_byte": 3631,
+          "end_byte": 4302,
+          "token_count": 119,
+          "line_start": 70,
+          "line_end": 82,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "After the reversal is accepted, review the affected lots, stock\nbalances and open purchase orders, then notify purchasing if the correction\nchanges a supplier commitment. The reversal record must remain linked to the\noriginal receipt, the reason code, the approver and any evidence attached to the\ncase.\n\n## Returning rejected material\n\nRejected material that is being sent back to a supplier uses return\nauthorization RMA-311. Create the return authorization from the rejected\nreceipt, attach the inspection failure record and confirm the supplier's return\ninstructions. The return shipment is a separate logistics transaction and does\nnot replace the receipt reversal. "
+        },
+        {
+          "index": 7,
+          "start_byte": 4302,
+          "end_byte": 4429,
+          "token_count": 22,
+          "line_start": 82,
+          "line_end": 83,
+          "section_heading": "Returning rejected material",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Returning rejected material"
+          ],
+          "text": "After the supplier receives the return, apply\nthe supplier credit to the purchase order unless the material is being replaced.\n"
+        }
+      ]
+    },
+    {
+      "id": "fixed-128-16",
+      "strategy": "fixed",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 16,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 0,
+          "end_byte": 608,
+          "token_count": 115,
+          "line_start": 1,
+          "line_end": 14,
+          "section_heading": "Receiving and Receipt Reversal",
+          "heading_path": [
+            "Receiving and Receipt Reversal"
+          ],
+          "text": "# Receiving and Receipt Reversal\n\n## Receiving workflow\n\nReceive deliveries at the inbound dock and compare the packing slip against the\npurchase order before moving material into the inspection area. If a shipment\ndoes not reference an approved purchase order, create an exception and notify\npurchasing rather than posting a receipt.\n\n1. Scan the carrier tracking number and select the purchase order.\n2. Confirm the supplier, ship-to location and line items.\n3. Record the received quantity for each line and note any damage.\n4. Move the material to an inspection location and leave the receipt in draft.\n\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 528,
+          "end_byte": 1053,
+          "token_count": 115,
+          "line_start": 13,
+          "line_end": 21,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "4. Move the material to an inspection location and leave the receipt in draft.\n\n| Receipt status | Meaning | Next action |\n| --- | --- | --- |\n| Draft | Quantities are being entered and no stock has moved | Complete the review and post, or discard the draft |\n| Posted | Stock and ledger balances have been updated | Continue to inspection or reverse with approval |\n| Reversed | The posting has been offset and stock restored | Retain the audit record and review the reason code |\n\nThe standard receiving policy is RCV-101. "
+        },
+        {
+          "index": 2,
+          "start_byte": 981,
+          "end_byte": 1628,
+          "token_count": 119,
+          "line_start": 19,
+          "line_end": 33,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "and review the reason code |\n\nThe standard receiving policy is RCV-101. A receipt must not be posted for a\nsupplier that is on hold, and material without a valid purchase order must be\nheld as an exception.\n\n## Receiving inspection\n\nIncoming material remains in the inspection location until its sampling plan is\ncomplete. Use the plan attached to the purchased item, record every required\nmeasurement, and enter a passing or failing result. Missing samples or missing\nmeasurements fail closed: the receiver cannot post a purchase-order receipt\nwithout an accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1537,
+          "end_byte": 2087,
+          "token_count": 110,
+          "line_start": 31,
+          "line_end": 43,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving inspection"
+          ],
+          "text": "accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n- Record the lot, serial or batch reference for every measured unit.\n- Quarantine rejected material and notify the quality team.\n- Do not release stock to production until inspection is accepted.\n\n## Reversing a posted receipt\n\nA posted receipt can be reversed when the material has not been consumed or\ntransferred to another location. The reversal policy is RCV-204. Reversal is a\ncontrolled correction, not a way to edit a receipt that is still in draft.\n\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 2011,
+          "end_byte": 2644,
+          "token_count": 121,
+          "line_start": 42,
+          "line_end": 53,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "controlled correction, not a way to edit a receipt that is still in draft.\n\nBefore opening a reversal, reconcile the receipt against the inspection record,\nthe current stock balance and any open quality hold. If the receipt created lots\nor serial records, confirm that those records can be restored or marked as\nreversed without losing their history. Reversal requires a reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n\n1. Open the posted receipt and select **Reverse**.\n2. Choose the reason code: wrong quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. "
+        },
+        {
+          "index": 5,
+          "start_byte": 2557,
+          "end_byte": 3064,
+          "token_count": 94,
+          "line_start": 51,
+          "line_end": 60,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. Record a note explaining the correction and reference the original receipt.\n4. Submit the reversal for approval. The approver must not be the person who\n   posted the receipt.\n5. After approval, confirm that stock returns to its previous balance and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n"
+        },
+        {
+          "index": 6,
+          "start_byte": 2976,
+          "end_byte": 3631,
+          "token_count": 127,
+          "line_start": 58,
+          "line_end": 70,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "by the reason code, such as a return\n   authorization or an inspection failure record.\n\n| Reversal reason | Example | Required evidence |\n| --- | --- | --- |\n| Wrong quantity | 120 units received instead of 100 | Packing slip or count sheet |\n| Duplicate receipt | Same delivery posted twice | Original receipt reference |\n| Rejected material | Inspection failed after posting | Inspection failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n\nDo not create a new receipt to correct an old one without reversing the old\nrecord. A reversal that leaves the original receipt active creates a duplicate\nstock balance. "
+        },
+        {
+          "index": 7,
+          "start_byte": 3537,
+          "end_byte": 4203,
+          "token_count": 119,
+          "line_start": 69,
+          "line_end": 81,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "record. A reversal that leaves the original receipt active creates a duplicate\nstock balance. After the reversal is accepted, review the affected lots, stock\nbalances and open purchase orders, then notify purchasing if the correction\nchanges a supplier commitment. The reversal record must remain linked to the\noriginal receipt, the reason code, the approver and any evidence attached to the\ncase.\n\n## Returning rejected material\n\nRejected material that is being sent back to a supplier uses return\nauthorization RMA-311. Create the return authorization from the rejected\nreceipt, attach the inspection failure record and confirm the supplier's return\ninstructions. "
+        },
+        {
+          "index": 8,
+          "start_byte": 4109,
+          "end_byte": 4429,
+          "token_count": 54,
+          "line_start": 80,
+          "line_end": 83,
+          "section_heading": "Returning rejected material",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Returning rejected material"
+          ],
+          "text": "receipt, attach the inspection failure record and confirm the supplier's return\ninstructions. The return shipment is a separate logistics transaction and does\nnot replace the receipt reversal. After the supplier receives the return, apply\nthe supplier credit to the purchase order unless the material is being replaced.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-128-0",
+      "strategy": "heading",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 0,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 34,
+          "end_byte": 608,
+          "token_count": 110,
+          "line_start": 3,
+          "line_end": 14,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "## Receiving workflow\n\nReceive deliveries at the inbound dock and compare the packing slip against the\npurchase order before moving material into the inspection area. If a shipment\ndoes not reference an approved purchase order, create an exception and notify\npurchasing rather than posting a receipt.\n\n1. Scan the carrier tracking number and select the purchase order.\n2. Confirm the supplier, ship-to location and line items.\n3. Record the received quantity for each line and note any damage.\n4. Move the material to an inspection location and leave the receipt in draft.\n\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 608,
+          "end_byte": 1188,
+          "token_count": 127,
+          "line_start": 15,
+          "line_end": 23,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "| Receipt status | Meaning | Next action |\n| --- | --- | --- |\n| Draft | Quantities are being entered and no stock has moved | Complete the review and post, or discard the draft |\n| Posted | Stock and ledger balances have been updated | Continue to inspection or reverse with approval |\n| Reversed | The posting has been offset and stock restored | Retain the audit record and review the reason code |\n\nThe standard receiving policy is RCV-101. A receipt must not be posted for a\nsupplier that is on hold, and material without a valid purchase order must be\nheld as an exception.\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 1189,
+          "end_byte": 1825,
+          "token_count": 114,
+          "line_start": 25,
+          "line_end": 37,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving inspection"
+          ],
+          "text": "## Receiving inspection\n\nIncoming material remains in the inspection location until its sampling plan is\ncomplete. Use the plan attached to the purchased item, record every required\nmeasurement, and enter a passing or failing result. Missing samples or missing\nmeasurements fail closed: the receiver cannot post a purchase-order receipt\nwithout an accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n- Record the lot, serial or batch reference for every measured unit.\n- Quarantine rejected material and notify the quality team.\n- Do not release stock to production until inspection is accepted.\n\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1825,
+          "end_byte": 2472,
+          "token_count": 122,
+          "line_start": 38,
+          "line_end": 48,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "## Reversing a posted receipt\n\nA posted receipt can be reversed when the material has not been consumed or\ntransferred to another location. The reversal policy is RCV-204. Reversal is a\ncontrolled correction, not a way to edit a receipt that is still in draft.\n\nBefore opening a reversal, reconcile the receipt against the inspection record,\nthe current stock balance and any open quality hold. If the receipt created lots\nor serial records, confirm that those records can be restored or marked as\nreversed without losing their history. Reversal requires a reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 2473,
+          "end_byte": 3064,
+          "token_count": 116,
+          "line_start": 50,
+          "line_end": 60,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "1. Open the posted receipt and select **Reverse**.\n2. Choose the reason code: wrong quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. Record a note explaining the correction and reference the original receipt.\n4. Submit the reversal for approval. The approver must not be the person who\n   posted the receipt.\n5. After approval, confirm that stock returns to its previous balance and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 3064,
+          "end_byte": 3460,
+          "token_count": 78,
+          "line_start": 61,
+          "line_end": 66,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "| Reversal reason | Example | Required evidence |\n| --- | --- | --- |\n| Wrong quantity | 120 units received instead of 100 | Packing slip or count sheet |\n| Duplicate receipt | Same delivery posted twice | Original receipt reference |\n| Rejected material | Inspection failed after posting | Inspection failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n"
+        },
+        {
+          "index": 6,
+          "start_byte": 3461,
+          "end_byte": 3935,
+          "token_count": 90,
+          "line_start": 68,
+          "line_end": 74,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "Do not create a new receipt to correct an old one without reversing the old\nrecord. A reversal that leaves the original receipt active creates a duplicate\nstock balance. After the reversal is accepted, review the affected lots, stock\nbalances and open purchase orders, then notify purchasing if the correction\nchanges a supplier commitment. The reversal record must remain linked to the\noriginal receipt, the reason code, the approver and any evidence attached to the\ncase.\n"
+        },
+        {
+          "index": 7,
+          "start_byte": 3936,
+          "end_byte": 4429,
+          "token_count": 84,
+          "line_start": 76,
+          "line_end": 83,
+          "section_heading": "Returning rejected material",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Returning rejected material"
+          ],
+          "text": "## Returning rejected material\n\nRejected material that is being sent back to a supplier uses return\nauthorization RMA-311. Create the return authorization from the rejected\nreceipt, attach the inspection failure record and confirm the supplier's return\ninstructions. The return shipment is a separate logistics transaction and does\nnot replace the receipt reversal. After the supplier receives the return, apply\nthe supplier credit to the purchase order unless the material is being replaced.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-128-16",
+      "strategy": "heading",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 16,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 34,
+          "end_byte": 608,
+          "token_count": 110,
+          "line_start": 3,
+          "line_end": 14,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "## Receiving workflow\n\nReceive deliveries at the inbound dock and compare the packing slip against the\npurchase order before moving material into the inspection area. If a shipment\ndoes not reference an approved purchase order, create an exception and notify\npurchasing rather than posting a receipt.\n\n1. Scan the carrier tracking number and select the purchase order.\n2. Confirm the supplier, ship-to location and line items.\n3. Record the received quantity for each line and note any damage.\n4. Move the material to an inspection location and leave the receipt in draft.\n\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 528,
+          "end_byte": 1010,
+          "token_count": 105,
+          "line_start": 13,
+          "line_end": 19,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "4. Move the material to an inspection location and leave the receipt in draft.\n\n| Receipt status | Meaning | Next action |\n| --- | --- | --- |\n| Draft | Quantities are being entered and no stock has moved | Complete the review and post, or discard the draft |\n| Posted | Stock and ledger balances have been updated | Continue to inspection or reverse with approval |\n| Reversed | The posting has been offset and stock restored | Retain the audit record and review the reason code |\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 924,
+          "end_byte": 1188,
+          "token_count": 54,
+          "line_start": 19,
+          "line_end": 23,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "been offset and stock restored | Retain the audit record and review the reason code |\n\nThe standard receiving policy is RCV-101. A receipt must not be posted for a\nsupplier that is on hold, and material without a valid purchase order must be\nheld as an exception.\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1189,
+          "end_byte": 1825,
+          "token_count": 114,
+          "line_start": 25,
+          "line_end": 37,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving inspection"
+          ],
+          "text": "## Receiving inspection\n\nIncoming material remains in the inspection location until its sampling plan is\ncomplete. Use the plan attached to the purchased item, record every required\nmeasurement, and enter a passing or failing result. Missing samples or missing\nmeasurements fail closed: the receiver cannot post a purchase-order receipt\nwithout an accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n- Record the lot, serial or batch reference for every measured unit.\n- Quarantine rejected material and notify the quality team.\n- Do not release stock to production until inspection is accepted.\n\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 1825,
+          "end_byte": 2472,
+          "token_count": 122,
+          "line_start": 38,
+          "line_end": 48,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "## Reversing a posted receipt\n\nA posted receipt can be reversed when the material has not been consumed or\ntransferred to another location. The reversal policy is RCV-204. Reversal is a\ncontrolled correction, not a way to edit a receipt that is still in draft.\n\nBefore opening a reversal, reconcile the receipt against the inspection record,\nthe current stock balance and any open quality hold. If the receipt created lots\nor serial records, confirm that those records can be restored or marked as\nreversed without losing their history. Reversal requires a reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 2382,
+          "end_byte": 2947,
+          "token_count": 112,
+          "line_start": 47,
+          "line_end": 58,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n\n1. Open the posted receipt and select **Reverse**.\n2. Choose the reason code: wrong quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. Record a note explaining the correction and reference the original receipt.\n4. Submit the reversal for approval. The approver must not be the person who\n   posted the receipt.\n5. After approval, confirm that stock returns to its previous balance and that\n   lot or serial history shows the reversal.\n6. "
+        },
+        {
+          "index": 6,
+          "start_byte": 2866,
+          "end_byte": 3460,
+          "token_count": 114,
+          "line_start": 56,
+          "line_end": 66,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "to its previous balance and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n| Reversal reason | Example | Required evidence |\n| --- | --- | --- |\n| Wrong quantity | 120 units received instead of 100 | Packing slip or count sheet |\n| Duplicate receipt | Same delivery posted twice | Original receipt reference |\n| Rejected material | Inspection failed after posting | Inspection failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n"
+        },
+        {
+          "index": 7,
+          "start_byte": 3366,
+          "end_byte": 3935,
+          "token_count": 106,
+          "line_start": 65,
+          "line_end": 74,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n\nDo not create a new receipt to correct an old one without reversing the old\nrecord. A reversal that leaves the original receipt active creates a duplicate\nstock balance. After the reversal is accepted, review the affected lots, stock\nbalances and open purchase orders, then notify purchasing if the correction\nchanges a supplier commitment. The reversal record must remain linked to the\noriginal receipt, the reason code, the approver and any evidence attached to the\ncase.\n"
+        },
+        {
+          "index": 8,
+          "start_byte": 3936,
+          "end_byte": 4429,
+          "token_count": 84,
+          "line_start": 76,
+          "line_end": 83,
+          "section_heading": "Returning rejected material",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Returning rejected material"
+          ],
+          "text": "## Returning rejected material\n\nRejected material that is being sent back to a supplier uses return\nauthorization RMA-311. Create the return authorization from the rejected\nreceipt, attach the inspection failure record and confirm the supplier's return\ninstructions. The return shipment is a separate logistics transaction and does\nnot replace the receipt reversal. After the supplier receives the return, apply\nthe supplier credit to the purchase order unless the material is being replaced.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-254-32",
+      "strategy": "heading",
+      "requested_max_tokens": 256,
+      "max_tokens": 254,
+      "overlap": 32,
+      "note": "Requested 256-token target reduced to 254 content tokens because the model input limit is 256 tokens including two special tokens.",
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 34,
+          "end_byte": 1188,
+          "token_count": 237,
+          "line_start": 3,
+          "line_end": 23,
+          "section_heading": "Receiving workflow",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving workflow"
+          ],
+          "text": "## Receiving workflow\n\nReceive deliveries at the inbound dock and compare the packing slip against the\npurchase order before moving material into the inspection area. If a shipment\ndoes not reference an approved purchase order, create an exception and notify\npurchasing rather than posting a receipt.\n\n1. Scan the carrier tracking number and select the purchase order.\n2. Confirm the supplier, ship-to location and line items.\n3. Record the received quantity for each line and note any damage.\n4. Move the material to an inspection location and leave the receipt in draft.\n\n| Receipt status | Meaning | Next action |\n| --- | --- | --- |\n| Draft | Quantities are being entered and no stock has moved | Complete the review and post, or discard the draft |\n| Posted | Stock and ledger balances have been updated | Continue to inspection or reverse with approval |\n| Reversed | The posting has been offset and stock restored | Retain the audit record and review the reason code |\n\nThe standard receiving policy is RCV-101. A receipt must not be posted for a\nsupplier that is on hold, and material without a valid purchase order must be\nheld as an exception.\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 1189,
+          "end_byte": 1825,
+          "token_count": 114,
+          "line_start": 25,
+          "line_end": 37,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Receiving inspection"
+          ],
+          "text": "## Receiving inspection\n\nIncoming material remains in the inspection location until its sampling plan is\ncomplete. Use the plan attached to the purchased item, record every required\nmeasurement, and enter a passing or failing result. Missing samples or missing\nmeasurements fail closed: the receiver cannot post a purchase-order receipt\nwithout an accepted inspection.\n\n- Verify the certificate of conformance where the item requires one.\n- Record the lot, serial or batch reference for every measured unit.\n- Quarantine rejected material and notify the quality team.\n- Do not release stock to production until inspection is accepted.\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 1825,
+          "end_byte": 3064,
+          "token_count": 238,
+          "line_start": 38,
+          "line_end": 60,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "## Reversing a posted receipt\n\nA posted receipt can be reversed when the material has not been consumed or\ntransferred to another location. The reversal policy is RCV-204. Reversal is a\ncontrolled correction, not a way to edit a receipt that is still in draft.\n\nBefore opening a reversal, reconcile the receipt against the inspection record,\nthe current stock balance and any open quality hold. If the receipt created lots\nor serial records, confirm that those records can be restored or marked as\nreversed without losing their history. Reversal requires a reason code and a\nsecond approver when the receipt value exceeds the authorization limit.\n\n1. Open the posted receipt and select **Reverse**.\n2. Choose the reason code: wrong quantity, wrong supplier, duplicate receipt,\n   rejected material or posting error.\n3. Record a note explaining the correction and reference the original receipt.\n4. Submit the reversal for approval. The approver must not be the person who\n   posted the receipt.\n5. After approval, confirm that stock returns to its previous balance and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 2890,
+          "end_byte": 3935,
+          "token_count": 200,
+          "line_start": 56,
+          "line_end": 74,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Reversing a posted receipt"
+          ],
+          "text": "and that\n   lot or serial history shows the reversal.\n6. Attach any evidence required by the reason code, such as a return\n   authorization or an inspection failure record.\n\n| Reversal reason | Example | Required evidence |\n| --- | --- | --- |\n| Wrong quantity | 120 units received instead of 100 | Packing slip or count sheet |\n| Duplicate receipt | Same delivery posted twice | Original receipt reference |\n| Rejected material | Inspection failed after posting | Inspection failure record |\n| Posting error | Wrong purchase order selected | Corrected purchase order |\n\nDo not create a new receipt to correct an old one without reversing the old\nrecord. A reversal that leaves the original receipt active creates a duplicate\nstock balance. After the reversal is accepted, review the affected lots, stock\nbalances and open purchase orders, then notify purchasing if the correction\nchanges a supplier commitment. The reversal record must remain linked to the\noriginal receipt, the reason code, the approver and any evidence attached to the\ncase.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 3936,
+          "end_byte": 4429,
+          "token_count": 84,
+          "line_start": 76,
+          "line_end": 83,
+          "section_heading": "Returning rejected material",
+          "heading_path": [
+            "Receiving and Receipt Reversal",
+            "Returning rejected material"
+          ],
+          "text": "## Returning rejected material\n\nRejected material that is being sent back to a supplier uses return\nauthorization RMA-311. Create the return authorization from the rejected\nreceipt, attach the inspection failure record and confirm the supplier's return\ninstructions. The return shipment is a separate logistics transaction and does\nnot replace the receipt reversal. After the supplier receives the return, apply\nthe supplier credit to the purchase order unless the material is being replaced.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,697 @@
+{
+  "source": "datasets/chunking/docs/quality/inspection-failures.md",
+  "source_lines": 60,
+  "description": "Actual chunk outputs for the Phase 11A white paper. Not a benchmark run.",
+  "configurations": [
+    {
+      "id": "fixed-128-0",
+      "strategy": "fixed",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 0,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 0,
+          "end_byte": 657,
+          "token_count": 127,
+          "line_start": 1,
+          "line_end": 17,
+          "section_heading": "Inspection Failures and CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA"
+          ],
+          "text": "# Inspection Failures and CAPA\n\n## Inspection failure response\n\nAn inspection failure records a nonconformance; it does not automatically scrap\nthe inventory. The failing inspection must be reviewed before material can move\nout of quarantine. Record the failed characteristic, the measured value, the\nacceptance limit and the identity of the inspector.\n\n### Immediate containment\n\n1. Stop the affected operation and identify every lot, serial and location that\n   may be affected.\n2. Move the material to a quarantine location and mark it as unavailable for\n   production or shipment.\n3. Notify the quality lead and the owner of the affected work order.\n4. "
+        },
+        {
+          "index": 1,
+          "start_byte": 657,
+          "end_byte": 831,
+          "token_count": 34,
+          "line_start": 17,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "Preserve the sample, inspection record and any instrument readings.\n5. Do not rework, return or scrap the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 831,
+          "end_byte": 1416,
+          "token_count": 128,
+          "line_start": 22,
+          "line_end": 31,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "| Disposition | When it is appropriate | Required approval |\n| --- | --- | --- |\n| Use as is | The nonconformance does not affect form, fit, function or customer requirements | Quality manager |\n| Rework | The material can be corrected and re-inspected | Quality and production owners |\n| Reject and scrap | The material cannot meet the specification | Quality manager |\n| Return to supplier | The supplier is responsible for the nonconformance | Quality and purchasing |\n| Quarantine for investigation | The extent of the problem is not yet known | Quality lead |\n\n### Notifications\n\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1416,
+          "end_byte": 2016,
+          "token_count": 123,
+          "line_start": 32,
+          "line_end": 44,
+          "section_heading": "Notifications",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Notifications"
+          ],
+          "text": "Notify purchasing when a supplier-caused failure may affect an open receipt.\nNotify production planning when a held lot blocks a released work order. Notify\nthe customer-facing team when a finished-goods failure may require a recall or\ncustomer notification. Record every notification in the nonconformance record.\n\n## Opening a CAPA\n\nA corrective and preventive action is identified as CAPA-301 when an inspection\nfailure is systemic, repeats, or requires a change to a process, procedure or\nsupplier control. A CAPA cannot be closed by retesting the same material without\naddressing the cause.\n\n1. "
+        },
+        {
+          "index": 4,
+          "start_byte": 2016,
+          "end_byte": 2603,
+          "token_count": 120,
+          "line_start": 44,
+          "line_end": 56,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "Create the CAPA from the failing inspection record.\n2. Describe the problem, the affected part or process, and the evidence.\n3. Assign an owner and a target completion date.\n4. Identify the root cause and the containment action already taken.\n5. Define corrective actions, preventive actions and an effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\nThe CAPA record must link to every related nonconformance. Do not duplicate the\nsame corrective action in separate CAPAs unless the owner and effectiveness\nplan are genuinely different.\n\n## Closing a CAPA\n\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 2603,
+          "end_byte": 2902,
+          "token_count": 57,
+          "line_start": 57,
+          "line_end": 60,
+          "section_heading": "Closing a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Closing a CAPA"
+          ],
+          "text": "Before closing a CAPA, verify that every corrective action is complete and that\nthe effectiveness check demonstrates the problem has not recurred. Record the\nverification method, the sample reviewed and the date. If the effectiveness\ncheck fails, reopen the CAPA and document the additional action.\n"
+        }
+      ]
+    },
+    {
+      "id": "fixed-128-16",
+      "strategy": "fixed",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 16,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 0,
+          "end_byte": 657,
+          "token_count": 127,
+          "line_start": 1,
+          "line_end": 17,
+          "section_heading": "Inspection Failures and CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA"
+          ],
+          "text": "# Inspection Failures and CAPA\n\n## Inspection failure response\n\nAn inspection failure records a nonconformance; it does not automatically scrap\nthe inventory. The failing inspection must be reviewed before material can move\nout of quarantine. Record the failed characteristic, the measured value, the\nacceptance limit and the identity of the inspector.\n\n### Immediate containment\n\n1. Stop the affected operation and identify every lot, serial and location that\n   may be affected.\n2. Move the material to a quarantine location and mark it as unavailable for\n   production or shipment.\n3. Notify the quality lead and the owner of the affected work order.\n4. "
+        },
+        {
+          "index": 1,
+          "start_byte": 588,
+          "end_byte": 831,
+          "token_count": 50,
+          "line_start": 16,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "Notify the quality lead and the owner of the affected work order.\n4. Preserve the sample, inspection record and any instrument readings.\n5. Do not rework, return or scrap the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 743,
+          "end_byte": 831,
+          "token_count": 16,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "return or scrap the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 750,
+          "end_byte": 831,
+          "token_count": 15,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "or scrap the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 753,
+          "end_byte": 831,
+          "token_count": 14,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "scrap the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 759,
+          "end_byte": 831,
+          "token_count": 13,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "the material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 6,
+          "start_byte": 763,
+          "end_byte": 831,
+          "token_count": 12,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "material until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 7,
+          "start_byte": 772,
+          "end_byte": 831,
+          "token_count": 11,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "until a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 8,
+          "start_byte": 778,
+          "end_byte": 831,
+          "token_count": 10,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "a disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 9,
+          "start_byte": 780,
+          "end_byte": 831,
+          "token_count": 9,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "disposition is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 10,
+          "start_byte": 792,
+          "end_byte": 831,
+          "token_count": 8,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "is approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 11,
+          "start_byte": 795,
+          "end_byte": 831,
+          "token_count": 7,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "approved.\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 12,
+          "start_byte": 803,
+          "end_byte": 831,
+          "token_count": 6,
+          "line_start": 18,
+          "line_end": 21,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": ".\n\n### Disposition options\n\n"
+        },
+        {
+          "index": 13,
+          "start_byte": 806,
+          "end_byte": 1397,
+          "token_count": 128,
+          "line_start": 20,
+          "line_end": 29,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "### Disposition options\n\n| Disposition | When it is appropriate | Required approval |\n| --- | --- | --- |\n| Use as is | The nonconformance does not affect form, fit, function or customer requirements | Quality manager |\n| Rework | The material can be corrected and re-inspected | Quality and production owners |\n| Reject and scrap | The material cannot meet the specification | Quality manager |\n| Return to supplier | The supplier is responsible for the nonconformance | Quality and purchasing |\n| Quarantine for investigation | The extent of the problem is not yet known | Quality lead |\n\n"
+        },
+        {
+          "index": 14,
+          "start_byte": 1316,
+          "end_byte": 1927,
+          "token_count": 124,
+          "line_start": 28,
+          "line_end": 41,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "for investigation | The extent of the problem is not yet known | Quality lead |\n\n### Notifications\n\nNotify purchasing when a supplier-caused failure may affect an open receipt.\nNotify production planning when a held lot blocks a released work order. Notify\nthe customer-facing team when a finished-goods failure may require a recall or\ncustomer notification. Record every notification in the nonconformance record.\n\n## Opening a CAPA\n\nA corrective and preventive action is identified as CAPA-301 when an inspection\nfailure is systemic, repeats, or requires a change to a process, procedure or\nsupplier control. "
+        },
+        {
+          "index": 15,
+          "start_byte": 1850,
+          "end_byte": 2456,
+          "token_count": 128,
+          "line_start": 40,
+          "line_end": 51,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": ", repeats, or requires a change to a process, procedure or\nsupplier control. A CAPA cannot be closed by retesting the same material without\naddressing the cause.\n\n1. Create the CAPA from the failing inspection record.\n2. Describe the problem, the affected part or process, and the evidence.\n3. Assign an owner and a target completion date.\n4. Identify the root cause and the containment action already taken.\n5. Define corrective actions, preventive actions and an effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\nThe CAPA record must link to every related nonconformance. "
+        },
+        {
+          "index": 16,
+          "start_byte": 2393,
+          "end_byte": 2902,
+          "token_count": 101,
+          "line_start": 49,
+          "line_end": 60,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "A.\n\nThe CAPA record must link to every related nonconformance. Do not duplicate the\nsame corrective action in separate CAPAs unless the owner and effectiveness\nplan are genuinely different.\n\n## Closing a CAPA\n\nBefore closing a CAPA, verify that every corrective action is complete and that\nthe effectiveness check demonstrates the problem has not recurred. Record the\nverification method, the sample reviewed and the date. If the effectiveness\ncheck fails, reopen the CAPA and document the additional action.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-128-0",
+      "strategy": "heading",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 0,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 32,
+          "end_byte": 353,
+          "token_count": 58,
+          "line_start": 3,
+          "line_end": 8,
+          "section_heading": "Inspection failure response",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response"
+          ],
+          "text": "## Inspection failure response\n\nAn inspection failure records a nonconformance; it does not automatically scrap\nthe inventory. The failing inspection must be reviewed before material can move\nout of quarantine. Record the failed characteristic, the measured value, the\nacceptance limit and the identity of the inspector.\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 354,
+          "end_byte": 806,
+          "token_count": 92,
+          "line_start": 10,
+          "line_end": 19,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "### Immediate containment\n\n1. Stop the affected operation and identify every lot, serial and location that\n   may be affected.\n2. Move the material to a quarantine location and mark it as unavailable for\n   production or shipment.\n3. Notify the quality lead and the owner of the affected work order.\n4. Preserve the sample, inspection record and any instrument readings.\n5. Do not rework, return or scrap the material until a disposition is approved.\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 806,
+          "end_byte": 1396,
+          "token_count": 128,
+          "line_start": 20,
+          "line_end": 28,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "### Disposition options\n\n| Disposition | When it is appropriate | Required approval |\n| --- | --- | --- |\n| Use as is | The nonconformance does not affect form, fit, function or customer requirements | Quality manager |\n| Rework | The material can be corrected and re-inspected | Quality and production owners |\n| Reject and scrap | The material cannot meet the specification | Quality manager |\n| Return to supplier | The supplier is responsible for the nonconformance | Quality and purchasing |\n| Quarantine for investigation | The extent of the problem is not yet known | Quality lead |\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1397,
+          "end_byte": 1731,
+          "token_count": 66,
+          "line_start": 30,
+          "line_end": 35,
+          "section_heading": "Notifications",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Notifications"
+          ],
+          "text": "### Notifications\n\nNotify purchasing when a supplier-caused failure may affect an open receipt.\nNotify production planning when a held lot blocks a released work order. Notify\nthe customer-facing team when a finished-goods failure may require a recall or\ncustomer notification. Record every notification in the nonconformance record.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 1732,
+          "end_byte": 2012,
+          "token_count": 60,
+          "line_start": 37,
+          "line_end": 42,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "## Opening a CAPA\n\nA corrective and preventive action is identified as CAPA-301 when an inspection\nfailure is systemic, repeats, or requires a change to a process, procedure or\nsupplier control. A CAPA cannot be closed by retesting the same material without\naddressing the cause.\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 2013,
+          "end_byte": 2583,
+          "token_count": 116,
+          "line_start": 44,
+          "line_end": 53,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "1. Create the CAPA from the failing inspection record.\n2. Describe the problem, the affected part or process, and the evidence.\n3. Assign an owner and a target completion date.\n4. Identify the root cause and the containment action already taken.\n5. Define corrective actions, preventive actions and an effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\nThe CAPA record must link to every related nonconformance. Do not duplicate the\nsame corrective action in separate CAPAs unless the owner and effectiveness\nplan are genuinely different.\n"
+        },
+        {
+          "index": 6,
+          "start_byte": 2584,
+          "end_byte": 2902,
+          "token_count": 63,
+          "line_start": 55,
+          "line_end": 60,
+          "section_heading": "Closing a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Closing a CAPA"
+          ],
+          "text": "## Closing a CAPA\n\nBefore closing a CAPA, verify that every corrective action is complete and that\nthe effectiveness check demonstrates the problem has not recurred. Record the\nverification method, the sample reviewed and the date. If the effectiveness\ncheck fails, reopen the CAPA and document the additional action.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-128-16",
+      "strategy": "heading",
+      "requested_max_tokens": 128,
+      "max_tokens": 128,
+      "overlap": 16,
+      "note": null,
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 32,
+          "end_byte": 353,
+          "token_count": 58,
+          "line_start": 3,
+          "line_end": 8,
+          "section_heading": "Inspection failure response",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response"
+          ],
+          "text": "## Inspection failure response\n\nAn inspection failure records a nonconformance; it does not automatically scrap\nthe inventory. The failing inspection must be reviewed before material can move\nout of quarantine. Record the failed characteristic, the measured value, the\nacceptance limit and the identity of the inspector.\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 354,
+          "end_byte": 806,
+          "token_count": 92,
+          "line_start": 10,
+          "line_end": 19,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "### Immediate containment\n\n1. Stop the affected operation and identify every lot, serial and location that\n   may be affected.\n2. Move the material to a quarantine location and mark it as unavailable for\n   production or shipment.\n3. Notify the quality lead and the owner of the affected work order.\n4. Preserve the sample, inspection record and any instrument readings.\n5. Do not rework, return or scrap the material until a disposition is approved.\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 806,
+          "end_byte": 1396,
+          "token_count": 128,
+          "line_start": 20,
+          "line_end": 28,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "### Disposition options\n\n| Disposition | When it is appropriate | Required approval |\n| --- | --- | --- |\n| Use as is | The nonconformance does not affect form, fit, function or customer requirements | Quality manager |\n| Rework | The material can be corrected and re-inspected | Quality and production owners |\n| Reject and scrap | The material cannot meet the specification | Quality manager |\n| Return to supplier | The supplier is responsible for the nonconformance | Quality and purchasing |\n| Quarantine for investigation | The extent of the problem is not yet known | Quality lead |\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1397,
+          "end_byte": 1731,
+          "token_count": 66,
+          "line_start": 30,
+          "line_end": 35,
+          "section_heading": "Notifications",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Notifications"
+          ],
+          "text": "### Notifications\n\nNotify purchasing when a supplier-caused failure may affect an open receipt.\nNotify production planning when a held lot blocks a released work order. Notify\nthe customer-facing team when a finished-goods failure may require a recall or\ncustomer notification. Record every notification in the nonconformance record.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 1732,
+          "end_byte": 2012,
+          "token_count": 60,
+          "line_start": 37,
+          "line_end": 42,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "## Opening a CAPA\n\nA corrective and preventive action is identified as CAPA-301 when an inspection\nfailure is systemic, repeats, or requires a change to a process, procedure or\nsupplier control. A CAPA cannot be closed by retesting the same material without\naddressing the cause.\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 1932,
+          "end_byte": 2397,
+          "token_count": 96,
+          "line_start": 41,
+          "line_end": 50,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "A cannot be closed by retesting the same material without\naddressing the cause.\n\n1. Create the CAPA from the failing inspection record.\n2. Describe the problem, the affected part or process, and the evidence.\n3. Assign an owner and a target completion date.\n4. Identify the root cause and the containment action already taken.\n5. Define corrective actions, preventive actions and an effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\n"
+        },
+        {
+          "index": 6,
+          "start_byte": 2315,
+          "end_byte": 2583,
+          "token_count": 52,
+          "line_start": 48,
+          "line_end": 53,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\nThe CAPA record must link to every related nonconformance. Do not duplicate the\nsame corrective action in separate CAPAs unless the owner and effectiveness\nplan are genuinely different.\n"
+        },
+        {
+          "index": 7,
+          "start_byte": 2584,
+          "end_byte": 2902,
+          "token_count": 63,
+          "line_start": 55,
+          "line_end": 60,
+          "section_heading": "Closing a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Closing a CAPA"
+          ],
+          "text": "## Closing a CAPA\n\nBefore closing a CAPA, verify that every corrective action is complete and that\nthe effectiveness check demonstrates the problem has not recurred. Record the\nverification method, the sample reviewed and the date. If the effectiveness\ncheck fails, reopen the CAPA and document the additional action.\n"
+        }
+      ]
+    },
+    {
+      "id": "heading-254-32",
+      "strategy": "heading",
+      "requested_max_tokens": 256,
+      "max_tokens": 254,
+      "overlap": 32,
+      "note": "Requested 256-token target reduced to 254 content tokens because the model input limit is 256 tokens including two special tokens.",
+      "chunks": [
+        {
+          "index": 0,
+          "start_byte": 32,
+          "end_byte": 353,
+          "token_count": 58,
+          "line_start": 3,
+          "line_end": 8,
+          "section_heading": "Inspection failure response",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response"
+          ],
+          "text": "## Inspection failure response\n\nAn inspection failure records a nonconformance; it does not automatically scrap\nthe inventory. The failing inspection must be reviewed before material can move\nout of quarantine. Record the failed characteristic, the measured value, the\nacceptance limit and the identity of the inspector.\n"
+        },
+        {
+          "index": 1,
+          "start_byte": 354,
+          "end_byte": 806,
+          "token_count": 92,
+          "line_start": 10,
+          "line_end": 19,
+          "section_heading": "Immediate containment",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Immediate containment"
+          ],
+          "text": "### Immediate containment\n\n1. Stop the affected operation and identify every lot, serial and location that\n   may be affected.\n2. Move the material to a quarantine location and mark it as unavailable for\n   production or shipment.\n3. Notify the quality lead and the owner of the affected work order.\n4. Preserve the sample, inspection record and any instrument readings.\n5. Do not rework, return or scrap the material until a disposition is approved.\n\n"
+        },
+        {
+          "index": 2,
+          "start_byte": 806,
+          "end_byte": 1396,
+          "token_count": 128,
+          "line_start": 20,
+          "line_end": 28,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Disposition options"
+          ],
+          "text": "### Disposition options\n\n| Disposition | When it is appropriate | Required approval |\n| --- | --- | --- |\n| Use as is | The nonconformance does not affect form, fit, function or customer requirements | Quality manager |\n| Rework | The material can be corrected and re-inspected | Quality and production owners |\n| Reject and scrap | The material cannot meet the specification | Quality manager |\n| Return to supplier | The supplier is responsible for the nonconformance | Quality and purchasing |\n| Quarantine for investigation | The extent of the problem is not yet known | Quality lead |\n"
+        },
+        {
+          "index": 3,
+          "start_byte": 1397,
+          "end_byte": 1731,
+          "token_count": 66,
+          "line_start": 30,
+          "line_end": 35,
+          "section_heading": "Notifications",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Inspection failure response",
+            "Notifications"
+          ],
+          "text": "### Notifications\n\nNotify purchasing when a supplier-caused failure may affect an open receipt.\nNotify production planning when a held lot blocks a released work order. Notify\nthe customer-facing team when a finished-goods failure may require a recall or\ncustomer notification. Record every notification in the nonconformance record.\n"
+        },
+        {
+          "index": 4,
+          "start_byte": 1732,
+          "end_byte": 2583,
+          "token_count": 176,
+          "line_start": 37,
+          "line_end": 53,
+          "section_heading": "Opening a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Opening a CAPA"
+          ],
+          "text": "## Opening a CAPA\n\nA corrective and preventive action is identified as CAPA-301 when an inspection\nfailure is systemic, repeats, or requires a change to a process, procedure or\nsupplier control. A CAPA cannot be closed by retesting the same material without\naddressing the cause.\n\n1. Create the CAPA from the failing inspection record.\n2. Describe the problem, the affected part or process, and the evidence.\n3. Assign an owner and a target completion date.\n4. Identify the root cause and the containment action already taken.\n5. Define corrective actions, preventive actions and an effectiveness check.\n6. Obtain quality-manager approval before closing the CAPA.\n\nThe CAPA record must link to every related nonconformance. Do not duplicate the\nsame corrective action in separate CAPAs unless the owner and effectiveness\nplan are genuinely different.\n"
+        },
+        {
+          "index": 5,
+          "start_byte": 2584,
+          "end_byte": 2902,
+          "token_count": 63,
+          "line_start": 55,
+          "line_end": 60,
+          "section_heading": "Closing a CAPA",
+          "heading_path": [
+            "Inspection Failures and CAPA",
+            "Closing a CAPA"
+          ],
+          "text": "## Closing a CAPA\n\nBefore closing a CAPA, verify that every corrective action is complete and that\nthe effectiveness check demonstrates the problem has not recurred. Record the\nverification method, the sample reviewed and the date. If the effectiveness\ncheck fails, reopen the CAPA and document the additional action.\n"
+        }
+      ]
+    }
+  ]
+}
