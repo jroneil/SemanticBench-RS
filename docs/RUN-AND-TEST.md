@@ -1832,6 +1832,46 @@ Phase 12 verification on 2026-12-15 included:
 - Testing `index inspect`, `index rebuild` and `index remove` against temporary caches, including cache-only refusal, stale detection and validation of selected entries. The commands did not modify source documents.
 - Restoring the normal application after verification: backend on `127.0.0.1:8080`, production Next.js on `127.0.0.1:3000`, 48 synthetic documents, 48 synthetic passages and fixed 128/16. The frontend proxy reported healthy and a browser check showed the synthetic collection, search workspace and the lifecycle rows in **About this lab**.
 
+Phase 13 verification on 2026-12-15 included:
+
+- Running the complete Rust suite (**71 tests**), `cargo fmt --check` and
+  `cargo clippy --all-targets -- -D warnings`; all passed. The new coverage
+  includes the six context unit tests, the tail-balancing/source-preservation
+  test, the four contextual-enrichment integration tests, the configured API
+  test and the source configuration test. The focused contextual target passed
+  all four tests.
+- Running frontend typecheck, lint and production build; all passed. The
+  fixture/unit suite passed **12 tests** (10 fixture + 2 unit), including the
+  context-display test. The real-backend integration suite passed **2 tests**.
+  The integration-generated screenshots and
+  `benchmarks/chapter-08-observations.json` were compared and restored.
+- Running `evaluate_contextual_enrichment` at the tested implementation
+  revision with a clean worktree. It validated both label sets, built and
+  reloaded 15 isolated schema-2 persistent indexes (12 primary and 3
+  secondary), reported cache and query parity true for every experiment, and
+  wrote the final artifact with `tested_git_revision: 9b014aa` and
+  `git_worktree_dirty: false`. The Phase 11 baseline reproduction matched all
+  retrieval metrics and query results; the only difference was the disclosed
+  47-byte SHA-fingerprint representation in `semantic_index_json_bytes`. The
+  artifact records the context-only identifier audit, BM25 heading-term audit,
+  procedural completeness, duplicate counts, passage/context statistics,
+  costs, timings and query-level results.
+- Running the sanitized read-only ForgeLogicWorks acceptance at source
+  revision `bac997027986a01f29fbb6df451dfb25d3fb3c8a`: the source fingerprint
+  matched Phase 12, the collection had 1,126 documents and 19,369 passages,
+  and A/F cold and warm results, identifier outcomes and identities matched.
+  `RR-P0-01` was found and `CAL-002` was absent. Reverse-receipt and inspection
+  target regressions improved; the stock-count top-rank behavior did not. No
+  private query text, source text, document titles, filenames, relative paths
+  or absolute paths were added to the evidence.
+- Restoring the normal synthetic application on backend `127.0.0.1:8080` and
+  frontend `127.0.0.1:3000`: 48 documents, 48 passages, fixed 128/16, tail
+  balancing disabled and semantic/BM25 context `none`. A browser check
+  confirmed the synthetic collection, the active chunking row, disabled tail
+  balancing and the `phase13-tail-balancing-context-v1` transform row. The
+  public-safety sanitized private file is under
+  `benchmarks/chapter-13-raw/private-acceptance.json`.
+
 Remaining limitations of this verification and documentation:
 
 - The earlier Chapter 8A verification found port 8080 occupied by an unrelated local service. During the Phase 09 verification, the normal backend was started on the default port 8080 and verified; the integration tests continued to use 18080/13000.
@@ -1841,6 +1881,7 @@ Remaining limitations of this verification and documentation:
 - Timings and small numerical values vary by machine and run. The rankings in this guide are observations for the pinned model and corpus, not guarantees or relevance labels. There is no relevance threshold, no automatic abstention and no production security or load testing.
 - Hybrid retrieval uses RRF with fixed `k=60` and hard identifier constraints; the measured comparison and its small-sample limitations are documented in [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md).
 - The Phase 11 labeled collection is small and its relevance labels were authored during this task without independent human cross-annotation. It is evidence for this design decision, not a general retrieval benchmark.
+- The Phase 13 supplemental collection is also small and authored during this task; its procedural line spans are not independently human-validated. The private acceptance is a six-query, single-session, unlabeled observation. Phase 13's transformations should be selected against the measured trade-offs: full context increases duplicate-document counts, BM25 length and repeated heading-term frequency, and F trades a small semantic passage-MRR loss against E for the best hybrid ranking and procedural completeness. The baseline directory default remains unchanged.
 - The selected heading candidate's full-tree build was measured while other local verification work was active, so the 1,132,825.14 ms real-world build duration is an observed acceptance cost, not a controlled speed comparison. The controlled labeled timing and the separate chunking-only measurement are the better evidence for the trade-off.
 - Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top receipt-reversal result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
 - Directory indexes are now persisted and validated, but there is no incremental document-level indexing, filesystem watcher, cross-dataset eviction policy or partial semantic/BM25 component reuse. A changed source still rebuilds a complete generation.
