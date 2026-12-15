@@ -1,6 +1,9 @@
 //! Document source configuration and the directory document loader.
 use crate::{
     bm25,
+    chunking::{
+        ChunkingStrategy, DirectoryChunkConfig, DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_TOKENS,
+    },
     search::{self, Corpus, Document, DocumentMetadata},
     Result,
 };
@@ -26,6 +29,7 @@ pub enum SourceConfig {
         document_root: PathBuf,
         dataset_name: Option<String>,
         exclude: Vec<String>,
+        chunking: DirectoryChunkConfig,
     },
 }
 
@@ -116,10 +120,27 @@ impl SourceConfig {
                             .collect()
                     })
                     .unwrap_or_default();
+                let strategy = match lookup("DOCUMENT_CHUNK_STRATEGY") {
+                    None => ChunkingStrategy::default(),
+                    Some(value) => value.parse::<ChunkingStrategy>().map_err(|error| {
+                        config_error(format!("DOCUMENT_CHUNK_STRATEGY: {error}"))
+                    })?,
+                };
+                let max_tokens =
+                    usize_setting(&lookup, "DOCUMENT_CHUNK_TOKENS", DEFAULT_CHUNK_TOKENS)?;
+                let overlap =
+                    usize_setting(&lookup, "DOCUMENT_CHUNK_OVERLAP", DEFAULT_CHUNK_OVERLAP)?;
+                let chunking = DirectoryChunkConfig {
+                    strategy,
+                    max_tokens,
+                    overlap,
+                };
+                chunking.validate()?;
                 Ok(Self::Directory {
                     document_root,
                     dataset_name,
                     exclude,
+                    chunking,
                 })
             }
             _ => Err(config_error(format!(
@@ -143,6 +164,24 @@ where
             Err(config_error(format!("{key} must not be empty")))
         }
         Some(value) => Ok(PathBuf::from(value)),
+    }
+}
+
+fn usize_setting<F>(lookup: &F, key: &str, default: usize) -> Result<usize>
+where
+    F: Fn(&str) -> Option<String>,
+{
+    match lookup(key) {
+        None => Ok(default),
+        Some(value) => {
+            let value = value.trim();
+            if value.is_empty() {
+                return Err(config_error(format!("{key} must be a positive integer")));
+            }
+            value.parse::<usize>().map_err(|_| {
+                config_error(format!("{key} must be a positive integer (got '{value}')"))
+            })
+        }
     }
 }
 
@@ -550,16 +589,31 @@ mod tests {
         };
         let config =
             SourceConfig::from_lookup(vars, Path::new("/tmp/work")).expect("directory source");
+        let SourceConfig::Directory {
+            document_root,
+            dataset_name,
+            exclude,
+            chunking,
+        } = config
+        else {
+            panic!("expected directory source");
+        };
+        assert_eq!(document_root, PathBuf::from("/tmp/work/project-docs"));
+        assert_eq!(dataset_name, Some("forgelogicworks-docs".to_owned()));
         assert_eq!(
-            config,
-            SourceConfig::Directory {
-                document_root: PathBuf::from("/tmp/work/project-docs"),
-                dataset_name: Some("forgelogicworks-docs".to_owned()),
-                exclude: vec![
-                    "drafts".to_owned(),
-                    "generated".to_owned(),
-                    "*.draft.md".to_owned(),
-                ],
+            exclude,
+            vec![
+                "drafts".to_owned(),
+                "generated".to_owned(),
+                "*.draft.md".to_owned()
+            ]
+        );
+        assert_eq!(
+            chunking,
+            DirectoryChunkConfig {
+                strategy: ChunkingStrategy::Heading,
+                max_tokens: DEFAULT_CHUNK_TOKENS,
+                overlap: DEFAULT_CHUNK_OVERLAP,
             }
         );
     }
@@ -604,6 +658,9 @@ mod tests {
             |key| match key {
                 "DOCUMENT_ROOT" => Some("/tmp/ignored".to_owned()),
                 "DATASET_NAME" => Some("ignored-name".to_owned()),
+                "DOCUMENT_CHUNK_STRATEGY" => Some("heading".to_owned()),
+                "DOCUMENT_CHUNK_TOKENS" => Some("256".to_owned()),
+                "DOCUMENT_CHUNK_OVERLAP" => Some("32".to_owned()),
                 "DATASET_PATH" => Some("/tmp/documents.json".to_owned()),
                 _ => None,
             },
@@ -614,6 +671,48 @@ mod tests {
             panic!("expected synthetic source");
         };
         assert_eq!(dataset_path, PathBuf::from("/tmp/documents.json"));
+    }
+
+    #[test]
+    fn directory_chunk_configuration_parses_and_validates() {
+        let config = SourceConfig::from_lookup(
+            |key| match key {
+                "DOCUMENT_SOURCE" => Some("directory".to_owned()),
+                "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                "DOCUMENT_CHUNK_STRATEGY" => Some("heading".to_owned()),
+                "DOCUMENT_CHUNK_TOKENS" => Some("254".to_owned()),
+                "DOCUMENT_CHUNK_OVERLAP" => Some("32".to_owned()),
+                _ => None,
+            },
+            Path::new("/tmp/work"),
+        )
+        .expect("directory source");
+        let SourceConfig::Directory { chunking, .. } = config else {
+            panic!("expected directory source");
+        };
+        assert_eq!(chunking.strategy, ChunkingStrategy::Heading);
+        assert_eq!(chunking.max_tokens, 254);
+        assert_eq!(chunking.overlap, 32);
+
+        for (key, value) in [
+            ("DOCUMENT_CHUNK_STRATEGY", "semantic"),
+            ("DOCUMENT_CHUNK_TOKENS", "0"),
+            ("DOCUMENT_CHUNK_TOKENS", "255"),
+            ("DOCUMENT_CHUNK_TOKENS", "256"),
+            ("DOCUMENT_CHUNK_TOKENS", "abc"),
+            ("DOCUMENT_CHUNK_OVERLAP", "128"),
+        ] {
+            let result = SourceConfig::from_lookup(
+                |lookup_key| match lookup_key {
+                    "DOCUMENT_SOURCE" => Some("directory".to_owned()),
+                    "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                    _ if lookup_key == key => Some(value.to_owned()),
+                    _ => None,
+                },
+                Path::new("/tmp/work"),
+            );
+            assert!(result.is_err(), "{key}={value} should be rejected");
+        }
     }
 
     #[test]

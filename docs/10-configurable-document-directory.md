@@ -4,6 +4,8 @@ Status: Implemented and verified on 2026-12-14. Starting revision: `10144c9`.
 
 This phase extends SemanticBench from a fixed synthetic manufacturing dataset into a local retrieval application that can index a configured directory of Markdown and plain-text files. The original demonstration collection remains the default. The design, commands and verification results are recorded here; this work is outside the numbered tutorial chapters.
 
+> Phase 11 update: directory chunking is now configurable. Heading-aware 128-token/zero-overlap chunking became the directory default after the Phase 11 evaluation; fixed-token 128/0 remains the Phase 10 comparison baseline. The Phase 10 measurements and transcript below remain the historical record. See [Phase 11](11-heading-aware-chunking.md) for the chunking configuration and benchmark.
+
 ## 1. What changed
 
 - Added `DOCUMENT_SOURCE`-based selection between the bundled synthetic dataset and a configured local directory.
@@ -296,7 +298,7 @@ Writing to `/tmp` avoids overwriting the committed benchmark when inspecting a r
 
 ## 9. Automated test coverage
 
-The Rust suite currently contains 33 tests: 6 source-configuration unit tests, 4 API tests, 5 BM25 tests, 5 directory-loader tests, 1 directory API test, 1 embedding test, 3 hybrid tests, 2 parity tests, 3 search tests and 3 startup tests. The tests do not skip missing model or synthetic index files; they fail instead.
+At the Phase 10 verification, the Rust suite contained 33 tests: 6 source-configuration unit tests, 4 API tests, 5 BM25 tests, 5 directory-loader tests, 1 directory API test, 1 embedding test, 3 hybrid tests, 2 parity tests, 3 search tests and 3 startup tests. Phase 11 adds chunking, dataset and heading-API coverage; the current 42-test suite is documented in [RUN-AND-TEST](RUN-AND-TEST.md) and [Phase 11](11-heading-aware-chunking.md).
 
 Directory coverage includes recursive discovery, nested Markdown and text files, duplicate filenames, stable identifiers, unsupported files, empty files, missing and non-directory roots, unreadable files, invalid UTF-8, long unbroken text, symbolic links, source-document retrieval, semantic/BM25/hybrid retrieval, collection isolation and the default demonstration startup. The directory API test builds a temporary in-memory collection and asserts that synthetic identifiers such as `CAL-002` are not found.
 
@@ -356,7 +358,7 @@ These are local-process observations, not a controlled benchmark or labeled rele
 
 - Directory indexes are rebuilt in memory at every startup; there is no persisted directory index, incremental indexing or filesystem monitoring.
 - Large collections have correspondingly long startup times. The verification run took about 11.4 minutes to build the 1,126-document ForgeLogicWorks tree in memory.
-- Segmentation uses the existing token-based chunker with zero overlap for directory mode. Heading-aware chunking, overlap experiments and retrieval-quality tuning are deferred.
+- At Phase 10, segmentation used the existing token-based chunker with zero overlap for directory mode. Phase 11 later added configurable heading-aware chunking, overlap experiments and a labeled retrieval evaluation; see [Phase 11](11-heading-aware-chunking.md). Fixed 128/0 remains the Phase 10 comparison baseline.
 - Only `.md` and `.txt` are supported. PDF, Word, OCR and complex document pipelines are out of scope.
 - Only one collection is active per process. There is no multi-collection API or UI.
 - The browser cannot choose directories or browse files. Only files discovered by the backend are available.
@@ -364,7 +366,7 @@ These are local-process observations, not a controlled benchmark or labeled rele
 - The frontend renders a safe subset of Markdown; remote content and unsafe URLs are not treated as trusted. The focus is source-document viewing, not rich document publishing.
 - The embedding model, CPU-only inference, chunk limits and hybrid identifier grammar retain their existing limitations.
 
-## 12. Recommended Phase 11 scope
+## 12. Recommended Phase 11 scope (historical)
 
 A focused Phase 11 could evaluate document segmentation rather than expand infrastructure:
 
@@ -375,6 +377,8 @@ A focused Phase 11 could evaluate document segmentation rather than expand infra
 5. Add a small labeled directory-based evaluation set that can be shared without proprietary content.
 
 That scope would preserve the current default demonstration mode and avoid turning the project into an incremental indexing platform before the chunking and evaluation questions are answered.
+
+Phase 11 implemented the segmentation/evaluation items and added a labeled synthetic documentation collection. Persistent directory indexing and startup optimization were left for Phase 12; see [Phase 11](11-heading-aware-chunking.md).
 
 ## 13. Closeout report
 

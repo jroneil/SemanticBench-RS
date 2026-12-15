@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md) and the [Phase 10 directory guide](10-configurable-document-directory.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md) and the [Phase 11 chunking guide](11-heading-aware-chunking.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -59,6 +59,9 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `DOCUMENT_ROOT` | Rust backend (directory mode) | unset; required in directory mode | Absolute path, or a relative path resolved against the backend process working directory. |
 | `DATASET_NAME` | Rust backend (directory mode) | root directory name | Optional collection name for directory mode; ignored in synthetic mode. |
 | `DOCUMENT_EXCLUDE` | Rust backend (directory mode) | unset | Comma-separated exclusion patterns matched against relative paths/components. Hidden paths are always excluded. |
+| `DOCUMENT_CHUNK_STRATEGY` | Rust backend (directory mode) | `heading` | Directory chunking strategy: `heading` or `fixed`. Ignored in synthetic mode. `fixed` preserves the Phase 10 baseline. |
+| `DOCUMENT_CHUNK_TOKENS` | Rust backend (directory mode) | `128` | Maximum content tokens per directory passage. Must be between 1 and 254. Ignored in synthetic mode. |
+| `DOCUMENT_CHUNK_OVERLAP` | Rust backend (directory mode) | `0` | Maximum overlap tokens. Must be smaller than `DOCUMENT_CHUNK_TOKENS`. Ignored in synthetic mode. |
 | `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
 | `TEST_BASE_URL` | Playwright configuration | `http://127.0.0.1:13000` | Set to the Next.js address used by fixture or integration tests. |
 | `CHROME_PATH` | Playwright configuration | `/usr/bin/google-chrome` | Set to the Chrome/Chromium executable to launch. |
@@ -67,7 +70,7 @@ There is no `NEXT_PUBLIC_BACKEND_URL` variable in this implementation, and Playw
 
 No environment file is required when the backend is on 8080. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment. The Next.js server reads `BACKEND_URL` from its process environment and can also load the optional, ignored `frontend/semanticbench-ui/.env.local` file. Use only `KEY=value` lines in that file, such as `BACKEND_URL=http://127.0.0.1:18080`; a shell command is not valid there. The tests and examples below set variables directly in the shell or in `.env.local`.
 
-Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME` and `DOCUMENT_EXCLUDE` apply; the synthetic path variables are ignored and all indexes are rebuilt in memory. An invalid directory configuration fails startup and never falls back to the synthetic collection. See [the Phase 10 guide](10-configurable-document-directory.md) for the complete loader rules.
+Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables, including the three `DOCUMENT_CHUNK_*` variables, are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE` and the `DOCUMENT_CHUNK_*` variables apply; the synthetic path variables are ignored and all indexes are rebuilt in memory. An invalid directory or chunking configuration fails startup and never falls back to the synthetic collection. See [the Phase 10 guide](10-configurable-document-directory.md) for loader rules and [the Phase 11 guide](11-heading-aware-chunking.md) for chunking rules and measured results.
 
 The backend's default synthetic filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly. A relative `DOCUMENT_ROOT` is resolved from the process working directory, not from the binary location.
 
@@ -236,7 +239,7 @@ The verification run created the indexes from an empty `backend/indexes/` direct
 
 ### Directory-mode setup
 
-Directory mode still needs the Rust dependencies, cached model, compiled backend and installed frontend dependencies, but it does not use the generated synthetic semantic or BM25 index files. Directory indexes are rebuilt in memory at every startup. Skip the synthetic index build commands when you only need a configured directory; see the directory startup commands in Section C and the complete rules in [the Phase 10 guide](10-configurable-document-directory.md).
+Directory mode still needs the Rust dependencies, cached model, compiled backend and installed frontend dependencies, but it does not use the generated synthetic semantic or BM25 index files. Directory indexes are rebuilt in memory at every startup. Skip the synthetic index build commands when you only need a configured directory; see the directory startup commands in Section C and the complete rules in [the Phase 10 guide](10-configurable-document-directory.md) and [the Phase 11 guide](11-heading-aware-chunking.md).
 
 ### Optional: Python reference environment
 
@@ -276,7 +279,10 @@ Expected startup message (timings vary; with defaults the final address ends in 
 
 ```text
 startup: model <milliseconds> ms; indexes <milliseconds> ms; total <milliseconds> ms; listening 127.0.0.1:<port>
+chunking: fixed; max tokens: 128; overlap: 16
 ```
+
+The `chunking:` line reports the active configuration. Synthetic mode always reports its preserved fixed 128-token/16-overlap configuration. Directory mode reports the configured strategy, token budget and overlap before the port is opened.
 
 The default port is 8080. The automated integration procedure in Section I deliberately uses 18080; use that port only when the backend was started with `PORT=18080` and the frontend has a matching `BACKEND_URL`. The process stays in the foreground; `Ctrl-C` stops it gracefully.
 
@@ -360,10 +366,13 @@ DOCUMENT_SOURCE=directory \
 DOCUMENT_ROOT=/absolute/or/relative/path/to/project/docs \
 DATASET_NAME=my-project-docs \
 DOCUMENT_EXCLUDE=drafts,generated,*.draft.md \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-`DOCUMENT_ROOT` may be absolute or relative to the backend process working directory. `DATASET_NAME` defaults to the root directory name, and `DOCUMENT_EXCLUDE` is optional. The backend recursively reads `.md` and `.txt` files, excludes hidden paths and configured patterns, never follows symbolic links, and builds all three indexes in memory at startup. Synthetic index files are ignored in this mode. Startup prints a discovery summary, index build time and the active collection; large directories may take noticeably longer to start.
+`DOCUMENT_ROOT` may be absolute or relative to the backend process working directory. `DATASET_NAME` defaults to the root directory name, and `DOCUMENT_EXCLUDE` is optional. The backend recursively reads `.md` and `.txt` files, excludes hidden paths and configured patterns, never follows symbolic links, and builds all three indexes in memory at startup. Synthetic index files are ignored in this mode. Directory chunking defaults to heading-aware 128-token chunks with zero overlap. To reproduce the Phase 10 baseline, set `DOCUMENT_CHUNK_STRATEGY=fixed` and keep 128/0. The model input window is 256 tokens including two special tokens, so the largest accepted `DOCUMENT_CHUNK_TOKENS` value is 254; a 256 value fails startup. Startup prints a discovery summary, index build time and the active collection; large directories may take noticeably longer to start.
 
 Use the same Terminal 2 frontend setup as above (set `BACKEND_URL` in `.env.local` if the backend port changes). Verify the active collection independently:
 
@@ -371,7 +380,7 @@ Use the same Terminal 2 frontend setup as above (set `BACKEND_URL` in `.env.loca
 curl -sS http://127.0.0.1:8080/api/info
 ```
 
-Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts and `"index_build_ms"`. The search interface shows the active collection name and hides the manufacturing example-query buttons. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and acceptance results.
+Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts, `"index_build_ms"` and a `"chunking"` object such as `{"strategy":"heading","max_tokens":128,"overlap":0}`. The search interface shows the active collection name, hides the manufacturing example-query buttons, and displays the active chunking configuration in **About this lab**. Directory result cards show the section breadcrumb and one-based source line range. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and Phase 10 acceptance results, and [the Phase 11 guide](11-heading-aware-chunking.md) for chunking configuration and results.
 
 ## D. Manual browser testing
 
@@ -389,7 +398,7 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 6. **Execute the search.** Click **Search** or press Enter. Expected: while the request is in flight the button says **Search again** and a status line says `Searching local indexes… Previous results remain visible.` The heading shows `Search results for “<query>”`, and the semantic and BM25 columns are populated.
 
-7. **Inspect semantic and BM25 results.** Expected: two columns, **Semantic** and **BM25**, each with its result count and total timing. Semantic is labeled `Cosine similarity · local embeddings`; BM25 is labeled `BM25 score · lexical matching`. Each card shows a rank, document ID, score to four decimal places, title, passage text, passage ID, and either `In both · other rank N` or `Only Semantic`/`Only BM25`. Scores use different scales and are not confidence percentages.
+7. **Inspect semantic and BM25 results.** Expected: two columns, **Semantic** and **BM25**, each with its result count and total timing. Semantic is labeled `Cosine similarity · local embeddings`; BM25 is labeled `BM25 score · lexical matching`. Each card shows a rank, document ID, score to four decimal places, title, passage text, passage ID, and either `In both · other rank N` or `Only Semantic`/`Only BM25`. Directory result cards also show the section breadcrumb and one-based source line range with the token count. Scores use different scales and are not confidence percentages.
 
 8. **Compare document rankings.** Use the example `vendor sent us bad parts`. On the recorded run, semantic ranked `NCR-004`, `QIN-002`, `RCV-001`, `RCV-004`, `SUP-001` while BM25 ranked `MNT-004`, `QIN-002`. For `SPEC-482`, BM25 put `QIN-001` first while semantic placed `QIN-001` third. Expected: the two methods do not have to agree; the cards show their relationship rather than declaring a winner.
 
@@ -399,7 +408,7 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 11. **Return to search results.** Click **← Back to search results**. Expected: the previous query, method, top-K and result cards are still displayed; the search was not rerun.
 
-12. **Open application information.** Click **About this lab**. Expected: backend version, embedding model, pinned revision, dimensions 384, collection name, source type, supported file types, indexed document and passage counts, index readiness, index build duration if available, methods, hybrid strategy, BM25 `k1`/`b` and index format versions. For the default demonstration collection the panel identifies the synthetic demonstration dataset; for a directory collection it names the configured collection. If the backend information request failed, the panel says **Backend information unavailable.** The `/example` link runs a small health/info/semantic API demonstration through the same proxy.
+12. **Open application information.** Click **About this lab**. Expected: backend version, embedding model, pinned revision, dimensions 384, collection name, source type, supported file types, indexed document and passage counts, index readiness, index build duration if available, active chunking strategy/token budget/overlap, methods, hybrid strategy, BM25 `k1`/`b` and index format versions. For the default demonstration collection the panel identifies the synthetic demonstration dataset and shows the preserved fixed 128/16 chunking; for a directory collection it names the configured collection and its active chunking configuration. If the backend information request failed, the panel says **Backend information unavailable.** The `/example` link runs a small health/info/semantic API demonstration through the same proxy.
 
 13. **Test an empty query.** Submit the form with a blank or whitespace-only query. Expected: an alert says **Enter a search query.** The client rejects it before sending a request. A punctuation-only query such as `!!!` is different: the client sends it, and in BM25 or Compare mode the backend returns a 400 error (`query has no searchable terms`); the UI displays the backend's error text in the alert.
 
@@ -415,7 +424,7 @@ Start both servers as in Section C. Use a browser at `http://localhost:3000`. Th
 
 19. **Test mixed and document-ID identifiers.** Search `inspection requirements for SPEC-482`; expected: the hybrid column returns `QIN-001` under the mixed-mode identifier constraint. Search `CAL-002`; expected: hybrid returns the `CAL-002` document itself (document ID match) while BM25 returns no results and semantic returns nearest passages. `CAL-SPEC-17` and lowercase `spec-482` are also recognized exactly.
 
-For a directory collection, start the backend with the directory variables from Section C, then repeat the search and document-browser checks using queries for the configured documents. Expected: the active collection name changes, the synthetic example buttons are hidden, result cards include the relative source path, and Markdown documents render safely in the complete-document view. Detailed directory acceptance steps and real-world findings are in [the Phase 10 guide](10-configurable-document-directory.md).
+For a directory collection, start the backend with the directory variables from Section C, then repeat the search and document-browser checks using queries for the configured documents. Expected: the active collection name changes, the synthetic example buttons are hidden, result cards include the relative source path, section breadcrumb and source location, and Markdown documents render safely in the complete-document view. Detailed directory acceptance steps and real-world findings are in [the Phase 10 guide](10-configurable-document-directory.md) and [the Phase 11 guide](11-heading-aware-chunking.md).
 
 Representative screenshots from the verified run:
 
@@ -468,7 +477,7 @@ curl -sS http://127.0.0.1:8080/api/info
 ```
 
 ```json
-{"bm25_parameters":{"b":0.75,"k1":1.2},"collection_name":"synthetic-manufacturing-v1","dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_build_ms":null,"index_format_versions":{"bm25":1,"semantic":1},"index_ready":true,"methods":["semantic","bm25","hybrid"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","source_type":"synthetic","supported_file_types":["json"],"version":"0.1.0"}
+{"bm25_parameters":{"b":0.75,"k1":1.2},"chunking":{"max_tokens":128,"overlap":16,"strategy":"fixed"},"collection_name":"synthetic-manufacturing-v1","dataset_id":"synthetic-manufacturing-v1","dimensions":384,"document_count":48,"index_build_ms":null,"index_format_versions":{"bm25":1,"semantic":1},"index_ready":true,"methods":["semantic","bm25","hybrid"],"model":"sentence-transformers/all-MiniLM-L6-v2","passage_count":48,"revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41","source_type":"synthetic","supported_file_types":["json"],"version":"0.1.0"}
 ```
 
 Document list (the actual response is an array of 48 entries; the first two are shown):
@@ -901,6 +910,26 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 
 Observed: 3 tests passed, including long unbroken-text segmentation without truncation.
 
+### Chunking tests
+
+Requires the cached model for tokenization. Builds temporary document collections and semantic/BM25/hybrid indexes in memory; it does not need the repository indexes or a server.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test chunking
+```
+
+Observed: 6 tests passed. Coverage includes nested headings, heading hierarchy, oversized sections and long paragraphs, lists/tables/fenced code, plain-text fallback, Unicode, exact identifiers, token limits, deterministic overlap without cross-section leakage, stable passage IDs, source locations, invalid configuration, semantic/BM25 alignment and hybrid compatibility.
+
+### Chunking dataset integrity test
+
+Does not require the model, generated indexes or a server.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test chunking_dataset
+```
+
+Observed: 1 test passed. It loads `datasets/chunking/queries.json` and the fictional documentation tree, then verifies query IDs, category coverage, document references, heading-path labels and identifier expectations.
+
 ### BM25 tests
 
 Does not require the model, generated indexes or a server. This was verified with an empty temporary `HF_HOME`:
@@ -930,7 +959,7 @@ Requires the cached model. Builds a temporary directory collection and its seman
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test directory_api
 ```
 
-Observed: 1 test passed. It covers semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval and unsearchable segments.
+Observed: 2 tests passed. They cover semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval, unsearchable segments, chunking information and heading metadata.
 
 ### Startup acceptance tests
 
@@ -970,7 +999,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **33 tests passed** (6 source/config + 4 API + 5 BM25 + 5 directory loader + 1 directory API + 1 embeddings + 3 hybrid + 2 parity + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
+Observed: **42 tests passed** (7 source/config + 4 API + 5 BM25 + 6 chunking + 1 chunking dataset + 5 directory loader + 2 directory API + 1 embeddings + 3 hybrid + 2 parity + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -993,6 +1022,17 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline --exam
 
 The command evaluates semantic, BM25 and hybrid retrieval over `datasets/manufacturing/chapter-09-queries.json` and writes `benchmarks/chapter-09-comparison.json`. It runs 10 iterations per query after a warm-up and records recall, MRR, identifier checks and latency. See [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md) for the measured results and methodology.
 
+### Chunking evaluation
+
+Requires the cached model but not the generated synthetic indexes or a server:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_chunking
+```
+
+The command validates the labels in `datasets/chunking/queries.json`, builds in-memory semantic/BM25/hybrid indexes for each of the five chunking configurations, and writes `benchmarks/chapter-11-chunking.json`. It records document-level and passage-level recall/MRR, identifier behavior, duplicate documents in the top five, passage counts and sizes, index build time, estimated index payload and repeated warm latency. See [the Phase 11 guide](11-heading-aware-chunking.md) for the design, results and recommended heading-aware 128/0 configuration.
+
 ### What needs what
 
 | Test command | Model cache | Generated indexes | Running server | Python environment |
@@ -1002,12 +1042,15 @@ The command evaluates semantic, BM25 and hybrid retrieval over `datasets/manufac
 | `--test parity` | Yes | No | No | No |
 | `--test search` | Yes | No (uses temp indexes) | No | No |
 | `--test bm25` | No | No | No | No |
+| `--test chunking` | Yes | No (uses temp indexes) | No | No |
+| `--test chunking_dataset` | No | No | No | No |
 | `--test directory` | No | No | No | No |
 | `--test directory_api` | Yes | No | No (in-process router) | No |
 | `--test hybrid` | No | No | No | No |
 | `--test api` | Yes | Yes | No (in-process router) | No |
 | `--test startup` | Yes | Yes (demo acceptance) | No (spawns the binary) | No |
 | `benchmark_hybrid` example | Yes | Yes | No | No |
+| `evaluate_chunking` example | Yes | No (builds a small labeled collection in memory) | No | No |
 | Full `cargo test` | Yes | Yes | No (startup tests spawn the binary) | No |
 | `cargo fmt` / `cargo clippy` | No | No | No | No |
 
@@ -1091,6 +1134,7 @@ Expected startup line (timings vary):
 
 ```text
 startup: model 120.30 ms; indexes 225.17 ms; total 345.73 ms; listening 127.0.0.1:18080
+chunking: fixed; max tokens: 128; overlap: 16
 ```
 
 Verify from another terminal:
@@ -1210,8 +1254,9 @@ Directory-mode failures occur before the server binds and are reported as startu
 - The root contains at least one non-empty `.md` or `.txt` file with searchable UTF-8 text. Empty or unsearchable files are skipped with warnings; an entirely empty collection fails with `no indexable documents`.
 - The process can read the files. Unreadable files and invalid UTF-8 produce explicit errors naming the source path.
 - Hidden paths and symbolic links are intentionally ignored. Use `DOCUMENT_EXCLUDE` only for additional path/component patterns.
+- `DOCUMENT_CHUNK_STRATEGY` is `fixed` or `heading`; `DOCUMENT_CHUNK_TOKENS` is between 1 and 254; and `DOCUMENT_CHUNK_OVERLAP` is smaller than the token budget. A 256-token budget fails because the model input window includes two special tokens. Invalid values are reported as `DOCUMENT_CHUNK_...` configuration errors.
 
-Directory mode ignores `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH`, so missing synthetic indexes do not prevent a directory startup. Conversely, directory variables are ignored in synthetic mode. For large collections, wait for the discovery and indexing lines and the final `startup:` line before checking `/api/health`; the port is not opened before indexing completes. Set `DOCUMENT_SOURCE=synthetic` or unset the directory variables and restart to return to the demonstration collection. The full discovery, exclusion and metadata rules are in [Phase 10](10-configurable-document-directory.md).
+Directory mode ignores `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH`, so missing synthetic indexes do not prevent a directory startup. Conversely, directory variables, including `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS` and `DOCUMENT_CHUNK_OVERLAP`, are ignored in synthetic mode. For large collections, wait for the discovery and indexing lines and the final `startup:` line before checking `/api/health`; the port is not opened before indexing completes. Set `DOCUMENT_SOURCE=synthetic` or unset the directory variables and restart to return to the demonstration collection. The full discovery, exclusion and metadata rules are in [Phase 10](10-configurable-document-directory.md); chunking rules and measured trade-offs are in [Phase 11](11-heading-aware-chunking.md).
 
 ### Hugging Face model cache missing
 
@@ -1330,7 +1375,7 @@ A rebuild while the backend is running does not update its already-loaded state.
 
 ### Restart after changing backend configuration
 
-The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
+The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
 
 ### Run the compiled Rust executable directly
 
@@ -1373,6 +1418,18 @@ The verification on 2026-12-14 included:
 - Stopping the backend while the frontend was running and observing **Backend unavailable** and the search alert **Backend connection unavailable**, then restoring the backend.
 - Confirming that `npm run test:fixtures` initially failed in development mode when the browser used `127.0.0.1` because Next.js blocked its development resources. Adding `allowedDevOrigins: ["127.0.0.1"]` to `frontend/semanticbench-ui/next.config.ts` fixed the verified testing defect; the tests then passed.
 
+Phase 11 verification on 2026-12-15 included:
+
+- Running the full Rust suite (42 tests), `cargo fmt --check` and Clippy with `-D warnings`; all passed. The suite includes the new chunking, dataset-integrity and heading-API tests.
+- Running frontend typecheck, lint and production build; all passed. The fixture/unit suite passed 11 tests, and the real-backend integration suite passed two tests against a fresh backend on 18080 and Next.js on 13000.
+- Running `evaluate_chunking` over the labeled Larkspur Works collection, validating all labels before indexing, and writing `benchmarks/chapter-11-chunking.json`. The final clean run measured all five required configurations.
+- Starting directory mode on the labeled collection without chunking variables (69 passages, heading 128/0), with heading 128/16 (73 passages) and with fixed 128/0 (57 passages), to verify the default, strategy override, overlap and baseline configuration in the running backend.
+- Running the selected heading 128/0 candidate against the read-only ForgeLogicWorks documentation tree: 1,126 documents, 19,369 passages, discovery 138.87 ms and in-memory index build 1,132,825.14 ms. The historical Phase 10 fixed baseline was 16,612 passages and 682,763.78 ms; a Phase 11 chunking-only check still measured exactly 16,612 fixed passages and 232,810.4 ms of heading chunking versus 10,563.3 ms of fixed chunking.
+- Capturing the six acceptance queries, `RR-P0-01` and `CAL-002` through compare-all. The candidate returned relevant material in the top five for all six queries with mixed top-rank behavior; `RR-P0-01` was found and `CAL-002` was absent with no hybrid results.
+- Checking the candidate through a temporary production frontend: collection `forgelogicworks-docs`, 1,126 documents, 19,369 passages, active chunking `heading · 128 tokens · overlap 0`, hidden synthetic examples, 15 result cards with passage context and a working complete-document view.
+- Restarting the normal application after verification: backend on 8080 and Next.js on 3000, with the preserved synthetic 48-document/48-passage collection and `fixed · 128 tokens · overlap 16`.
+- Re-running the synthetic hybrid benchmark to a temporary output and comparing it with the committed Phase 09 comparison: rankings, labels, identifier outcomes and non-timing metadata were unchanged; only timing values differed. The integration suite regenerated the tracked screenshots and observations; their rankings and overlap counts stayed unchanged.
+
 Remaining limitations of this verification and documentation:
 
 - The earlier Chapter 8A verification found port 8080 occupied by an unrelated local service. During the Phase 09 verification, the normal backend was started on the default port 8080 and verified; the integration tests continued to use 18080/13000.
@@ -1381,5 +1438,9 @@ Remaining limitations of this verification and documentation:
 - The tests use a system Chrome executable from `CHROME_PATH`; Playwright-managed browser downloads are not configured by the test config.
 - Timings and small numerical values vary by machine and run. The rankings in this guide are observations for the pinned model and corpus, not guarantees or relevance labels. There is no relevance threshold, no automatic abstention and no production security or load testing.
 - Hybrid retrieval uses RRF with fixed `k=60` and hard identifier constraints; the measured comparison and its small-sample limitations are documented in [the Phase 09 guide](09-identifier-aware-hybrid-retrieval.md).
+- The Phase 11 labeled collection is small and its relevance labels were authored during this task without independent human cross-annotation. It is evidence for this design decision, not a general retrieval benchmark.
+- The selected heading candidate's full-tree build was measured while other local verification work was active, so the 1,132,825.14 ms real-world build duration is an observed acceptance cost, not a controlled speed comparison. The controlled labeled timing and the separate chunking-only measurement are the better evidence for the trade-off.
+- Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top receipt-reversal result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
+- Directory indexes are still rebuilt in memory at every startup; persisted directory indexes and startup optimization remain Phase 12 work.
 - Python is optional for normal operation. The Python lock and virtual environment were verified on the recorded environment; other operating systems, Python versions and GPU configurations are not covered.
 - No network-interface-level isolation was performed to prove offline operation; offline model/index/backend commands were verified with `HF_HUB_OFFLINE=1` and Cargo's `--offline`.

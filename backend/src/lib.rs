@@ -111,6 +111,8 @@ impl Embedder {
 
 pub mod parity;
 
+pub mod chunking;
+
 pub mod search;
 
 pub mod bm25;

@@ -18,6 +18,7 @@ fn passage(index: usize, document_id: &str, title: &str, text: &str) -> Passage 
         ordinal: 0,
         text: text.into(),
         embedding: vector(index),
+        metadata: None,
     }
 }
 

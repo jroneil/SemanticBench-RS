@@ -597,6 +597,23 @@ kbd {
   margin-top: 5px;
   overflow-wrap: anywhere;
 }
+.passage-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 4px;
+  color: #8aa092;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.passage-context .heading-path {
+  color: #5f7c6e;
+  font-weight: 600;
+}
+.passage-context .location {
+  white-space: nowrap;
+}
 .result-card p {
   color: #788c7e;
   font-size: 11px;

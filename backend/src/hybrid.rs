@@ -246,6 +246,8 @@ pub struct Hit {
     pub bm25_rank: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relative_path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub passage_metadata: Option<search::PassageMetadata>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -405,7 +407,11 @@ pub fn search(
                 identifier_match,
                 semantic_rank: semantic_ranks[index],
                 bm25_rank: bm25_ranks[index],
-                relative_path: None,
+                relative_path: passage
+                    .metadata
+                    .as_ref()
+                    .map(|metadata| metadata.relative_path.clone()),
+                passage_metadata: passage.metadata.clone(),
             }
         })
         .collect();

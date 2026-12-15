@@ -30,6 +30,7 @@ async fn main() -> Result<()> {
             document_root,
             dataset_name,
             exclude,
+            chunking,
         } => {
             let discovery = Instant::now();
             let loaded = source::load_directory(&document_root, dataset_name.as_deref(), &exclude)?;
@@ -52,7 +53,7 @@ async fn main() -> Result<()> {
                 "indexing: building semantic, BM25 and hybrid indexes in memory for {} documents",
                 loaded.stats.documents
             );
-            AppState::load_directory(loaded.corpus, loaded.fingerprint, limit)?
+            AppState::load_directory(loaded.corpus, loaded.fingerprint, limit, chunking)?
         }
     };
     let listener = tokio::net::TcpListener::bind(SocketAddr::new(host, port)).await?;
@@ -63,6 +64,8 @@ async fn main() -> Result<()> {
         state.document_count(),
         state.passage_count()
     );
+    let (strategy, max_tokens, overlap) = state.chunking();
+    println!("chunking: {strategy}; max tokens: {max_tokens}; overlap: {overlap}");
     if let Some(index_build_ms) = state.index_build_ms() {
         println!("index build: {index_build_ms:.2} ms");
     }

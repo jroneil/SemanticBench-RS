@@ -5,6 +5,7 @@ use axum::{
 use http_body_util::BodyExt;
 use semanticbench::{
     api::{router, AppState},
+    chunking::{ChunkingStrategy, DirectoryChunkConfig},
     source::load_directory,
     Result,
 };
@@ -105,7 +106,16 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     );
 
     let loaded = load_directory(root.path(), Some("phase10-test-docs"), &[])?;
-    let (state, _) = AppState::load_directory(loaded.corpus, loaded.fingerprint, 1)?;
+    let (state, _) = AppState::load_directory(
+        loaded.corpus,
+        loaded.fingerprint,
+        1,
+        DirectoryChunkConfig {
+            strategy: ChunkingStrategy::Fixed,
+            max_tokens: 128,
+            overlap: 0,
+        },
+    )?;
     let root_string = root.path().to_string_lossy().to_string();
 
     let (status, info) = request(state.clone(), "GET", "/api/info", "").await;
@@ -119,6 +129,14 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     );
     assert_eq!(info["index_ready"], true);
     assert!(info["index_build_ms"].is_number());
+    assert_eq!(
+        info["chunking"],
+        serde_json::json!({
+            "strategy": "fixed",
+            "max_tokens": 128,
+            "overlap": 0
+        })
+    );
     assert_eq!(info["document_count"], 5);
     assert!(info["passage_count"].as_u64().unwrap() > 5);
     assert!(info.to_string().contains("hybrid"));
@@ -161,11 +179,31 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(semantic["results"]
+    let receipt_result = semantic["results"]
         .as_array()
         .unwrap()
         .iter()
-        .any(|result| result["relative_path"] == "receipt.md"));
+        .find(|result| result["relative_path"] == "receipt.md")
+        .expect("semantic receipt result");
+    assert_eq!(
+        receipt_result["passage_metadata"]["relative_path"],
+        "receipt.md"
+    );
+    assert_eq!(
+        receipt_result["passage_metadata"]["section_heading"],
+        "Reverse a Receipt"
+    );
+    assert_eq!(
+        receipt_result["passage_metadata"]["heading_path"],
+        serde_json::json!(["Reverse a Receipt"])
+    );
+    assert_eq!(
+        receipt_result["passage_metadata"]["chunking_strategy"],
+        "fixed"
+    );
+    assert!(receipt_result["passage_metadata"]["line_start"].is_number());
+    assert!(receipt_result["passage_metadata"]["line_end"].is_number());
+    assert!(receipt_result["passage_metadata"]["token_count"].is_number());
     assert!(!semantic.to_string().contains(&root_string));
 
     let (status, bm25) = request(
@@ -180,6 +218,14 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     assert_eq!(bm25_results.len(), 1);
     assert_eq!(bm25_results[0]["document_id"], long_id);
     assert_eq!(bm25_results[0]["relative_path"], "long.md");
+    assert_eq!(
+        bm25_results[0]["passage_metadata"]["section_heading"],
+        "Long Procedure"
+    );
+    assert_eq!(
+        bm25_results[0]["passage_metadata"]["chunking_strategy"],
+        "fixed"
+    );
     assert!(
         !bm25_results[0]["passage_id"]
             .as_str()
@@ -201,6 +247,14 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
     assert_eq!(hybrid["results"][0]["document_id"], identifiers_id);
     assert_eq!(hybrid["results"][0]["relative_path"], "identifiers.md");
     assert_eq!(hybrid["results"][0]["identifier_match"], true);
+    assert_eq!(
+        hybrid["results"][0]["passage_metadata"]["section_heading"],
+        "Supplier References"
+    );
+    assert_eq!(
+        hybrid["results"][0]["passage_metadata"]["chunking_strategy"],
+        "fixed"
+    );
     assert!(!hybrid.to_string().contains(&root_string));
 
     let (status, missing) = request(
@@ -258,5 +312,85 @@ async fn directory_collection_works_through_all_retrieval_endpoints() -> Result<
         .as_str()
         .unwrap()
         .contains("reverse a posted receipt"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn heading_collection_reports_chunking_and_heading_metadata() -> Result<()> {
+    let root = TempDir::new("heading-collection");
+    write_text(
+        root.path(),
+        "manual.md",
+        "# Receiving Manual\n\n## Receipt Reversal\n\nUse the returns screen to reverse a posted receipt.\n\n## Inspection Failure\n\nWhen an inspection fails, isolate the lot. SPEC-900 applies.\n",
+    );
+    let loaded = load_directory(root.path(), Some("phase11-heading-test"), &[])?;
+    let (state, _) = AppState::load_directory(
+        loaded.corpus,
+        loaded.fingerprint,
+        1,
+        DirectoryChunkConfig {
+            strategy: ChunkingStrategy::Heading,
+            max_tokens: 64,
+            overlap: 16,
+        },
+    )?;
+
+    let (status, info) = request(state.clone(), "GET", "/api/info", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(info["collection_name"], "phase11-heading-test");
+    assert_eq!(
+        info["chunking"],
+        serde_json::json!({
+            "strategy": "heading",
+            "max_tokens": 64,
+            "overlap": 16
+        })
+    );
+
+    let (status, semantic) = request(
+        state.clone(),
+        "POST",
+        "/api/search/semantic",
+        r#"{"query":"reverse a posted receipt","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let result = semantic["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|result| result["relative_path"] == "manual.md")
+        .expect("manual result");
+    assert_eq!(
+        result["passage_metadata"]["section_heading"],
+        "Receipt Reversal"
+    );
+    assert_eq!(
+        result["passage_metadata"]["heading_path"],
+        serde_json::json!(["Receiving Manual", "Receipt Reversal"])
+    );
+    assert_eq!(result["passage_metadata"]["chunking_strategy"], "heading");
+    assert!(result["passage_metadata"]["line_start"].is_number());
+    assert!(result["passage_metadata"]["line_end"].is_number());
+    assert!(result["passage_metadata"]["token_count"].is_number());
+
+    let (status, hybrid) = request(
+        state.clone(),
+        "POST",
+        "/api/search/hybrid",
+        r#"{"query":"SPEC-900","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(hybrid["identifier"]["mode"], "identifier_only");
+    assert_eq!(hybrid["identifier"]["found"], true);
+    assert_eq!(
+        hybrid["results"][0]["passage_metadata"]["section_heading"],
+        "Inspection Failure"
+    );
+    assert_eq!(
+        hybrid["results"][0]["passage_metadata"]["heading_path"],
+        serde_json::json!(["Receiving Manual", "Inspection Failure"])
+    );
     Ok(())
 }

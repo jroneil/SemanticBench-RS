@@ -16,6 +16,7 @@ fn passage(id: &str, v: Vec<f32>) -> Passage {
         ordinal: 0,
         text: id.into(),
         embedding: v,
+        metadata: None,
     }
 }
 fn corpus() -> Corpus {

@@ -1,0 +1,459 @@
+{
+  "dataset_id": "larkspur-works-docs-v1",
+  "description": "Small, entirely fictional Larkspur Works documentation collection for deterministic document-chunking evaluation.",
+  "labeling": "Document-level and section-level relevance judgments were written and manually reviewed before the chunking experiments were run. Labels are not adjusted based on results.",
+  "queries": [
+    {
+      "id": "q01",
+      "text": "What happens when an inspection fails?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-quality-inspection-failures-md-26bb3a2c76dc4eee"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Inspection failure response"]
+        },
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Inspection failure response", "Immediate containment"]
+        },
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Inspection failure response", "Disposition options"]
+        },
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Inspection failure response", "Notifications"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q02",
+      "text": "What is the difference between a receipt reversal and a supplier return?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Reversing a posted receipt"]
+        },
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Returning rejected material"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q03",
+      "text": "How is first-pass yield calculated?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d",
+          "heading_path": ["Operations Dashboard Metrics", "First-pass yield"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q04",
+      "text": "How are roles and permissions related?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-security-authorization-md-689d16403cd9a628"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-security-authorization-md-689d16403cd9a628",
+          "heading_path": ["Authorization Administration", "Permission model"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q05",
+      "text": "How do I reverse a posted receipt?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Reversing a posted receipt"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q06",
+      "text": "How do I approve a stock count?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-operations-stock-counts-md-4f9d2fbe6d5400c4"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4",
+          "heading_path": ["Stock Count Availability and Approval", "Approving a stock count"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q07",
+      "text": "How do I restore the production database?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": ["Backup and Restore", "Real restore"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q08",
+      "text": "How do I assign a permission to a role?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-security-authorization-md-689d16403cd9a628"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-security-authorization-md-689d16403cd9a628",
+          "heading_path": ["Authorization Administration", "Assigning permissions"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q09",
+      "text": "How do I open a CAPA?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-quality-inspection-failures-md-26bb3a2c76dc4eee"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Opening a CAPA"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q10",
+      "text": "How do I return rejected material to a supplier?",
+      "category": "procedure",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Returning rejected material"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q11",
+      "text": "Under Real restore, when may the original database be retired?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": ["Backup and Restore", "Real restore"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q12",
+      "text": "In the Failure handling section, what should I do if the dump is corrupt?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": ["Backup and Restore", "Failure handling"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q13",
+      "text": "In the Configuration file example, which identifier names the work-center template?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-configuration-work-centers-md-c8507327e2348a73"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-configuration-work-centers-md-c8507327e2348a73",
+          "heading_path": ["Work Center Configuration", "Configuration file example"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q14",
+      "text": "Under Disposition options, who approves rework?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-quality-inspection-failures-md-26bb3a2c76dc4eee"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Inspection failure response", "Disposition options"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q15",
+      "text": "Under Restore drill, what should be verified after starting the disposable server?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": ["Backup and Restore", "Restore drill"]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q16",
+      "text": "RCV-204",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Reversing a posted receipt"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["RCV-204"]
+    },
+    {
+      "id": "q17",
+      "text": "CAPA-301",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-quality-inspection-failures-md-26bb3a2c76dc4eee"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+          "heading_path": ["Inspection Failures and CAPA", "Opening a CAPA"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["CAPA-301"]
+    },
+    {
+      "id": "q18",
+      "text": "OPS-512",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": ["Backup and Restore", "Restore drill"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["OPS-512"]
+    },
+    {
+      "id": "q19",
+      "text": "TS-620",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da",
+          "heading_path": ["Label and Scanner Troubleshooting", "Barcode scanner not recognized"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["TS-620"]
+    },
+    {
+      "id": "q20",
+      "text": "CFG-701",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-configuration-work-centers-md-c8507327e2348a73"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-configuration-work-centers-md-c8507327e2348a73",
+          "heading_path": ["Work Center Configuration", "Configuration file example"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["CFG-701"]
+    },
+    {
+      "id": "q21",
+      "text": "CAL-880",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-quality-calibration-md-c8ce9753f7fed898"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-quality-calibration-md-c8ce9753f7fed898",
+          "heading_path": ["Calibration Program", "Out-of-tolerance instruments"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["CAL-880"]
+    },
+    {
+      "id": "q22",
+      "text": "What approval is required to reverse a receipt under RCV-204?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": ["Receiving and Receipt Reversal", "Reversing a posted receipt"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["RCV-204"]
+    },
+    {
+      "id": "q23",
+      "text": "What evidence is recorded when assigning AUTH-402?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-security-authorization-md-689d16403cd9a628"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-security-authorization-md-689d16403cd9a628",
+          "heading_path": ["Authorization Administration", "Assigning permissions"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["AUTH-402"]
+    },
+    {
+      "id": "q24",
+      "text": "Which purchase-order balance is reduced by FIN-220?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-operations-returns-and-credits-md-2101db1aef34d3db"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db",
+          "heading_path": ["Returns and Credits", "Supplier credits"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["FIN-220"]
+    },
+    {
+      "id": "q25",
+      "text": "How often does RPT-808 refresh inventory balances?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d",
+          "heading_path": ["Operations Dashboard Metrics", "Data refresh schedule"]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": ["RPT-808"]
+    },
+    {
+      "id": "q26",
+      "text": "ZX-404",
+      "category": "nonexistent_identifier",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "absent",
+      "identifiers": ["ZX-404"]
+    },
+    {
+      "id": "q27",
+      "text": "CAL-999",
+      "category": "nonexistent_identifier",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "absent",
+      "identifiers": ["CAL-999"]
+    },
+    {
+      "id": "q28",
+      "text": "How do I bake sourdough bread?",
+      "category": "unrelated",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "q29",
+      "text": "What is the boiling point of water at sea level?",
+      "category": "unrelated",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "none",
+      "identifiers": []
+    }
+  ]
+}

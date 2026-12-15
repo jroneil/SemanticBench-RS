@@ -65,6 +65,7 @@ fn build_from_passages_allows_unsearchable_segments() -> Result<()> {
             ordinal: 0,
             text: "---".into(),
             embedding: Vec::new(),
+            metadata: None,
         },
         Passage {
             document_id: "d".into(),
@@ -73,6 +74,7 @@ fn build_from_passages_allows_unsearchable_segments() -> Result<()> {
             ordinal: 1,
             text: "gauge".into(),
             embedding: Vec::new(),
+            metadata: None,
         },
     ];
     let index = Index::build_from_passages("tiny", "hash", 1, &passages, Parameters::default())?;

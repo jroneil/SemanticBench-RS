@@ -18,6 +18,11 @@ export interface Info {
   passage_count: number;
   index_ready: boolean;
   index_build_ms: number | null;
+  chunking: {
+    strategy: "fixed" | "heading";
+    max_tokens: number;
+    overlap: number;
+  };
   methods: string[];
   bm25_parameters: { k1: number; b: number };
   index_format_versions: { semantic: number; bm25: number };
@@ -28,6 +33,15 @@ export interface DocumentMetadata {
   extension: string;
   size_bytes: number;
   content_hash: string;
+}
+export interface PassageMetadata {
+  relative_path: string;
+  section_heading?: string | null;
+  heading_path: string[];
+  line_start: number;
+  line_end: number;
+  token_count: number;
+  chunking_strategy: "fixed" | "heading";
 }
 export interface DocumentSummary {
   id: string;
@@ -46,6 +60,7 @@ export interface SearchResult {
   passage_text: string;
   score: number;
   relative_path?: string | null;
+  passage_metadata?: PassageMetadata | null;
 }
 export interface Timings {
   query_processing_ms: number;
@@ -121,6 +136,20 @@ const metadata = (v: unknown): v is DocumentMetadata =>
   str(v.extension) &&
   num(v.size_bytes) &&
   str(v.content_hash);
+const chunkingStrategy = (v: unknown): v is "fixed" | "heading" =>
+  v === "fixed" || v === "heading";
+const passageMetadata = (v: unknown): v is PassageMetadata =>
+  object(v) &&
+  str(v.relative_path) &&
+  (v.section_heading === undefined ||
+    v.section_heading === null ||
+    str(v.section_heading)) &&
+  Array.isArray(v.heading_path) &&
+  v.heading_path.every(str) &&
+  num(v.line_start) &&
+  num(v.line_end) &&
+  num(v.token_count) &&
+  chunkingStrategy(v.chunking_strategy);
 const document = (v: unknown): v is Document =>
   summary(v) &&
   object(v) &&
@@ -141,6 +170,10 @@ const info = (v: unknown): v is Info =>
   num(v.passage_count) &&
   typeof v.index_ready === "boolean" &&
   (v.index_build_ms === null || num(v.index_build_ms)) &&
+  object(v.chunking) &&
+  chunkingStrategy(v.chunking.strategy) &&
+  num(v.chunking.max_tokens) &&
+  num(v.chunking.overlap) &&
   Array.isArray(v.methods) &&
   v.methods.every(str) &&
   object(v.bm25_parameters) &&
@@ -165,7 +198,10 @@ const result = (v: unknown): v is SearchResult =>
   num(v.score) &&
   (v.relative_path === undefined ||
     v.relative_path === null ||
-    str(v.relative_path));
+    str(v.relative_path)) &&
+  (v.passage_metadata === undefined ||
+    v.passage_metadata === null ||
+    passageMetadata(v.passage_metadata));
 const identifier = (v: unknown): v is IdentifierInfo =>
   object(v) &&
   (v.mode === "none" ||

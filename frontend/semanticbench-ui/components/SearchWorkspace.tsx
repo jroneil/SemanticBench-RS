@@ -188,6 +188,20 @@ function ResultColumn({
                 {r.relative_path && (
                   <div className="source-path">{r.relative_path}</div>
                 )}
+                {r.passage_metadata && (
+                  <div className="passage-context">
+                    {r.passage_metadata.heading_path.length > 0 && (
+                      <span className="heading-path">
+                        {r.passage_metadata.heading_path.join(" › ")}
+                      </span>
+                    )}
+                    <span className="location">
+                      L{r.passage_metadata.line_start}–L
+                      {r.passage_metadata.line_end} ·{" "}
+                      {r.passage_metadata.token_count} tokens
+                    </span>
+                  </div>
+                )}
                 <p>{r.passage_text}</p>
                 {exact && (
                   <div className="card-detail">
@@ -827,6 +841,7 @@ export default function SearchWorkspace() {
                       info.index_build_ms === null
                         ? "—"
                         : `${info.index_build_ms.toFixed(1)} ms`,
+                    "Active chunking": `${info.chunking.strategy} · ${info.chunking.max_tokens} tokens · overlap ${info.chunking.overlap}`,
                     Methods: info.methods.join(", "),
                     "Hybrid strategy": "RRF k=60 + exact identifier constraint",
                     "BM25 k1 / b": `${info.bm25_parameters.k1} / ${info.bm25_parameters.b}`,

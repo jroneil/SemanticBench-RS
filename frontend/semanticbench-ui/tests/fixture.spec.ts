@@ -93,6 +93,7 @@ async function mock(page: Page) {
         passage_count: 1,
         index_ready: true,
         index_build_ms: null,
+        chunking: { strategy: "fixed", max_tokens: 128, overlap: 16 },
         methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
         index_format_versions: { semantic: 1, bm25: 1 },
@@ -222,6 +223,9 @@ test("document filter and application information", async ({ page }) => {
   await page.getByRole("button", { name: /About this lab/ }).click();
   await expect(page.getByText("synthetic", { exact: true })).toBeVisible();
   await expect(page.getByText("384", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("fixed · 128 tokens · overlap 16"),
+  ).toBeVisible();
 });
 test("malformed API data is reported", async ({ page }) => {
   await page.route("**/api/backend/search/semantic", (route) =>
@@ -349,6 +353,7 @@ test("directory collection hides synthetic examples and renders Markdown safely"
         passage_count: 2,
         index_ready: true,
         index_build_ms: 123.4,
+        chunking: { strategy: "heading", max_tokens: 128, overlap: 16 },
         methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
         index_format_versions: { semantic: 1, bm25: 1 },
@@ -405,6 +410,15 @@ test("directory collection hides synthetic examples and renders Markdown safely"
             passage_text: "Body text.",
             score: 0.5,
             relative_path: "guide/guide.md",
+            passage_metadata: {
+              relative_path: "guide/guide.md",
+              section_heading: "Receipt reversal",
+              heading_path: ["Guide", "Receipt reversal"],
+              line_start: 5,
+              line_end: 9,
+              token_count: 42,
+              chunking_strategy: "heading",
+            },
           },
         ],
         timings: {
@@ -433,6 +447,12 @@ test("directory collection hides synthetic examples and renders Markdown safely"
   await expect(
     page.getByRole("region", { name: "Semantic results" }),
   ).toContainText("guide/guide.md");
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toContainText("Guide › Receipt reversal");
+  await expect(
+    page.getByRole("region", { name: "Semantic results" }),
+  ).toContainText("L5–L9");
   await page.getByRole("button", { name: /Documents/ }).click();
   await page.getByLabel("FILTER BY PATH, ID OR TITLE").fill("guide/guide");
   await page.getByRole("button", { name: /guide\/guide\.md/ }).click();

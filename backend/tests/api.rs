@@ -59,6 +59,14 @@ async fn contracts_errors_and_search_rankings() -> Result<()> {
     let (_, info) = request("GET", "/api/info", "").await;
     assert_eq!(info["document_count"], 48);
     assert_eq!(info["dimensions"], 384);
+    assert_eq!(
+        info["chunking"],
+        serde_json::json!({
+            "strategy": "fixed",
+            "max_tokens": 128,
+            "overlap": 16
+        })
+    );
     assert!(info.get("path").is_none());
     let (_, docs) = request("GET", "/api/documents", "").await;
     assert_eq!(docs.as_array().unwrap().len(), 48);
@@ -97,9 +105,11 @@ async fn contracts_errors_and_search_rankings() -> Result<()> {
     let (status, bm) = request("POST", "/api/search/bm25", input).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(bm["method"], "bm25");
+    assert!(bm["results"][0].get("passage_metadata").is_none());
     let (status, sem) = request("POST", "/api/search/semantic", input).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(sem["method"], "semantic");
+    assert!(sem["results"][0].get("passage_metadata").is_none());
     let (status, both) = request("POST", "/api/search/compare", input).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(both["semantic"]["results"], sem["results"]);
@@ -174,6 +184,10 @@ async fn hybrid_identifiers_and_compare_all() -> Result<()> {
         assert_eq!(response["identifier"]["found"], true, "{query}");
         assert_eq!(response["results"][0]["document_id"], expected, "{query}");
         assert_eq!(response["results"][0]["identifier_match"], true, "{query}");
+        assert!(
+            response["results"][0].get("passage_metadata").is_none(),
+            "{query}"
+        );
         assert!(
             response["results"][0]["semantic_rank"].is_number(),
             "{query}"

@@ -1,6 +1,6 @@
 # Benchmark methodology
 
-Status: retrieval protocol and the Phase 09 identifier-aware hybrid comparison are defined; Chapter 4 records CPU embedding parity measurements and [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results.
+Status: retrieval protocol, the Phase 09 identifier-aware hybrid comparison and the Phase 11 chunking comparison are defined; Chapter 4 records CPU embedding parity measurements, [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results and [Phase 11](11-heading-aware-chunking.md) records the chunking evaluation.
 
 ## Corpus and judgments
 Start with roughly 50–100 synthetic manufacturing documents and 20–30 labeled queries (targets, not required counts). Include exact identifiers, ordinary keyword questions, low-overlap paraphrases, multiple relevant documents and distractors. Review relevance labels independently of search output; freeze corpus and labels before evaluation. Keep any tuning queries separate from final evaluation. Use only publishable data. No-answer queries are reported separately, not included in recall/MRR denominators.
@@ -22,6 +22,21 @@ Phase 09 keeps the original corpus, semantic ranker, BM25 ranker and `queries.js
 - For latency, warm up once, repeat each query a fixed number of times, and report sample count plus median and p95. Include semantic inference in the semantic and hybrid measurements and state that BM25 does not use the model.
 
 The reproducible implementation is `backend/examples/benchmark_hybrid.rs`, with output in `benchmarks/chapter-09-comparison.json`. Results remain specific to the small synthetic corpus and the recorded CPU environment.
+
+## Chunking evaluation protocol
+Phase 11 uses a separate small synthetic documentation collection under `datasets/chunking/`. It contains 10 Markdown documents and 29 labeled queries, with labels for both relevant documents and relevant heading sections. The collection is entirely fictional; it does not include ForgeLogicWorks, ProcessLedger or other proprietary material. Labels cover conceptual, procedure, section-context, exact-identifier, mixed-identifier, nonexistent-identifier and unrelated queries. They were written before the experiments and are not changed after observing rankings.
+
+The same embedding model, documents, queries, relevance judgments and semantic/BM25/hybrid implementations are used for every configuration. The tested configurations are fixed 128/0 (Phase 10 baseline), fixed 128/16, heading-aware 128/0, heading-aware 128/16 and heading-aware 254/32. The requested 256-token target is reduced to 254 content tokens because the 256-token model input limit includes two special tokens; the adjustment is recorded in the benchmark output.
+
+Record:
+
+- Document-level and section-level Recall@1, Recall@3, Recall@5 and MRR@10.
+- Hybrid identifier accuracy, false positives, false negatives, missing extractions, unexpected detections and identifier-bearing results outside labeled sections.
+- Duplicate source-document occurrences within the top five.
+- Passage count, average passage tokens and bytes, estimated passage payload and serialized semantic-index size.
+- Index construction duration and warm latency from repeated measurements.
+
+Queries with no relevant documents (nonexistent identifiers and unrelated questions) are excluded from recall/MRR denominators and evaluated separately for identifier behavior and retrieval output. The reproducible command is `cargo run --release --manifest-path backend/Cargo.toml --locked --offline --example evaluate_chunking`. Output is `benchmarks/chapter-11-chunking.json` and the full per-query top-ten results are retained there.
 
 ## Directory-source acceptance
 The synthetic dataset and its frozen labels remain the benchmark source. Directory mode is a separate, configurable local collection and is not given synthetic benchmark ground truth automatically. A read-only acceptance run against an available project documentation directory may inspect returned source paths and passages qualitatively, but it must not copy the source documents into this repository or present the result as labeled retrieval accuracy. The exact directory, model cache, document/passage counts, startup index-build duration and query observations belong in [Phase 10](10-configurable-document-directory.md). Configuration and filesystem failures are reported explicitly and never fall back to the synthetic collection.

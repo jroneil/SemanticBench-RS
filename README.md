@@ -2,11 +2,11 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–8 complete. Phase 09 identifier-aware hybrid retrieval and Phase 10 configurable document directories are implemented; broader evaluation remains planned.
+> Project status: Chapters 1–8 complete. Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories and Phase 11 heading-aware chunking/evaluation are implemented; broader evaluation remains planned.
 
 ## About
 
-SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, compare semantic retrieval with traditional keyword search, test an identifier-aware hybrid strategy, and index local Markdown or plain-text documentation directories.
+SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, compare semantic retrieval with traditional keyword search, test an identifier-aware hybrid strategy, and index local Markdown or plain-text documentation directories with configurable, structure-aware chunking.
 
 The goal is not to build an enterprise search platform. The goal is to understand the technology, reproduce the results, and share what we learn through a public tutorial and working reference implementation.
 
@@ -83,10 +83,13 @@ export HF_HUB_OFFLINE=1
 DOCUMENT_SOURCE=directory \
 DOCUMENT_ROOT=/path/to/project/docs \
 DATASET_NAME=my-project-docs \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Directory mode builds the semantic, BM25 and hybrid indexes in memory at startup; it never loads the synthetic index files. Startup can take longer for large documentation trees. Add `DOCUMENT_EXCLUDE=drafts,generated,*.draft.md` to skip configured relative path components or patterns. The complete configuration reference, safety rules, troubleshooting and acceptance results are in [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md); an example file is [backend/document-source.example.env](backend/document-source.example.env).
+Directory mode builds the semantic, BM25 and hybrid indexes in memory at startup; it never loads the synthetic index files. The Phase 11 directory default is heading-aware chunking at 128 content tokens and zero overlap. `DOCUMENT_CHUNK_STRATEGY=fixed` with 128/0 remains available as the Phase 10 comparison baseline. Startup can take longer for large documentation trees; heading-aware chunking also does more parsing work before embedding. Add `DOCUMENT_EXCLUDE=drafts,generated,*.draft.md` to skip configured relative path components or patterns. The Phase 10 loader reference is [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md); the Phase 11 chunking design, configuration, evaluation and recommendation are in [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md); an example file is [backend/document-source.example.env](backend/document-source.example.env).
 
 Start the frontend as above with the same `.env.local` (set `BACKEND_URL` if the backend is not on 8080), then verify the active collection:
 
@@ -94,7 +97,7 @@ Start the frontend as above with the same `.env.local` (set `BACKEND_URL` if the
 curl -sS http://127.0.0.1:8080/api/info
 ```
 
-Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, the document and passage counts, `"supported_file_types":["md","txt"]`, `"index_ready":true` and a numeric `"index_build_ms"`. The manufacturing example buttons are hidden while a directory collection is active; search results show each document's relative source path, and the document browser renders Markdown safely without executing embedded HTML or scripts.
+Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, the document and passage counts, `"supported_file_types":["md","txt"]`, `"index_ready":true`, a numeric `"index_build_ms"` and the active `chunking` object. The manufacturing example buttons are hidden while a directory collection is active; search results show each document's relative source path, section breadcrumb and source line range, and the document browser renders Markdown safely without executing embedded HTML or scripts.
 
 If the configured root is missing, inaccessible, or contains no indexable documents, startup fails explicitly and never falls back to the synthetic dataset. To return to the demonstration collection, set `DOCUMENT_SOURCE=synthetic` (or remove the document variables) and restart the backend.
 
@@ -107,6 +110,7 @@ export HF_HOME="$PWD/reference-python/.cache/huggingface"
 export HF_HUB_OFFLINE=1
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test directory --test directory_api --test startup
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test chunking --test chunking_dataset
 cargo fmt --manifest-path backend/Cargo.toml --check
 cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets -- -D warnings
 ```
@@ -129,6 +133,15 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline --exam
 
 It writes per-query rankings and summary metrics to [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Design, ground truth, measured results and limitations are in [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md). The original synthetic benchmark results and the default demonstration mode are preserved.
 
+The Phase 11 chunking comparison is reproducible with the labeled `datasets/chunking/` collection:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_chunking
+```
+
+It writes [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). The design, metrics, results and recommendation are in [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md). The benchmark compares fixed-token and heading-aware chunking and does not change the synthetic demonstration benchmark.
+
 ## What you will learn
 
 - Navigate the Hugging Face Hub and understand model cards, licenses, revisions, tokenizers, and model weights.
@@ -138,6 +151,7 @@ It writes per-query rankings and summary metrics to [benchmarks/chapter-09-compa
 - Implement cosine similarity search and a BM25 keyword baseline.
 - Add identifier-aware hybrid retrieval using reciprocal rank fusion and exact reference constraints.
 - Configure a read-only local Markdown/plain-text document directory alongside the default synthetic collection.
+- Compare fixed-token and heading-aware Markdown chunking with labeled document-level and passage-level judgments.
 - Expose retrieval through an Axum REST API and a minimal Next.js interface.
 - Measure retrieval quality and performance using reproducible experiments.
 - Prepare a public dataset and demonstration for Hugging Face.
@@ -183,6 +197,7 @@ Screenshots are produced by the Playwright integration tests against the local R
 | Semantic retrieval | In-memory cosine similarity |
 | Hybrid retrieval | Reciprocal rank fusion with exact identifier constraints |
 | Document sources | Synthetic JSON by default; read-only Markdown/plain-text directory |
+| Directory chunking | Fixed-token and heading-aware Markdown (`pulldown-cmark`), configurable token budget and overlap |
 | Data | Local text, Markdown, or JSON fixtures |
 | Packaging | Docker Compose (later chapter) |
 
@@ -199,8 +214,9 @@ flowchart TD
     SYN[Synthetic JSON dataset] --> LOADER[Document source loader]
     DIR[Directory .md/.txt] --> LOADER
     LOADER --> DOCS[Active document collection]
-    BM25 --> DOCS
-    SEM --> DOCS
+    DOCS --> CHUNKER[Fixed-token or heading-aware chunker]
+    CHUNKER --> BM25
+    CHUNKER --> SEM
     BM25 --> HYB
     SEM --> HYB
     PY[Python reference] -. numerical parity tests .-> CANDLE
@@ -227,9 +243,11 @@ Chapters will be published incrementally in `tutorial/`. Each chapter will expla
 
 Phase 10 (configurable document directory) is implemented and documented in [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md), outside the numbered tutorial chapters.
 
+Phase 11 (heading-aware chunking and retrieval evaluation) is implemented and documented in [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md), also outside the numbered tutorial chapters.
+
 ## Detailed setup and verification
 
-The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [Phase 09 guide](docs/09-identifier-aware-hybrid-retrieval.md) explains the hybrid strategy, identifier ground truth and measured comparison. The [Phase 10 guide](docs/10-configurable-document-directory.md) documents the directory loader, configuration precedence, safety boundaries and real-world acceptance. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
+The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [Phase 09 guide](docs/09-identifier-aware-hybrid-retrieval.md) explains the hybrid strategy, identifier ground truth and measured comparison. The [Phase 10 guide](docs/10-configurable-document-directory.md) documents the directory loader, configuration precedence, safety boundaries and real-world acceptance. The [Phase 11 guide](docs/11-heading-aware-chunking.md) documents the chunking strategies, labeled evaluation, metrics, results and recommendation. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
 
 See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the protocol.
 
@@ -242,13 +260,13 @@ All retrieval methods use the same document corpus and labeled queries. The Phas
 - Exact identifier detection and false-positive behavior for missing identifiers.
 - Query execution latency for semantic, BM25 and hybrid retrieval.
 
-The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
+The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Phase 11 adds a separate labeled chunking comparison with document-level and passage-level recall/MRR, identifier behavior, duplicate-document counts, index cost and repeated latency measurements; see [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md) and [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
 
 ## Scope boundaries
 
 The core tutorial starts with one model, CPU inference, a small document corpus, and no more than three frontend screens. It deliberately excludes databases, authentication, administration, RAG, chatbots, fine-tuning, GPU acceleration, and enterprise infrastructure.
 
-Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy and configurable Markdown/plain-text directory loading are implemented; this is not a production search platform. PDF/Word parsing, incremental indexing, filesystem monitoring, multiple simultaneous collections and browser-driven filesystem browsing are outside Phase 10.
+Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy, configurable Markdown/plain-text directory loading and heading-aware directory chunking are implemented; this is not a production search platform. PDF/Word parsing, incremental indexing, filesystem monitoring, multiple simultaneous collections and browser-driven filesystem browsing are outside Phase 11. Persisted directory indexes and startup optimization are Phase 12 work.
 
 ## Repository layout
 

@@ -370,7 +370,7 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 
 `tests/hybrid.rs` checks identifier extraction, case normalization, non-identifier hyphenated words, query modes, document-ID matching, title/text matching, compound identifiers, multiple constraints and negative/partial identifiers. `tests/api.rs` checks the real hybrid and compare-all endpoints through the Axum router, including the missing-identifier path where semantic results remain available.
 
-At the Phase 09 verification, the full suite passed 16 tests (4 API, 4 BM25, 1 embeddings, 3 hybrid, 2 parity, 2 search). Phase 10 later added source/config, directory-loader, directory-API, startup and BM25 coverage; the current suite has 33 tests, documented in [RUN-AND-TEST](RUN-AND-TEST.md) and [Phase 10](10-configurable-document-directory.md). Formatting and Clippy passed:
+At the Phase 09 verification, the full suite passed 16 tests (4 API, 4 BM25, 1 embeddings, 3 hybrid, 2 parity, 2 search). Phase 10 later added source/config, directory-loader, directory-API, startup and BM25 coverage, and Phase 11 added chunking, dataset and heading-API coverage; the current suite has 42 tests, documented in [RUN-AND-TEST](RUN-AND-TEST.md), [Phase 10](10-configurable-document-directory.md) and [Phase 11](11-heading-aware-chunking.md). Formatting and Clippy passed:
 
 ```sh
 cargo fmt --manifest-path backend/Cargo.toml --check
@@ -386,7 +386,7 @@ npm run build
 npm run test:fixtures
 ```
 
-At the Phase 09 verification, the fixture/unit suite passed 10 tests (8 fixture + 2 unit). Phase 10 now has 11 (9 fixture + 2 unit), including directory-collection and Markdown-safety checks. The integrated browser suite still has two tests and requires the Rust backend on port 18080 and Next.js on port 13000 with `BACKEND_URL=http://127.0.0.1:18080`:
+At the Phase 09 verification, the fixture/unit suite passed 10 tests (8 fixture + 2 unit). Phase 10 and Phase 11 keep 11 (9 fixture + 2 unit), including directory-collection, Markdown-safety, active-chunking and passage-context checks. The integrated browser suite still has two tests and requires the Rust backend on port 18080 and Next.js on port 13000 with `BACKEND_URL=http://127.0.0.1:18080`:
 
 ```sh
 npm run test:integration

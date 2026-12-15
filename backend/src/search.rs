@@ -1,5 +1,8 @@
 //! Small exact semantic index for the synthetic tutorial corpus.
-use crate::{Embedder, Result, MODEL, REVISION};
+use crate::{
+    chunking::{chunk_document, fixed_token_spans, ChunkingStrategy, DirectoryChunkConfig},
+    Embedder, Result, MODEL, REVISION,
+};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, fs, io, path::Path, time::Instant};
 use tokenizers::{Tokenizer, TruncationParams};
@@ -44,6 +47,21 @@ pub struct Passage {
     pub ordinal: usize,
     pub text: String,
     pub embedding: Vec<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<PassageMetadata>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PassageMetadata {
+    pub relative_path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub section_heading: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub heading_path: Vec<String>,
+    pub line_start: usize,
+    pub line_end: usize,
+    pub token_count: usize,
+    pub chunking_strategy: ChunkingStrategy,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Index {
@@ -61,6 +79,17 @@ pub struct Index {
 pub struct Hit<'a> {
     pub passage: &'a Passage,
     pub score: f32,
+}
+
+fn embed_passages(model: &Embedder, passages: &mut [Passage]) -> Result<()> {
+    for batch in passages.chunks_mut(8) {
+        let inputs: Vec<&str> = batch.iter().map(|p| p.text.as_str()).collect();
+        let embeddings = model.embed_batch(&inputs)?;
+        for (passage, embedding) in batch.iter_mut().zip(embeddings) {
+            passage.embedding = embedding;
+        }
+    }
+    Ok(())
 }
 
 pub fn load_corpus(path: &Path) -> Result<(Corpus, String)> {
@@ -110,74 +139,12 @@ pub fn validate_corpus(c: &Corpus) -> Result<()> {
     Ok(())
 }
 pub fn chunk(text: &str, tokenizer: &Tokenizer, config: ChunkConfig) -> Result<Vec<String>> {
-    if config.max_tokens == 0 || config.max_tokens > 254 || config.overlap >= config.max_tokens {
-        return Err(invalid(
-            "chunk size must be 1..=254 and overlap smaller than chunk size",
-        ));
-    }
-    if text.trim().is_empty() {
-        return Err(invalid("empty document text"));
-    }
-    let mut tok = tokenizer.clone();
-    tok.with_padding(None);
-    tok.with_truncation(None::<TruncationParams>)?;
-    let encoding = tok.encode(text, false)?;
-    let offsets = encoding.get_offsets();
-    if offsets.is_empty() {
-        return Err(invalid("document contains no tokens"));
-    }
-    let mut result = Vec::new();
-    let mut start = 0usize;
-    let mut start_byte = 0usize;
-    while start < offsets.len() {
-        let mut end = (start + config.max_tokens).min(offsets.len());
-        // Prefer ending after a sentence or paragraph when there is a useful boundary.
-        if end < offsets.len() {
-            for i in ((start + 1)..=end).rev() {
-                let boundary = offsets[i].0;
-                if text[..boundary].trim_end().ends_with(['.', '!', '?'])
-                    || text[..boundary].ends_with("\n\n")
-                {
-                    end = i;
-                    break;
-                }
-            }
-        }
-        // Retokenizing a split word can change the token count. Reduce the
-        // boundary in token space rather than emitting an oversized passage
-        // or silently truncating it.
-        let passage = loop {
-            let end_byte = if end == offsets.len() {
-                text.len()
-            } else {
-                offsets[end].0
-            };
-            if end_byte <= start_byte
-                || !text.is_char_boundary(start_byte)
-                || !text.is_char_boundary(end_byte)
-            {
-                return Err(invalid("token offsets cannot form a valid passage"));
-            }
-            let candidate = &text[start_byte..end_byte];
-            if tok.encode(candidate, true)?.len() <= 256
-                && tok.encode(candidate, false)?.len() <= config.max_tokens
-            {
-                break candidate;
-            }
-            if end <= start + 1 {
-                return Err(invalid("passage exceeds token budget after retokenization"));
-            }
-            end -= 1;
-        };
-        result.push(passage.to_owned());
-        if end == offsets.len() {
-            break;
-        }
-        let next = end.saturating_sub(config.overlap).max(start + 1);
-        start = next;
-        start_byte = offsets[next].0;
-    }
-    Ok(result)
+    Ok(
+        fixed_token_spans(text, tokenizer, config.max_tokens, config.overlap)?
+            .into_iter()
+            .map(|span| text[span.start_byte..span.end_byte].to_owned())
+            .collect(),
+    )
 }
 impl Index {
     pub fn build(
@@ -198,16 +165,11 @@ impl Index {
                     ordinal,
                     text,
                     embedding: Vec::new(),
+                    metadata: None,
                 });
             }
         }
-        for batch in passages.chunks_mut(8) {
-            let inputs: Vec<&str> = batch.iter().map(|p| p.text.as_str()).collect();
-            let embeddings = model.embed_batch(&inputs)?;
-            for (passage, embedding) in batch.iter_mut().zip(embeddings) {
-                passage.embedding = embedding;
-            }
-        }
+        embed_passages(model, &mut passages)?;
         Ok(Self {
             format_version: 1,
             dataset_id: corpus.dataset_id.clone(),
@@ -216,6 +178,66 @@ impl Index {
             revision: REVISION.into(),
             dimensions: 384,
             chunking: config,
+            document_count: corpus.documents.len(),
+            passages,
+        })
+    }
+
+    pub fn build_directory(
+        model: &Embedder,
+        corpus: &Corpus,
+        fingerprint: String,
+        config: DirectoryChunkConfig,
+    ) -> Result<Self> {
+        validate_corpus(corpus)?;
+        config.validate()?;
+        let tokenizer = model.tokenizer();
+        let mut passages = Vec::new();
+        for document in &corpus.documents {
+            let Some(metadata) = &document.metadata else {
+                return Err(invalid(
+                    "directory document is missing required source metadata",
+                ));
+            };
+            let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
+            for (ordinal, chunk) in chunk_document(&document.text, &tokenizer, is_markdown, config)?
+                .into_iter()
+                .enumerate()
+            {
+                passages.push(Passage {
+                    document_id: document.id.clone(),
+                    title: document.title.clone(),
+                    passage_id: format!("{}:{ordinal}", document.id),
+                    ordinal,
+                    text: chunk.text,
+                    embedding: Vec::new(),
+                    metadata: Some(PassageMetadata {
+                        relative_path: metadata.relative_path.clone(),
+                        section_heading: chunk.section_heading,
+                        heading_path: chunk.heading_path,
+                        line_start: chunk.line_start,
+                        line_end: chunk.line_end,
+                        token_count: chunk.token_count,
+                        chunking_strategy: chunk.strategy,
+                    }),
+                });
+            }
+        }
+        if passages.is_empty() {
+            return Err(invalid("directory chunking produced no passages"));
+        }
+        embed_passages(model, &mut passages)?;
+        Ok(Self {
+            format_version: 1,
+            dataset_id: corpus.dataset_id.clone(),
+            fingerprint,
+            model: MODEL.into(),
+            revision: REVISION.into(),
+            dimensions: 384,
+            chunking: ChunkConfig {
+                max_tokens: config.max_tokens,
+                overlap: config.overlap,
+            },
             document_count: corpus.documents.len(),
             passages,
         })

@@ -1,5 +1,7 @@
 use crate::{
-    bm25, hybrid,
+    bm25,
+    chunking::{ChunkingStrategy, DirectoryChunkConfig},
+    hybrid,
     search::{self, ChunkConfig, Corpus},
     source, Embedder, Result, MODEL, REVISION,
 };
@@ -36,6 +38,7 @@ struct Inner {
     source_type: &'static str,
     supported_file_types: Vec<&'static str>,
     index_build_ms: Option<f64>,
+    chunking_strategy: ChunkingStrategy,
 }
 #[derive(Debug, Serialize)]
 pub struct StartupTimes {
@@ -95,6 +98,7 @@ impl AppState {
                     source_type: "synthetic",
                     supported_file_types: vec!["json"],
                     index_build_ms: None,
+                    chunking_strategy: ChunkingStrategy::Fixed,
                 }),
             },
             StartupTimes {
@@ -112,6 +116,7 @@ impl AppState {
         corpus: Corpus,
         fingerprint: String,
         max_inflight: usize,
+        chunking: DirectoryChunkConfig,
     ) -> Result<(Self, StartupTimes)> {
         if max_inflight == 0 || max_inflight > 64 {
             return Err(
@@ -123,15 +128,8 @@ impl AppState {
         let model = Embedder::load()?;
         let model_ms = millis(t);
         let t = Instant::now();
-        let semantic = search::Index::build(
-            &model,
-            &corpus,
-            fingerprint.clone(),
-            ChunkConfig {
-                max_tokens: 128,
-                overlap: 0,
-            },
-        )?;
+        let semantic =
+            search::Index::build_directory(&model, &corpus, fingerprint.clone(), chunking)?;
         let bm25 = bm25::Index::build_from_passages(
             &corpus.dataset_id,
             &fingerprint,
@@ -154,6 +152,7 @@ impl AppState {
                     source_type: "directory",
                     supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
                     index_build_ms: Some(indexes_ms),
+                    chunking_strategy: chunking.strategy,
                 }),
             },
             StartupTimes {
@@ -182,6 +181,14 @@ impl AppState {
 
     pub fn index_build_ms(&self) -> Option<f64> {
         self.inner.index_build_ms
+    }
+
+    pub fn chunking(&self) -> (ChunkingStrategy, usize, usize) {
+        (
+            self.inner.chunking_strategy,
+            self.inner.semantic.chunking.max_tokens,
+            self.inner.semantic.chunking.overlap,
+        )
     }
 }
 
@@ -223,6 +230,10 @@ fn relative_path(corpus: &Corpus, document_id: &str) -> Option<String> {
         .and_then(|document| document.metadata.as_ref())
         .map(|metadata| metadata.relative_path.clone())
 }
+fn passage_metadata_for(s: &AppState, passage_id: &str) -> Option<search::PassageMetadata> {
+    let index = s.inner.hybrid.passage_index(passage_id)?;
+    s.inner.semantic.passages.get(index)?.metadata.clone()
+}
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SearchRequest {
@@ -239,6 +250,8 @@ pub struct SearchResult {
     pub score: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relative_path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub passage_metadata: Option<search::PassageMetadata>,
 }
 #[derive(Serialize)]
 pub struct Timings {
@@ -357,6 +370,7 @@ async fn semantic(s: AppState, r: SearchRequest) -> std::result::Result<SearchRe
                 passage_text: h.passage.text.clone(),
                 score: f64::from(h.score),
                 relative_path: None,
+                passage_metadata: h.passage.metadata.clone(),
             })
             .collect::<Vec<_>>();
         for result in &mut results {
@@ -407,6 +421,7 @@ async fn lexical(s: AppState, r: SearchRequest) -> std::result::Result<SearchRes
                 passage_text: h.passage.text.clone(),
                 score: h.score,
                 relative_path: None,
+                passage_metadata: passage_metadata_for(&s, &h.passage.passage_id),
             })
             .collect::<Vec<_>>();
         for result in &mut results {
@@ -504,6 +519,11 @@ async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
         "passage_count": x.semantic.passages.len(),
         "index_ready": true,
         "index_build_ms": x.index_build_ms,
+        "chunking": {
+            "strategy": x.chunking_strategy,
+            "max_tokens": x.semantic.chunking.max_tokens,
+            "overlap": x.semantic.chunking.overlap
+        },
         "methods": ["semantic", "bm25", "hybrid"],
         "bm25_parameters": x.bm25.parameters,
         "index_format_versions": {
