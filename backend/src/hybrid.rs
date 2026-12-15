@@ -250,7 +250,7 @@ pub struct Hit {
     pub passage_metadata: Option<search::PassageMetadata>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct IdentifierInfo {
     pub mode: &'static str,
     pub identifiers: Vec<String>,

@@ -1,6 +1,10 @@
 use crate::{
     bm25,
-    chunking::{ChunkingStrategy, DirectoryChunkConfig},
+    chunking::{
+        ChunkingStrategy, DirectoryChunkConfig, DirectoryPassageConfig, TailBalancingConfig,
+        PASSAGE_TRANSFORM_VERSION,
+    },
+    context::{ContextEnrichmentConfig, CONTEXT_BUDGET_POLICY},
     directory_index::{
         DirectoryInitialization, IndexCompatibilityStatus, IndexInitializationMode, IndexLifecycle,
         IndexValidationStatus,
@@ -44,6 +48,9 @@ struct Inner {
     supported_file_types: Vec<&'static str>,
     index_build_ms: Option<f64>,
     chunking_strategy: ChunkingStrategy,
+    tail_balancing: TailBalancingConfig,
+    context_enrichment: ContextEnrichmentConfig,
+    context_budget_policy: &'static str,
     index_lifecycle: IndexLifecycle,
 }
 #[derive(Debug, Serialize)]
@@ -114,6 +121,9 @@ impl AppState {
                     supported_file_types: vec!["json"],
                     index_build_ms: None,
                     chunking_strategy: ChunkingStrategy::Fixed,
+                    tail_balancing: TailBalancingConfig::default(),
+                    context_enrichment: ContextEnrichmentConfig::default(),
+                    context_budget_policy: CONTEXT_BUDGET_POLICY,
                     index_lifecycle,
                 }),
             },
@@ -135,6 +145,23 @@ impl AppState {
         max_inflight: usize,
         chunking: DirectoryChunkConfig,
     ) -> Result<(Self, StartupTimes)> {
+        Self::load_directory_configured(
+            corpus,
+            fingerprint,
+            max_inflight,
+            DirectoryPassageConfig {
+                chunking,
+                ..DirectoryPassageConfig::default()
+            },
+        )
+    }
+
+    pub fn load_directory_configured(
+        corpus: Corpus,
+        fingerprint: String,
+        max_inflight: usize,
+        config: DirectoryPassageConfig,
+    ) -> Result<(Self, StartupTimes)> {
         if max_inflight == 0 || max_inflight > 64 {
             return Err(
                 std::io::Error::other("SEMANTIC_CONCURRENCY must be between 1 and 64").into(),
@@ -145,8 +172,12 @@ impl AppState {
         let model = Embedder::load()?;
         let model_ms = millis(t);
         let t = Instant::now();
-        let semantic =
-            search::Index::build_directory(&model, &corpus, fingerprint.clone(), chunking)?;
+        let semantic = search::Index::build_directory_configured(
+            &model,
+            &corpus,
+            fingerprint.clone(),
+            config,
+        )?;
         let bm25 = bm25::Index::build_from_passages(
             &corpus.dataset_id,
             &fingerprint,
@@ -178,7 +209,10 @@ impl AppState {
                     source_type: "directory",
                     supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
                     index_build_ms: Some(indexes_ms),
-                    chunking_strategy: chunking.strategy,
+                    chunking_strategy: config.chunking.strategy,
+                    tail_balancing: config.tail_balancing,
+                    context_enrichment: config.context_enrichment,
+                    context_budget_policy: CONTEXT_BUDGET_POLICY,
                     index_lifecycle,
                 }),
             },
@@ -210,6 +244,8 @@ impl AppState {
             bm25,
             hybrid,
             chunking,
+            tail_balancing,
+            context_enrichment,
             lifecycle,
             ..
         } = initialization;
@@ -227,6 +263,9 @@ impl AppState {
                 supported_file_types: source::SUPPORTED_EXTENSIONS.to_vec(),
                 index_build_ms: Some(initialization_ms),
                 chunking_strategy: chunking.strategy,
+                tail_balancing,
+                context_enrichment,
+                context_budget_policy: CONTEXT_BUDGET_POLICY,
                 index_lifecycle: lifecycle,
             }),
         })
@@ -262,6 +301,18 @@ impl AppState {
             self.inner.semantic.chunking.max_tokens,
             self.inner.semantic.chunking.overlap,
         )
+    }
+
+    pub fn tail_balancing(&self) -> TailBalancingConfig {
+        self.inner.tail_balancing
+    }
+
+    pub fn context_enrichment(&self) -> ContextEnrichmentConfig {
+        self.inner.context_enrichment
+    }
+
+    pub fn context_budget_policy(&self) -> &'static str {
+        self.inner.context_budget_policy
     }
 }
 
@@ -579,6 +630,24 @@ async fn health(State(_): State<AppState>) -> Json<serde_json::Value> {
 }
 async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
     let x = &s.inner;
+    let mut tail_balanced_passages = 0usize;
+    let mut semantic_context_passages = 0usize;
+    let mut bm25_context_passages = 0usize;
+    for passage in &x.semantic.passages {
+        if let Some(metadata) = &passage.metadata {
+            if metadata.tail_balanced {
+                tail_balanced_passages += 1;
+            }
+            if let Some(context) = &metadata.context {
+                if context.semantic_prefix.is_some() {
+                    semantic_context_passages += 1;
+                }
+                if context.bm25_prefix.is_some() {
+                    bm25_context_passages += 1;
+                }
+            }
+        }
+    }
     Json(serde_json::json!({
         "version": env!("CARGO_PKG_VERSION"),
         "model": MODEL,
@@ -598,6 +667,15 @@ async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
             "max_tokens": x.semantic.chunking.max_tokens,
             "overlap": x.semantic.chunking.overlap
         },
+        "tail_balancing": x.tail_balancing,
+        "context_enrichment": x.context_enrichment,
+        "context_budget_policy": x.context_budget_policy,
+        "context_statistics": {
+            "tail_balanced_passages": tail_balanced_passages,
+            "semantic_context_passages": semantic_context_passages,
+            "bm25_context_passages": bm25_context_passages
+        },
+        "passage_transform_version": PASSAGE_TRANSFORM_VERSION,
         "methods": ["semantic", "bm25", "hybrid"],
         "bm25_parameters": x.bm25.parameters,
         "index_format_versions": {

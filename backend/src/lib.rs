@@ -113,6 +113,8 @@ pub mod parity;
 
 pub mod chunking;
 
+pub mod context;
+
 pub mod search;
 
 pub mod bm25;

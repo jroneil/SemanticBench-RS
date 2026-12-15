@@ -1,6 +1,9 @@
 use semanticbench::{
     bm25,
-    chunking::{chunk_document, Chunk, ChunkingStrategy, DirectoryChunkConfig, MODEL_MAX_TOKENS},
+    chunking::{
+        chunk_document, chunk_document_with_passage_config, Chunk, ChunkingStrategy,
+        DirectoryChunkConfig, DirectoryPassageConfig, TailBalancingConfig, MODEL_MAX_TOKENS,
+    },
     hybrid,
     search::{Corpus, Document, DocumentMetadata, Index as SemanticIndex},
     Embedder, Result,
@@ -389,5 +392,120 @@ fn directory_index_alignment_and_hybrid_compatibility() -> Result<()> {
         vec!["Receiving".to_owned(), "Reversing".to_owned()]
     );
     assert!(metadata.token_count <= 32);
+    Ok(())
+}
+
+#[test]
+fn tail_balancing_redistributes_a_short_tail_and_preserves_source() -> Result<()> {
+    let model = Embedder::load()?;
+    let tokenizer = prepared_tokenizer(&model);
+    let text = "\
+# Runbook
+
+## Real restore
+
+Stop the target service and replace the data directory. Start the replacement
+server with the restored files and open the login page. Run the smoke query
+and compare the row count with the backup manifest. The service owner must
+approve the restore before the port is reopened to users. Keep the previous
+data directory in a protected location until the replacement has passed the
+smoke check. Record the restore window, the backup timestamp, and the row count
+in the incident record. If the restore fails, keep the logs and escalate to
+the database owner. The real restore is complete only after the service owner
+signs the incident record.
+
+Verify the login page.
+
+## Natural section
+
+Call the security lead.
+
+## Überprüfung
+
+Prüfe Ventil A bei 20 °C und halte den Bereich frei.
+";
+    let chunking = config(ChunkingStrategy::Heading, 128, 0);
+    let base = DirectoryPassageConfig {
+        chunking,
+        ..DirectoryPassageConfig::default()
+    };
+    let balanced = DirectoryPassageConfig {
+        chunking,
+        tail_balancing: TailBalancingConfig {
+            enabled: true,
+            minimum_tail_tokens: 32,
+        },
+        ..DirectoryPassageConfig::default()
+    };
+    let legacy = chunk_document(text, &tokenizer, true, chunking)?;
+    let disabled = chunk_document_with_passage_config(text, &tokenizer, true, base)?;
+    assert_eq!(disabled.len(), legacy.len());
+    for (disabled, legacy) in disabled.iter().zip(&legacy) {
+        assert_eq!(disabled.text, legacy.text);
+        assert_eq!(disabled.start_byte, legacy.start_byte);
+        assert_eq!(disabled.end_byte, legacy.end_byte);
+        assert_eq!(disabled.token_count, legacy.token_count);
+        assert_eq!(disabled.line_start, legacy.line_start);
+        assert_eq!(disabled.line_end, legacy.line_end);
+        assert_eq!(disabled.heading_path, legacy.heading_path);
+        assert!(!disabled.tail_balanced);
+    }
+    let chunks = chunk_document_with_passage_config(text, &tokenizer, true, balanced)?;
+    assert_chunk_limits(&chunks, &tokenizer, 128)?;
+    assert_locations(text, &chunks);
+    let restore: Vec<_> = chunks
+        .iter()
+        .filter(|chunk| {
+            chunk
+                .heading_path
+                .last()
+                .is_some_and(|heading| heading == "Real restore")
+        })
+        .collect();
+    let restore_disabled: Vec<_> = disabled
+        .iter()
+        .filter(|chunk| {
+            chunk
+                .heading_path
+                .last()
+                .is_some_and(|heading| heading == "Real restore")
+        })
+        .collect();
+    assert_eq!(restore.len(), 2);
+    assert_eq!(restore_disabled.len(), 2);
+    assert!(restore_disabled[1].token_count < 32);
+    assert!(restore.iter().all(|chunk| chunk.tail_balanced));
+    assert!(restore
+        .iter()
+        .all(|chunk| chunk.token_count >= 32 && chunk.token_count <= 128));
+    assert_eq!(restore[0].heading_path, restore[1].heading_path);
+    assert_eq!(
+        format!("{}{}", restore[0].text, restore[1].text),
+        text[restore[0].start_byte..restore[1].end_byte]
+    );
+    let natural: Vec<_> = chunks
+        .iter()
+        .filter(|chunk| {
+            chunk
+                .heading_path
+                .last()
+                .is_some_and(|heading| heading == "Natural section")
+        })
+        .collect();
+    assert_eq!(natural.len(), 1);
+    assert!(!natural[0].tail_balanced);
+    assert!(natural[0].text.contains("Call the security lead."));
+    let unicode: Vec<_> = chunks
+        .iter()
+        .filter(|chunk| {
+            chunk
+                .heading_path
+                .last()
+                .is_some_and(|heading| heading == "Überprüfung")
+        })
+        .collect();
+    assert_eq!(unicode.len(), 1);
+    assert!(unicode[0].text.contains("20 °C"));
+    assert!(!unicode[0].tail_balanced);
     Ok(())
 }

@@ -1,6 +1,11 @@
 //! Small exact semantic index for the synthetic tutorial corpus.
 use crate::{
-    chunking::{chunk_document, fixed_token_spans, ChunkingStrategy, DirectoryChunkConfig},
+    bm25,
+    chunking::{
+        chunk_document_with_passage_config, fixed_token_spans, ChunkingStrategy,
+        DirectoryChunkConfig, DirectoryPassageConfig,
+    },
+    context::{apply_context, ChannelKind, PassageContext},
     Embedder, Result, MODEL, REVISION,
 };
 use serde::{Deserialize, Serialize};
@@ -62,6 +67,18 @@ pub struct PassageMetadata {
     pub line_end: usize,
     pub token_count: usize,
     pub chunking_strategy: ChunkingStrategy,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub semantic_input: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bm25_input: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<PassageContext>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub tail_balanced: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Index {
@@ -92,7 +109,16 @@ where
     let total = passages.len();
     let mut completed = 0;
     for batch in passages.chunks_mut(8) {
-        let inputs: Vec<&str> = batch.iter().map(|p| p.text.as_str()).collect();
+        let inputs: Vec<&str> = batch
+            .iter()
+            .map(|passage| {
+                passage
+                    .metadata
+                    .as_ref()
+                    .and_then(|metadata| metadata.semantic_input.as_deref())
+                    .unwrap_or(passage.text.as_str())
+            })
+            .collect();
         let embeddings = model.embed_batch(&inputs)?;
         for (passage, embedding) in batch.iter_mut().zip(embeddings) {
             passage.embedding = embedding;
@@ -204,11 +230,48 @@ impl Index {
         fingerprint: String,
         config: DirectoryChunkConfig,
     ) -> Result<Self> {
+        Self::build_directory_with_config(
+            model,
+            corpus,
+            fingerprint,
+            DirectoryPassageConfig {
+                chunking: config,
+                ..DirectoryPassageConfig::default()
+            },
+            1,
+        )
+    }
+
+    /// Build a directory index with Phase 13 tail balancing and retrieval
+    /// context. The semantic format version is 2 because passage metadata can
+    /// now carry separate retrieval inputs and context diagnostics.
+    pub fn build_directory_configured(
+        model: &Embedder,
+        corpus: &Corpus,
+        fingerprint: String,
+        config: DirectoryPassageConfig,
+    ) -> Result<Self> {
+        Self::build_directory_with_config(model, corpus, fingerprint, config, 2)
+    }
+
+    fn build_directory_with_config(
+        model: &Embedder,
+        corpus: &Corpus,
+        fingerprint: String,
+        config: DirectoryPassageConfig,
+        format_version: u32,
+    ) -> Result<Self> {
         let tokenizer = model.tokenizer();
         let mut passages =
-            directory_passages_with_progress(corpus, config, &tokenizer, |_, _, _| {})?;
+            directory_passages_with_progress_configured(corpus, &config, &tokenizer, |_, _, _| {})?;
         embed_passages(model, &mut passages)?;
-        directory_index_from_passages(corpus, fingerprint, config, passages)
+        directory_index_from_passages_with_format(
+            corpus,
+            fingerprint,
+            config.chunking,
+            passages,
+            format_version,
+        )
     }
     pub fn save(&self, path: &Path) -> Result<()> {
         if let Some(parent) = path.parent().filter(|x| !x.as_os_str().is_empty()) {
@@ -326,9 +389,9 @@ impl Index {
 /// The callback receives `(documents_processed, total_documents, passages)`.
 /// Chunking and passage wrapping for one document are atomic with respect to
 /// the callback; the callback is never invoked for a partial document.
-pub(crate) fn directory_passages_with_progress<F>(
+pub(crate) fn directory_passages_with_progress_configured<F>(
     corpus: &Corpus,
-    config: DirectoryChunkConfig,
+    config: &DirectoryPassageConfig,
     tokenizer: &Tokenizer,
     mut progress: F,
 ) -> Result<Vec<Passage>>
@@ -337,6 +400,7 @@ where
 {
     validate_corpus(corpus)?;
     config.validate()?;
+    let context_tokenizer = crate::chunking::prepared_tokenizer(tokenizer)?;
     let mut passages = Vec::new();
     let total_documents = corpus.documents.len();
     for (processed, document) in corpus.documents.iter().enumerate() {
@@ -346,10 +410,54 @@ where
             ));
         };
         let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
-        for (ordinal, chunk) in chunk_document(&document.text, tokenizer, is_markdown, config)?
-            .into_iter()
-            .enumerate()
+        for (ordinal, chunk) in
+            chunk_document_with_passage_config(&document.text, tokenizer, is_markdown, *config)?
+                .into_iter()
+                .enumerate()
         {
+            let semantic_application = apply_context(
+                &context_tokenizer,
+                &config.context_enrichment.semantic,
+                ChannelKind::Semantic,
+                &document.title,
+                &chunk.heading_path,
+                chunk.section_heading.as_deref(),
+                &chunk.text,
+            )?;
+            let bm25_application = apply_context(
+                &context_tokenizer,
+                &config.context_enrichment.bm25,
+                ChannelKind::Bm25,
+                &document.title,
+                &chunk.heading_path,
+                chunk.section_heading.as_deref(),
+                &chunk.text,
+            )?;
+            let bm25_terms = bm25::tokenize(
+                bm25_application
+                    .input
+                    .as_deref()
+                    .unwrap_or(chunk.text.as_str()),
+            )
+            .len();
+            let context = if semantic_application.attempted || bm25_application.attempted {
+                Some(PassageContext {
+                    semantic_prefix: semantic_application.prefix.clone(),
+                    bm25_prefix: bm25_application.prefix.clone(),
+                    semantic_prefix_tokens: semantic_application.prefix_tokens,
+                    bm25_prefix_tokens: bm25_application.prefix_tokens,
+                    semantic_content_tokens: semantic_application.content_tokens,
+                    semantic_input_tokens: semantic_application.total_tokens,
+                    bm25_content_tokens: bm25_application.content_tokens,
+                    bm25_terms,
+                    semantic_truncated: semantic_application.truncated,
+                    semantic_omitted: semantic_application.omitted,
+                    bm25_truncated: bm25_application.truncated,
+                    bm25_omitted: bm25_application.omitted,
+                })
+            } else {
+                None
+            };
             passages.push(Passage {
                 document_id: document.id.clone(),
                 title: document.title.clone(),
@@ -365,6 +473,10 @@ where
                     line_end: chunk.line_end,
                     token_count: chunk.token_count,
                     chunking_strategy: chunk.strategy,
+                    semantic_input: semantic_application.input,
+                    bm25_input: bm25_application.input,
+                    context,
+                    tail_balanced: chunk.tail_balanced,
                 }),
             });
         }
@@ -377,14 +489,15 @@ where
 }
 
 /// Assemble the semantic index from already-generated and embedded passages.
-pub(crate) fn directory_index_from_passages(
+pub(crate) fn directory_index_from_passages_with_format(
     corpus: &Corpus,
     fingerprint: String,
     config: DirectoryChunkConfig,
     passages: Vec<Passage>,
+    format_version: u32,
 ) -> Result<Index> {
     Ok(Index {
-        format_version: 1,
+        format_version,
         dataset_id: corpus.dataset_id.clone(),
         fingerprint,
         model: MODEL.into(),

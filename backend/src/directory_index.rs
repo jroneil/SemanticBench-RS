@@ -8,7 +8,13 @@
 //! leave the previous valid index untouched.
 use crate::{
     bm25,
-    chunking::{DirectoryChunkConfig, CHUNKING_ALGORITHM_VERSION},
+    chunking::{
+        DirectoryChunkConfig, DirectoryPassageConfig, TailBalancingConfig,
+        CHUNKING_ALGORITHM_VERSION, PASSAGE_TRANSFORM_VERSION,
+    },
+    context::{
+        ChannelContextConfig, ContextEnrichmentConfig, ContextPolicy, CONTEXT_BUDGET_POLICY,
+    },
     hybrid,
     progress::StartupProgress,
     search::{self, ChunkConfig, Corpus, Passage, PassageMetadata},
@@ -26,7 +32,8 @@ use std::{
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
-pub const DIRECTORY_INDEX_SCHEMA_VERSION: u32 = 1;
+pub const DIRECTORY_INDEX_SCHEMA_VERSION: u32 = 2;
+pub const DIRECTORY_SEMANTIC_FORMAT_VERSION: u32 = 2;
 pub const EMBEDDING_FILE_FORMAT_VERSION: u32 = 1;
 pub const INDEX_FILE_NAMES: [&str; 4] = [
     "documents.json",
@@ -167,6 +174,9 @@ pub struct DirectoryInitialization {
     pub bm25: bm25::Index,
     pub hybrid: hybrid::HybridIndex,
     pub chunking: DirectoryChunkConfig,
+    pub tail_balancing: TailBalancingConfig,
+    pub context_enrichment: ContextEnrichmentConfig,
+    pub context_budget_policy: String,
     pub lifecycle: IndexLifecycle,
     pub timings: DirectoryInitializationTimings,
     pub diagnostics: Vec<String>,
@@ -273,14 +283,27 @@ pub struct IndexCompatibility {
     pub model: ModelIdentity,
     pub chunking: DirectoryChunkConfig,
     pub chunking_algorithm: String,
+    pub tail_balancing: TailBalancingConfig,
+    pub context_enrichment: ContextEnrichmentConfig,
+    pub passage_transform_version: String,
     pub bm25: Bm25Identity,
 }
 
 impl IndexCompatibility {
     pub fn directory(loaded: &DirectoryLoad, chunking: DirectoryChunkConfig) -> Self {
+        Self::directory_configured(
+            loaded,
+            &DirectoryPassageConfig {
+                chunking,
+                ..DirectoryPassageConfig::default()
+            },
+        )
+    }
+
+    pub fn directory_configured(loaded: &DirectoryLoad, config: &DirectoryPassageConfig) -> Self {
         Self {
             schema_version: DIRECTORY_INDEX_SCHEMA_VERSION,
-            semantic_format_version: 1,
+            semantic_format_version: DIRECTORY_SEMANTIC_FORMAT_VERSION,
             source: SourceIdentity {
                 mode: SOURCE_MODE.to_owned(),
                 dataset_id: loaded.corpus.dataset_id.clone(),
@@ -298,8 +321,11 @@ impl IndexCompatibility {
                 normalization: EMBEDDING_NORMALIZATION.to_owned(),
                 max_sequence_tokens: crate::chunking::MODEL_MAX_TOKENS,
             },
-            chunking,
+            chunking: config.chunking,
             chunking_algorithm: CHUNKING_ALGORITHM_VERSION.to_owned(),
+            tail_balancing: config.tail_balancing,
+            context_enrichment: config.context_enrichment,
+            passage_transform_version: PASSAGE_TRANSFORM_VERSION.to_owned(),
             bm25: Bm25Identity {
                 format_version: 1,
                 tokenizer: bm25::TOKENIZER.to_owned(),
@@ -730,6 +756,59 @@ fn validate_stored_passages(
                 "passage token count is outside the configured budget",
             ));
         }
+        if metadata.tail_balanced && !compatibility.tail_balancing.enabled {
+            return Err(invalid(
+                "persisted passage is tail-balanced but tail balancing is disabled",
+            ));
+        }
+        let context_enabled = compatibility.context_enrichment.is_enabled();
+        if context_enabled != metadata.context.is_some() {
+            return Err(invalid(
+                "persisted context metadata does not match the compatibility configuration",
+            ));
+        }
+        if let Some(context) = &metadata.context {
+            validate_channel_context(
+                "semantic",
+                compatibility.context_enrichment.semantic,
+                &context.semantic_prefix,
+                &metadata.semantic_input,
+                context.semantic_prefix_tokens,
+                context.semantic_content_tokens,
+                context.semantic_input_tokens,
+                context.semantic_truncated,
+                context.semantic_omitted,
+                &stored.text,
+                metadata.token_count,
+                crate::chunking::MAX_PASSAGE_TOKENS,
+                crate::chunking::MODEL_MAX_TOKENS,
+            )?;
+            validate_channel_context(
+                "BM25",
+                compatibility.context_enrichment.bm25,
+                &context.bm25_prefix,
+                &metadata.bm25_input,
+                context.bm25_prefix_tokens,
+                context.bm25_content_tokens,
+                0,
+                context.bm25_truncated,
+                context.bm25_omitted,
+                &stored.text,
+                metadata.token_count,
+                usize::MAX,
+                usize::MAX,
+            )?;
+            let bm25_input = metadata.bm25_input.as_deref().unwrap_or(&stored.text);
+            if context.bm25_terms != bm25::tokenize(bm25_input).len() {
+                return Err(invalid(
+                    "persisted BM25 term count does not match its retrieval input",
+                ));
+            }
+        } else if metadata.semantic_input.is_some() || metadata.bm25_input.is_some() {
+            return Err(invalid(
+                "persisted retrieval input exists without context metadata",
+            ));
+        }
         match (&metadata.section_heading, metadata.heading_path.is_empty()) {
             (Some(heading), false) if metadata.heading_path.last() == Some(heading) => {}
             (None, true) => {}
@@ -778,6 +857,73 @@ fn validate_stored_passages(
         });
     }
     Ok(passages)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn validate_channel_context(
+    label: &str,
+    config: ChannelContextConfig,
+    prefix: &Option<String>,
+    input: &Option<String>,
+    prefix_tokens: usize,
+    content_tokens: usize,
+    input_tokens: usize,
+    truncated: bool,
+    omitted: bool,
+    source: &str,
+    source_tokens: usize,
+    maximum_content_tokens: usize,
+    maximum_input_tokens: usize,
+) -> Result<()> {
+    if config.policy == ContextPolicy::None {
+        if prefix.is_some()
+            || input.is_some()
+            || prefix_tokens != 0
+            || truncated
+            || omitted
+            || content_tokens != source_tokens
+        {
+            return Err(invalid(format!(
+                "persisted {label} context metadata is inconsistent with a disabled channel"
+            )));
+        }
+        return Ok(());
+    }
+    if prefix.is_some() == omitted || input.is_some() != prefix.is_some() {
+        return Err(invalid(format!(
+            "persisted {label} context prefix and omission flags disagree"
+        )));
+    }
+    if prefix_tokens > config.max_tokens {
+        return Err(invalid(format!(
+            "persisted {label} context exceeds its token budget"
+        )));
+    }
+    if let Some(prefix) = prefix {
+        let input = input
+            .as_deref()
+            .ok_or_else(|| invalid(format!("persisted {label} input is missing")))?;
+        if !input.starts_with(prefix) || &input[prefix.len()..] != source {
+            return Err(invalid(format!(
+                "persisted {label} input does not preserve the source passage"
+            )));
+        }
+        if prefix_tokens == 0 || content_tokens > maximum_content_tokens {
+            return Err(invalid(format!(
+                "persisted {label} content token budget is invalid"
+            )));
+        }
+        if input_tokens > maximum_input_tokens {
+            return Err(invalid(format!(
+                "persisted {label} input token budget is invalid"
+            )));
+        }
+    } else if prefix_tokens != 0 || content_tokens != source_tokens {
+        return Err(invalid(format!(
+            "persisted omitted {label} context has an invalid token count"
+        )));
+    }
+    Ok(())
 }
 
 fn read_file_record(
@@ -854,7 +1000,7 @@ fn load_generation(
     let manifest: DirectoryIndexManifest = serde_json::from_slice(&manifest_bytes)?;
     if manifest.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
         || manifest.compatibility.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
-        || manifest.compatibility.semantic_format_version != 1
+        || manifest.compatibility.semantic_format_version != DIRECTORY_SEMANTIC_FORMAT_VERSION
         || manifest.compatibility.source.mode != SOURCE_MODE
         || manifest.index_id != index_id(&manifest.compatibility)
     {
@@ -1187,7 +1333,7 @@ fn publish_generation(
 fn finish_loaded(
     loaded_index: LoadedDirectoryIndex,
     index_id: &str,
-    chunking: DirectoryChunkConfig,
+    config: DirectoryPassageConfig,
     mut timings: DirectoryInitializationTimings,
     diagnostics: Vec<String>,
     total_start: Instant,
@@ -1226,7 +1372,10 @@ fn finish_loaded(
         semantic,
         bm25,
         hybrid,
-        chunking,
+        chunking: config.chunking,
+        tail_balancing: config.tail_balancing,
+        context_enrichment: config.context_enrichment,
+        context_budget_policy: CONTEXT_BUDGET_POLICY.to_owned(),
         lifecycle,
         timings,
         diagnostics,
@@ -1238,7 +1387,14 @@ pub fn initialize_directory(
     chunking: DirectoryChunkConfig,
     settings: &DirectoryIndexSettings,
 ) -> Result<DirectoryInitialization> {
-    initialize_directory_with_progress(loaded, chunking, settings, &StartupProgress::silent())
+    initialize_directory_configured(
+        loaded,
+        DirectoryPassageConfig {
+            chunking,
+            ..DirectoryPassageConfig::default()
+        },
+        settings,
+    )
 }
 
 pub fn initialize_directory_with_progress(
@@ -1247,8 +1403,39 @@ pub fn initialize_directory_with_progress(
     settings: &DirectoryIndexSettings,
     progress: &StartupProgress,
 ) -> Result<DirectoryInitialization> {
+    initialize_directory_configured_with_progress(
+        loaded,
+        DirectoryPassageConfig {
+            chunking,
+            ..DirectoryPassageConfig::default()
+        },
+        settings,
+        progress,
+    )
+}
+
+pub fn initialize_directory_configured(
+    loaded: &DirectoryLoad,
+    config: DirectoryPassageConfig,
+    settings: &DirectoryIndexSettings,
+) -> Result<DirectoryInitialization> {
+    initialize_directory_configured_with_progress(
+        loaded,
+        config,
+        settings,
+        &StartupProgress::silent(),
+    )
+}
+
+pub fn initialize_directory_configured_with_progress(
+    loaded: &DirectoryLoad,
+    config: DirectoryPassageConfig,
+    settings: &DirectoryIndexSettings,
+    progress: &StartupProgress,
+) -> Result<DirectoryInitialization> {
     let total_start = Instant::now();
-    let compatibility = IndexCompatibility::directory(loaded, chunking);
+    config.validate()?;
+    let compatibility = IndexCompatibility::directory_configured(loaded, &config);
     let index_id = compatibility.index_id();
     let entry_root = settings.directory.join(&index_id);
     if settings.mode == DirectoryIndexMode::Rebuild {
@@ -1274,7 +1461,7 @@ pub fn initialize_directory_with_progress(
             return finish_loaded(
                 index,
                 &index_id,
-                chunking,
+                config,
                 timings,
                 vec![format!(
                     "loaded compatible persisted directory index {index_id} in {load_ms:.1} ms"
@@ -1346,7 +1533,7 @@ pub fn initialize_directory_with_progress(
                 return finish_loaded(
                     index,
                     &index_id,
-                    chunking,
+                    config,
                     timings,
                     vec![format!(
                         "loaded compatible persisted directory index {index_id} in {load_ms:.1} ms after acquiring the build lock"
@@ -1382,9 +1569,9 @@ pub fn initialize_directory_with_progress(
 
     progress.stage("generating passages");
     let passage_start = Instant::now();
-    let mut passages = search::directory_passages_with_progress(
+    let mut passages = search::directory_passages_with_progress_configured(
         &loaded.corpus,
-        chunking,
+        &config,
         &tokenizer,
         |documents, total, passages| {
             progress.update(
@@ -1406,11 +1593,12 @@ pub fn initialize_directory_with_progress(
 
     progress.stage("constructing semantic index");
     let assembly_start = Instant::now();
-    let semantic = search::directory_index_from_passages(
+    let semantic = search::directory_index_from_passages_with_format(
         &loaded.corpus,
         loaded.fingerprint.clone(),
-        chunking,
+        config.chunking,
         passages,
+        DIRECTORY_SEMANTIC_FORMAT_VERSION,
     )?;
     timings.semantic_index_assembly_ms = assembly_start.elapsed().as_secs_f64() * 1000.0;
     progress.update("constructing semantic index", 1, 1, None);
@@ -1467,7 +1655,10 @@ pub fn initialize_directory_with_progress(
         semantic,
         bm25,
         hybrid,
-        chunking,
+        chunking: config.chunking,
+        tail_balancing: config.tail_balancing,
+        context_enrichment: config.context_enrichment,
+        context_budget_policy: CONTEXT_BUDGET_POLICY.to_owned(),
         lifecycle,
         timings,
         diagnostics,
@@ -1535,6 +1726,15 @@ fn compatibility_differences(
     }
     if expected.chunking_algorithm != actual.chunking_algorithm {
         differences.push("chunking algorithm version".to_owned());
+    }
+    if expected.tail_balancing != actual.tail_balancing {
+        differences.push("tail balancing configuration".to_owned());
+    }
+    if expected.context_enrichment != actual.context_enrichment {
+        differences.push("context enrichment configuration".to_owned());
+    }
+    if expected.passage_transform_version != actual.passage_transform_version {
+        differences.push("passage transform version".to_owned());
     }
     if expected.bm25 != actual.bm25 {
         differences.push("BM25 configuration".to_owned());
@@ -1647,6 +1847,9 @@ pub struct IndexInspection {
     pub model: Option<String>,
     pub revision: Option<String>,
     pub chunking: Option<DirectoryChunkConfig>,
+    pub tail_balancing: Option<TailBalancingConfig>,
+    pub context_enrichment: Option<ContextEnrichmentConfig>,
+    pub passage_transform_version: Option<String>,
     pub document_count: Option<usize>,
     pub passage_count: Option<usize>,
     pub build_timestamp_unix_ms: Option<u64>,
@@ -1729,6 +1932,10 @@ fn inspect_cache_entry(
         model: manifest.map(|manifest| manifest.compatibility.model.id.clone()),
         revision: manifest.map(|manifest| manifest.compatibility.model.revision.clone()),
         chunking: manifest.map(|manifest| manifest.compatibility.chunking),
+        tail_balancing: manifest.map(|manifest| manifest.compatibility.tail_balancing),
+        context_enrichment: manifest.map(|manifest| manifest.compatibility.context_enrichment),
+        passage_transform_version: manifest
+            .map(|manifest| manifest.compatibility.passage_transform_version.clone()),
         document_count: manifest.map(|manifest| manifest.counts.documents),
         passage_count: manifest.map(|manifest| manifest.counts.passages),
         build_timestamp_unix_ms: manifest.map(|manifest| manifest.build_timestamp_unix_ms),

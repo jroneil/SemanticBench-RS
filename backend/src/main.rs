@@ -1,8 +1,10 @@
 use semanticbench::{
     api::{router, AppState, StartupTimes},
+    chunking::DirectoryPassageConfig,
     directory_index::{
-        initialize_directory_with_progress, inspect_cache, remove_cache_entry, DirectoryIndexMode,
-        DirectoryIndexSettings, IndexCompatibility, IndexInspection, IndexLifecycle,
+        initialize_directory_configured_with_progress, inspect_cache, remove_cache_entry,
+        DirectoryIndexMode, DirectoryIndexSettings, IndexCompatibility, IndexInspection,
+        IndexLifecycle,
     },
     progress::StartupProgress,
     source::{self, DirectoryLoad, SourceConfig},
@@ -70,6 +72,8 @@ async fn serve() -> Result<()> {
             dataset_name,
             exclude,
             chunking,
+            tail_balancing,
+            context_enrichment,
         } => {
             let settings = DirectoryIndexSettings::from_env()?;
             let loaded = source::load_directory_with_progress(
@@ -79,8 +83,16 @@ async fn serve() -> Result<()> {
                 Some(&progress),
             )?;
             print_source_summary(&loaded);
-            let initialization =
-                initialize_directory_with_progress(&loaded, chunking, &settings, &progress)?;
+            let initialization = initialize_directory_configured_with_progress(
+                &loaded,
+                DirectoryPassageConfig {
+                    chunking,
+                    tail_balancing,
+                    context_enrichment,
+                },
+                &settings,
+                &progress,
+            )?;
             for diagnostic in &initialization.diagnostics {
                 println!("index: {diagnostic}");
             }
@@ -106,6 +118,19 @@ async fn serve() -> Result<()> {
     );
     let (strategy, max_tokens, overlap) = state.chunking();
     println!("chunking: {strategy}; max tokens: {max_tokens}; overlap: {overlap}");
+    let tail = state.tail_balancing();
+    println!(
+        "tail balancing: {}; minimum tail tokens: {}",
+        tail.enabled, tail.minimum_tail_tokens
+    );
+    let context = state.context_enrichment();
+    println!(
+        "context enrichment: semantic {} (budget {}); BM25 {} (budget {})",
+        context.semantic.policy,
+        context.semantic.max_tokens,
+        context.bm25.policy,
+        context.bm25.max_tokens
+    );
     print_lifecycle(state.index_lifecycle());
     println!(
         "startup: source {:.2} ms; model {:.2} ms; indexes {:.2} ms; total {:.2} ms; listening {}",
@@ -163,9 +188,18 @@ fn inspect_command(filter: Option<&str>) -> Result<()> {
             dataset_name,
             exclude,
             chunking,
+            tail_balancing,
+            context_enrichment,
         } => {
             let loaded = source::load_directory(&document_root, dataset_name.as_deref(), &exclude)?;
-            Some(IndexCompatibility::directory(&loaded, chunking))
+            Some(IndexCompatibility::directory_configured(
+                &loaded,
+                &DirectoryPassageConfig {
+                    chunking,
+                    tail_balancing,
+                    context_enrichment,
+                },
+            ))
         }
     };
     let reports = inspect_cache(&settings, expected.as_ref(), filter)?;
@@ -192,6 +226,8 @@ fn rebuild_command() -> Result<()> {
         dataset_name,
         exclude,
         chunking,
+        tail_balancing,
+        context_enrichment,
     } = source
     else {
         return Err("index rebuild requires DOCUMENT_SOURCE=directory".into());
@@ -206,8 +242,16 @@ fn rebuild_command() -> Result<()> {
         Some(&progress),
     )?;
     print_source_summary(&loaded);
-    let initialization =
-        initialize_directory_with_progress(&loaded, chunking, &settings, &progress)?;
+    let initialization = initialize_directory_configured_with_progress(
+        &loaded,
+        DirectoryPassageConfig {
+            chunking,
+            tail_balancing,
+            context_enrichment,
+        },
+        &settings,
+        &progress,
+    )?;
     for diagnostic in &initialization.diagnostics {
         println!("index: {diagnostic}");
     }
@@ -302,6 +346,40 @@ fn print_inspection(report: &IndexInspection) {
                 chunking.strategy, chunking.max_tokens, chunking.overlap
             ))
             .unwrap_or_else(|| "unavailable".to_owned())
+    );
+    println!(
+        "  Tail balancing: {}",
+        report
+            .tail_balancing
+            .map(|config| if config.enabled {
+                format!(
+                    "enabled · minimum tail {} tokens",
+                    config.minimum_tail_tokens
+                )
+            } else {
+                "disabled".to_owned()
+            })
+            .unwrap_or_else(|| "unavailable".to_owned())
+    );
+    println!(
+        "  Context enrichment: {}",
+        report
+            .context_enrichment
+            .map(|config| format!(
+                "semantic {} (budget {}) · BM25 {} (budget {})",
+                config.semantic.policy,
+                config.semantic.max_tokens,
+                config.bm25.policy,
+                config.bm25.max_tokens
+            ))
+            .unwrap_or_else(|| "unavailable".to_owned())
+    );
+    println!(
+        "  Passage transform version: {}",
+        report
+            .passage_transform_version
+            .as_deref()
+            .unwrap_or("unavailable")
     );
     println!(
         "  Documents: {}",

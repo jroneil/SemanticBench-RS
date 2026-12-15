@@ -5,7 +5,10 @@ use axum::{
 use http_body_util::BodyExt;
 use semanticbench::{
     api::{router, AppState},
-    chunking::{ChunkingStrategy, DirectoryChunkConfig},
+    chunking::{
+        ChunkingStrategy, DirectoryChunkConfig, DirectoryPassageConfig, TailBalancingConfig,
+    },
+    context::{ChannelContextConfig, ContextEnrichmentConfig, ContextPolicy},
     source::load_directory,
     Result,
 };
@@ -396,5 +399,98 @@ async fn heading_collection_reports_chunking_and_heading_metadata() -> Result<()
         hybrid["results"][0]["passage_metadata"]["heading_path"],
         serde_json::json!(["Receiving Manual", "Inspection Failure"])
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn configured_tail_and_context_are_exposed_through_the_api() -> Result<()> {
+    let root = TempDir::new("configured-context");
+    write_text(
+        root.path(),
+        "manual.md",
+        "# Larkspur Runbook\n\n## Installation — PMP-101\n\nStop the target service and replace the data directory. Start the replacement server with the restored files and open the login page. Run the smoke query and compare the row count with the backup manifest. The service owner must approve the restore before the port is reopened to users. Keep the previous data directory in a protected location until the replacement has passed the smoke check. Record the restore window, the backup timestamp, and the row count in the incident record. If the restore fails, keep the logs and escalate to the database owner. The real restore is complete only after the service owner signs the incident record.\n\nRecord PMP-101 and verify the login page.\n\n## Natural section\n\nCall the shift lead.\n",
+    );
+    let loaded = load_directory(root.path(), Some("phase13-api-test"), &[])?;
+    let config = DirectoryPassageConfig {
+        chunking: DirectoryChunkConfig {
+            strategy: ChunkingStrategy::Heading,
+            max_tokens: 128,
+            overlap: 0,
+        },
+        tail_balancing: TailBalancingConfig {
+            enabled: true,
+            minimum_tail_tokens: 32,
+        },
+        context_enrichment: ContextEnrichmentConfig {
+            semantic: ChannelContextConfig {
+                policy: ContextPolicy::HeadingHierarchy,
+                max_tokens: 48,
+            },
+            bm25: ChannelContextConfig {
+                policy: ContextPolicy::HeadingHierarchy,
+                max_tokens: 48,
+            },
+        },
+    };
+    let (state, _) =
+        AppState::load_directory_configured(loaded.corpus, loaded.fingerprint, 1, config)?;
+    let (status, info) = request(state.clone(), "GET", "/api/info", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(info["tail_balancing"]["enabled"], true);
+    assert_eq!(info["tail_balancing"]["minimum_tail_tokens"], 32);
+    assert_eq!(
+        info["context_enrichment"]["semantic"]["policy"],
+        "heading-hierarchy"
+    );
+    assert_eq!(info["context_enrichment"]["semantic"]["max_tokens"], 48);
+    assert_eq!(
+        info["context_enrichment"]["bm25"]["policy"],
+        "heading-hierarchy"
+    );
+    assert!(info["context_budget_policy"]
+        .as_str()
+        .is_some_and(|policy| policy.contains("preserve")));
+    assert_eq!(info["context_statistics"]["tail_balanced_passages"], 2);
+    assert!(info["context_statistics"]["semantic_context_passages"]
+        .as_u64()
+        .is_some_and(|count| count > 0));
+    assert!(info["context_statistics"]["bm25_context_passages"]
+        .as_u64()
+        .is_some_and(|count| count > 0));
+    assert!(info["passage_transform_version"]
+        .as_str()
+        .is_some_and(|version| version.starts_with("phase13-")));
+
+    let (status, semantic) = request(
+        state.clone(),
+        "POST",
+        "/api/search/semantic",
+        r#"{"query":"verify the login page","top_k":5}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let result = semantic["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|result| result["passage_metadata"]["section_heading"] == "Installation — PMP-101")
+        .expect("installation result");
+    let metadata = &result["passage_metadata"];
+    assert_eq!(metadata["tail_balanced"], true);
+    assert!(metadata["semantic_input"]
+        .as_str()
+        .is_some_and(|input| input.contains("Larkspur Runbook > Installation — PMP-101")));
+    assert!(metadata["bm25_input"]
+        .as_str()
+        .is_some_and(|input| input.contains("Larkspur Runbook > Installation — PMP-101")));
+    assert!(metadata["context"]["semantic_prefix"]
+        .as_str()
+        .is_some_and(|prefix| prefix.ends_with("\n\n")));
+    assert!(metadata["context"]["semantic_prefix_tokens"]
+        .as_u64()
+        .is_some_and(|tokens| tokens > 0));
+    assert!(metadata["context"]["bm25_terms"]
+        .as_u64()
+        .is_some_and(|terms| terms > 0));
     Ok(())
 }

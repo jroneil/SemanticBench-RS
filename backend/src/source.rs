@@ -2,7 +2,11 @@
 use crate::{
     bm25,
     chunking::{
-        ChunkingStrategy, DirectoryChunkConfig, DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_TOKENS,
+        ChunkingStrategy, DirectoryChunkConfig, DirectoryPassageConfig, TailBalancingConfig,
+        DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_TOKENS, DEFAULT_TAIL_MINIMUM_TOKENS,
+    },
+    context::{
+        default_context_token_budget, ChannelContextConfig, ContextEnrichmentConfig, ContextPolicy,
     },
     progress::StartupProgress,
     search::{self, Corpus, Document, DocumentMetadata},
@@ -35,6 +39,8 @@ pub enum SourceConfig {
         dataset_name: Option<String>,
         exclude: Vec<String>,
         chunking: DirectoryChunkConfig,
+        tail_balancing: TailBalancingConfig,
+        context_enrichment: ContextEnrichmentConfig,
     },
 }
 
@@ -140,12 +146,39 @@ impl SourceConfig {
                     max_tokens,
                     overlap,
                 };
-                chunking.validate()?;
+                let tail_balancing = TailBalancingConfig {
+                    enabled: bool_setting(&lookup, "DOCUMENT_TAIL_BALANCING", false)?,
+                    minimum_tail_tokens: usize_setting(
+                        &lookup,
+                        "DOCUMENT_MINIMUM_TAIL_TOKENS",
+                        DEFAULT_TAIL_MINIMUM_TOKENS,
+                    )?,
+                };
+                let context_enrichment = ContextEnrichmentConfig {
+                    semantic: context_channel(
+                        &lookup,
+                        "DOCUMENT_SEMANTIC_CONTEXT",
+                        "DOCUMENT_SEMANTIC_CONTEXT_TOKENS",
+                    )?,
+                    bm25: context_channel(
+                        &lookup,
+                        "DOCUMENT_BM25_CONTEXT",
+                        "DOCUMENT_BM25_CONTEXT_TOKENS",
+                    )?,
+                };
+                DirectoryPassageConfig {
+                    chunking,
+                    tail_balancing,
+                    context_enrichment,
+                }
+                .validate()?;
                 Ok(Self::Directory {
                     document_root,
                     dataset_name,
                     exclude,
                     chunking,
+                    tail_balancing,
+                    context_enrichment,
                 })
             }
             _ => Err(config_error(format!(
@@ -188,6 +221,44 @@ where
             })
         }
     }
+}
+
+fn bool_setting<F>(lookup: &F, key: &str, default: bool) -> Result<bool>
+where
+    F: Fn(&str) -> Option<String>,
+{
+    match lookup(key) {
+        None => Ok(default),
+        Some(value) => match value.trim().to_ascii_lowercase().as_str() {
+            "1" | "true" | "yes" | "on" => Ok(true),
+            "0" | "false" | "no" | "off" => Ok(false),
+            _ => Err(config_error(format!(
+                "{key} must be true or false (got '{value}')"
+            ))),
+        },
+    }
+}
+
+fn context_channel<F>(
+    lookup: &F,
+    policy_key: &str,
+    budget_key: &str,
+) -> Result<ChannelContextConfig>
+where
+    F: Fn(&str) -> Option<String>,
+{
+    let policy = match lookup(policy_key) {
+        None => ContextPolicy::None,
+        Some(value) if value.trim().is_empty() => {
+            return Err(config_error(format!("{policy_key} must not be empty")));
+        }
+        Some(value) => value
+            .trim()
+            .parse::<ContextPolicy>()
+            .map_err(|error| config_error(format!("{policy_key}: {error}")))?,
+    };
+    let max_tokens = usize_setting(lookup, budget_key, default_context_token_budget())?;
+    Ok(ChannelContextConfig { policy, max_tokens })
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -778,6 +849,7 @@ mod tests {
             dataset_name,
             exclude,
             chunking,
+            ..
         } = config
         else {
             panic!("expected directory source");
@@ -890,6 +962,95 @@ mod tests {
                 |lookup_key| match lookup_key {
                     "DOCUMENT_SOURCE" => Some("directory".to_owned()),
                     "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                    _ if lookup_key == key => Some(value.to_owned()),
+                    _ => None,
+                },
+                Path::new("/tmp/work"),
+            );
+            assert!(result.is_err(), "{key}={value} should be rejected");
+        }
+    }
+
+    #[test]
+    fn directory_tail_and_context_configuration_parses_and_validates() {
+        let config = SourceConfig::from_lookup(
+            |key| match key {
+                "DOCUMENT_SOURCE" => Some("directory".to_owned()),
+                "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                "DOCUMENT_TAIL_BALANCING" => Some("true".to_owned()),
+                "DOCUMENT_MINIMUM_TAIL_TOKENS" => Some("24".to_owned()),
+                "DOCUMENT_SEMANTIC_CONTEXT" => Some("heading-hierarchy".to_owned()),
+                "DOCUMENT_SEMANTIC_CONTEXT_TOKENS" => Some("48".to_owned()),
+                "DOCUMENT_BM25_CONTEXT" => Some("current-heading".to_owned()),
+                "DOCUMENT_BM25_CONTEXT_TOKENS" => Some("16".to_owned()),
+                _ => None,
+            },
+            Path::new("/tmp/work"),
+        )
+        .expect("directory source");
+        let SourceConfig::Directory {
+            tail_balancing,
+            context_enrichment,
+            ..
+        } = config
+        else {
+            panic!("expected directory source");
+        };
+        assert!(tail_balancing.enabled);
+        assert_eq!(tail_balancing.minimum_tail_tokens, 24);
+        assert_eq!(
+            context_enrichment.semantic.policy,
+            ContextPolicy::HeadingHierarchy
+        );
+        assert_eq!(context_enrichment.semantic.max_tokens, 48);
+        assert_eq!(
+            context_enrichment.bm25.policy,
+            ContextPolicy::CurrentHeading
+        );
+        assert_eq!(context_enrichment.bm25.max_tokens, 16);
+
+        let defaults = SourceConfig::from_lookup(
+            |key| match key {
+                "DOCUMENT_SOURCE" => Some("directory".to_owned()),
+                "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                _ => None,
+            },
+            Path::new("/tmp/work"),
+        )
+        .expect("default directory source");
+        let SourceConfig::Directory {
+            tail_balancing,
+            context_enrichment,
+            ..
+        } = defaults
+        else {
+            panic!("expected directory source");
+        };
+        assert!(!tail_balancing.enabled);
+        assert_eq!(tail_balancing.minimum_tail_tokens, 32);
+        assert_eq!(context_enrichment.semantic.policy, ContextPolicy::None);
+        assert_eq!(context_enrichment.bm25.policy, ContextPolicy::None);
+
+        for (key, value) in [
+            ("DOCUMENT_TAIL_BALANCING", "maybe"),
+            ("DOCUMENT_MINIMUM_TAIL_TOKENS", "0"),
+            ("DOCUMENT_SEMANTIC_CONTEXT", "parent-heading"),
+            ("DOCUMENT_SEMANTIC_CONTEXT", " "),
+            ("DOCUMENT_SEMANTIC_CONTEXT_TOKENS", "0"),
+            ("DOCUMENT_SEMANTIC_CONTEXT_TOKENS", "255"),
+            ("DOCUMENT_BM25_CONTEXT_TOKENS", "abc"),
+            ("DOCUMENT_CHUNK_STRATEGY", "fixed"),
+        ] {
+            let result = SourceConfig::from_lookup(
+                |lookup_key| match lookup_key {
+                    "DOCUMENT_SOURCE" => Some("directory".to_owned()),
+                    "DOCUMENT_ROOT" => Some("/tmp/work/project-docs".to_owned()),
+                    "DOCUMENT_TAIL_BALANCING" if key != "DOCUMENT_TAIL_BALANCING" => {
+                        Some("true".to_owned())
+                    }
+                    "DOCUMENT_MINIMUM_TAIL_TOKENS" if key != "DOCUMENT_MINIMUM_TAIL_TOKENS" => {
+                        Some("32".to_owned())
+                    }
                     _ if lookup_key == key => Some(value.to_owned()),
                     _ => None,
                 },

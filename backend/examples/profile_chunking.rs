@@ -80,6 +80,10 @@ fn main() -> Result<()> {
                         line_end: chunk.line_end,
                         token_count: chunk.token_count,
                         chunking_strategy: chunk.strategy,
+                        semantic_input: None,
+                        bm25_input: None,
+                        context: None,
+                        tail_balanced: chunk.tail_balanced,
                     }),
                 });
             }

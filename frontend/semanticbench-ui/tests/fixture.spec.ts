@@ -103,6 +103,19 @@ async function mock(page: Page) {
           disk_footprint_bytes: null,
         },
         chunking: { strategy: "fixed", max_tokens: 128, overlap: 16 },
+        tail_balancing: { enabled: false, minimum_tail_tokens: 32 },
+        context_enrichment: {
+          semantic: { policy: "none", max_tokens: 48 },
+          bm25: { policy: "none", max_tokens: 48 },
+        },
+        context_budget_policy:
+          "preserve the full source passage; cap the heading prefix",
+        context_statistics: {
+          tail_balanced_passages: 0,
+          semantic_context_passages: 0,
+          bm25_context_passages: 0,
+        },
+        passage_transform_version: "phase13-tail-balancing-context-v1",
         methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
         index_format_versions: { semantic: 1, bm25: 1 },
@@ -248,6 +261,67 @@ test("malformed API data is reported", async ({ page }) => {
   );
 });
 
+test("original passage, source headings and retrieval context are distinct", async ({
+  page,
+}) => {
+  const base = result("semantic");
+  await page.route("**/api/backend/search/semantic", (route) =>
+    route.fulfill({
+      json: {
+        ...base,
+        query: "pump isolation",
+        results: [
+          {
+            ...base.results[0],
+            passage_text: "Isolate the pump.",
+            passage_metadata: {
+              relative_path: "equipment/pumps.md",
+              section_heading: "Preparation",
+              heading_path: ["Service Manual", "Pump A", "Preparation"],
+              line_start: 9,
+              line_end: 21,
+              token_count: 126,
+              chunking_strategy: "heading",
+              semantic_input:
+                "Service Manual > Pump A > Preparation\n\nIsolate the pump.",
+              bm25_input: "Service Manual > Pump A\n\nIsolate the pump.",
+              context: {
+                semantic_prefix: "Service Manual > Pump A > Preparation\n\n",
+                bm25_prefix: "Service Manual > Pump A\n\n",
+                semantic_prefix_tokens: 7,
+                bm25_prefix_tokens: 5,
+                semantic_content_tokens: 12,
+                semantic_input_tokens: 14,
+                bm25_content_tokens: 10,
+                bm25_terms: 8,
+                semantic_truncated: false,
+                semantic_omitted: false,
+                bm25_truncated: false,
+                bm25_omitted: false,
+              },
+              tail_balanced: true,
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await page.getByLabel("SEARCH METHOD").selectOption("semantic");
+  await page.getByLabel("SEARCH QUERY").fill("pump isolation");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("Original source passage")).toBeVisible();
+  await expect(
+    page.getByText("Source headings: Service Manual › Pump A › Preparation"),
+  ).toBeVisible();
+  await expect(page.getByText("tail-balanced")).toBeVisible();
+  await page.getByText("Retrieval context", { exact: true }).click();
+  await expect(page.getByText("Semantic context", { exact: true })).toBeVisible();
+  await expect(page.getByText("BM25 context", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Service Manual > Pump A > Preparation", { exact: true }),
+  ).toBeVisible();
+});
+
 test("empty comparison defines zero overlap", async ({ page }) => {
   await page.route("**/api/backend/search/compare", (route) =>
     route.fulfill({
@@ -373,9 +447,22 @@ test("directory collection hides synthetic examples and renders Markdown safely"
           disk_footprint_bytes: 295364,
         },
         chunking: { strategy: "heading", max_tokens: 128, overlap: 16 },
+        tail_balancing: { enabled: false, minimum_tail_tokens: 32 },
+        context_enrichment: {
+          semantic: { policy: "none", max_tokens: 48 },
+          bm25: { policy: "none", max_tokens: 48 },
+        },
+        context_budget_policy:
+          "preserve the full source passage; cap the heading prefix",
+        context_statistics: {
+          tail_balanced_passages: 0,
+          semantic_context_passages: 0,
+          bm25_context_passages: 0,
+        },
+        passage_transform_version: "phase13-tail-balancing-context-v1",
         methods: ["semantic", "bm25", "hybrid"],
         bm25_parameters: { k1: 1.2, b: 0.75 },
-        index_format_versions: { semantic: 1, bm25: 1 },
+        index_format_versions: { semantic: 2, bm25: 1 },
       },
     }),
   );

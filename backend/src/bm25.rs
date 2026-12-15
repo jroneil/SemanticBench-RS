@@ -140,7 +140,7 @@ impl Index {
         if passages.is_empty() {
             return Err(invalid("empty document collection"));
         }
-        Self::assemble(
+        let mut index = Self::assemble(
             dataset_id.to_owned(),
             fingerprint.to_owned(),
             parameters,
@@ -152,10 +152,17 @@ impl Index {
                     p.title.clone(),
                     p.passage_id.clone(),
                     p.ordinal,
-                    p.text.clone(),
+                    p.metadata
+                        .as_ref()
+                        .and_then(|metadata| metadata.bm25_input.clone())
+                        .unwrap_or_else(|| p.text.clone()),
                 )
             }),
-        )
+        )?;
+        for (bm25_passage, semantic_passage) in index.passages.iter_mut().zip(passages) {
+            bm25_passage.text = semantic_passage.text.clone();
+        }
+        Ok(index)
     }
 
     /// Convert this index to the compact persisted representation.

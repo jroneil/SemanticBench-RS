@@ -1,0 +1,787 @@
+{
+  "dataset_id": "contextual-enrichment-v1",
+  "description": "Fictional supplemental collection for Phase 13 contextual passage enrichment and tail balancing.",
+  "labeling": "Labels were written before candidate rankings were examined. Document-level relevance uses path-derived document IDs; passage-level relevance uses exact H1/H2/H3 heading paths from the loader. Procedural completeness uses inclusive source line spans. These are authored judgments for this educational experiment, not independently cross-annotated human ground truth. The labels do not change after the candidate runs.",
+  "procedural_definition": "A retrieved passage is procedurally complete for a query when its document ID matches a required span and its inclusive source line range fully contains that span. Procedural completeness is a supplemental measurement, reported separately from Recall@K and MRR. It is not a generated-model judgment.",
+  "queries": [
+    {
+      "id": "ctx-01",
+      "text": "How do I inspect the Pump A gasket?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-pumps-md-d7b5078f8d767c06"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+          "heading_path": [
+            "Larkspur Pump Service Manual",
+            "Pump A gasket inspection"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+            "start_line": 69,
+            "end_line": 72
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-02",
+      "text": "How do I change over Press B?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-presses-md-d0c25c7371008fb2"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+          "heading_path": [
+            "Larkspur Press Changeover Guide",
+            "Press B changeover",
+            "Changeover steps"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "ctx-03",
+      "text": "What should I do in the After maintenance section?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-safety-lockout-md-a8f70e0cad8409fc"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+          "heading_path": [
+            "Larkspur Lockout and Reset Guide",
+            "After maintenance"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+            "start_line": 33,
+            "end_line": 33
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-04",
+      "text": "How do I isolate Valve A?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-valves-md-5761e8c1588032fe"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+          "heading_path": [
+            "Larkspur Valve Service Guide",
+            "Valve A isolation — VLV-310",
+            "Isolation procedure"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "ctx-05",
+      "text": "What should I do after a hydraulic lockout?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-safety-lockout-md-a8f70e0cad8409fc"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+          "heading_path": [
+            "Larkspur Lockout and Reset Guide",
+            "Hydraulic lockout"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+            "start_line": 19,
+            "end_line": 25
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-06",
+      "text": "How do I reset the breaker after maintenance?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-safety-lockout-md-a8f70e0cad8409fc"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+          "heading_path": [
+            "Larkspur Lockout and Reset Guide",
+            "After maintenance"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+            "start_line": 33,
+            "end_line": 33
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-07",
+      "text": "How do I inspect the Pump B gasket?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-pumps-md-d7b5078f8d767c06"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+          "heading_path": [
+            "Larkspur Pump Service Manual",
+            "Pump B gasket inspection"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+            "start_line": 76,
+            "end_line": 79
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-08",
+      "text": "How do I change over Press A?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-presses-md-d0c25c7371008fb2"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+          "heading_path": [
+            "Larkspur Press Changeover Guide",
+            "Press A changeover",
+            "Changeover steps"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "ctx-09",
+      "text": "How do I isolate Valve B?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-valves-md-5761e8c1588032fe"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+          "heading_path": [
+            "Larkspur Valve Service Guide",
+            "Valve B isolation — VLV-320",
+            "Isolation procedure"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "ctx-10",
+      "text": "What should I do in the Before maintenance section?",
+      "category": "section_context",
+      "relevant_document_ids": [
+        "doc-safety-lockout-md-a8f70e0cad8409fc"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+          "heading_path": [
+            "Larkspur Lockout and Reset Guide",
+            "Before maintenance"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+            "start_line": 29,
+            "end_line": 29
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-11",
+      "text": "What should I do if a locating pin will not engage during a Press B changeover?",
+      "category": "context_disambiguation",
+      "relevant_document_ids": [
+        "doc-equipment-presses-md-d0c25c7371008fb2"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+          "heading_path": [
+            "Larkspur Press Changeover Guide",
+            "Press B changeover",
+            "Changeover steps"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+            "start_line": 36,
+            "end_line": 37
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "ctx-12",
+      "text": "What is the difference between a role and a permission?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-reference-authorization-md-779f549d18b841fb"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reference-authorization-md-779f549d18b841fb",
+          "heading_path": [
+            "Larkspur Authorization and Glossary",
+            "Roles and permissions"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "ctx-13",
+      "text": "What is the difference between a receipt reversal and a supplier return?",
+      "category": "conceptual",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": [
+            "Larkspur Receiving Operations",
+            "Receipt reversal"
+          ]
+        },
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": [
+            "Larkspur Receiving Operations",
+            "Supplier return"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "tail-01",
+      "text": "What must be done at the end of a real restore?",
+      "category": "tail_procedure",
+      "relevant_document_ids": [
+        "doc-operations-backup-restore-md-ecb8b774ac72ad68"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+          "heading_path": [
+            "Larkspur Backup and Restore Runbook",
+            "Real restore"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+            "start_line": 27,
+            "end_line": 32
+          }
+        ],
+        "description": "The closing record, completion, and login-verification span for a real restore."
+      }
+    },
+    {
+      "id": "tail-02",
+      "text": "What warning applies after installing the Pump A seal, and what must be recorded?",
+      "category": "tail_procedure",
+      "relevant_document_ids": [
+        "doc-equipment-pumps-md-d7b5078f8d767c06"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+          "heading_path": [
+            "Larkspur Pump Service Manual",
+            "Pump A seal replacement",
+            "Installation"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+            "start_line": 46,
+            "end_line": 49
+          }
+        ],
+        "description": "The installation warning and completion-record span."
+      }
+    },
+    {
+      "id": "tail-03",
+      "text": "How is the inspection hold register checked and archived?",
+      "category": "tail_procedure",
+      "relevant_document_ids": [
+        "doc-operations-inspection-md-24ab72e6bd576dbd"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+          "heading_path": [
+            "Larkspur Inspection and Containment",
+            "Inspection hold register — IHR-730"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+            "start_line": 33,
+            "end_line": 37
+          }
+        ],
+        "description": "The checking, escalation, archiving and pen-use span of the hold register procedure."
+      }
+    },
+    {
+      "id": "short-01",
+      "text": "What is the Pump emergency stop action?",
+      "category": "naturally_short",
+      "relevant_document_ids": [
+        "doc-equipment-pumps-md-d7b5078f8d767c06"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+          "heading_path": [
+            "Larkspur Pump Service Manual",
+            "Pump emergency stop"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+            "start_line": 104,
+            "end_line": 104
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "short-02",
+      "text": "What should I do for a Press A emergency stop?",
+      "category": "naturally_short",
+      "relevant_document_ids": [
+        "doc-equipment-presses-md-d0c25c7371008fb2"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+          "heading_path": [
+            "Larkspur Press Changeover Guide",
+            "Press A emergency stop"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-presses-md-d0c25c7371008fb2",
+            "start_line": 49,
+            "end_line": 49
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "short-03",
+      "text": "Where do I move a failed lot?",
+      "category": "naturally_short",
+      "relevant_document_ids": [
+        "doc-operations-inspection-md-24ab72e6bd576dbd"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+          "heading_path": [
+            "Larkspur Inspection and Containment",
+            "Quarantine"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+            "start_line": 25,
+            "end_line": 25
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "short-04",
+      "text": "What does the Emergency access section say?",
+      "category": "naturally_short",
+      "relevant_document_ids": [
+        "doc-reference-authorization-md-779f549d18b841fb"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reference-authorization-md-779f549d18b841fb",
+          "heading_path": [
+            "Larkspur Authorization and Glossary",
+            "Emergency access"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-reference-authorization-md-779f549d18b841fb",
+            "start_line": 46,
+            "end_line": 46
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "short-05",
+      "text": "What is the valve isolation checklist?",
+      "category": "naturally_short",
+      "relevant_document_ids": [
+        "doc-equipment-valves-md-5761e8c1588032fe"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+          "heading_path": [
+            "Larkspur Valve Service Guide",
+            "Valve isolation checklist"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": [],
+      "procedural": {
+        "required_spans": [
+          {
+            "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+            "start_line": 69,
+            "end_line": 69
+          }
+        ],
+        "description": "The retrieved passage must contain the complete source span for this procedure."
+      }
+    },
+    {
+      "id": "head-01",
+      "text": "VLV-310",
+      "category": "heading_identifier",
+      "relevant_document_ids": [
+        "doc-equipment-valves-md-5761e8c1588032fe"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+          "heading_path": [
+            "Larkspur Valve Service Guide",
+            "Valve A isolation — VLV-310",
+            "Isolation procedure"
+          ]
+        },
+        {
+          "document_id": "doc-equipment-valves-md-5761e8c1588032fe",
+          "heading_path": [
+            "Larkspur Valve Service Guide",
+            "Valve A isolation — VLV-310",
+            "Actuator check"
+          ]
+        }
+      ],
+      "identifier_expectation": "heading_only",
+      "identifiers": [
+        "VLV-310"
+      ],
+      "note": "The identifier appears only in the heading-only parent section \"Valve A isolation — VLV-310\". Exact source-grounded identifier detection should not find it in an emitted source passage; context prefixes may contain it."
+    },
+    {
+      "id": "head-02",
+      "text": "IHR-730",
+      "category": "heading_identifier",
+      "relevant_document_ids": [
+        "doc-operations-inspection-md-24ab72e6bd576dbd"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+          "heading_path": [
+            "Larkspur Inspection and Containment",
+            "Inspection hold register — IHR-730"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "IHR-730"
+      ],
+      "note": "The identifier appears only in the section heading; the heading line is part of the first source passage, so exact source evidence can find it."
+    },
+    {
+      "id": "head-03",
+      "text": "LKT-810",
+      "category": "heading_identifier",
+      "relevant_document_ids": [
+        "doc-safety-lockout-md-a8f70e0cad8409fc"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-safety-lockout-md-a8f70e0cad8409fc",
+          "heading_path": [
+            "Larkspur Lockout and Reset Guide",
+            "Lockout procedure — LKT-810"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "LKT-810"
+      ],
+      "note": "The identifier appears only in the section heading; the heading line is part of the first source passage, so exact source evidence can find it."
+    },
+    {
+      "id": "body-01",
+      "text": "AUTH-402",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-reference-authorization-md-779f549d18b841fb"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reference-authorization-md-779f549d18b841fb",
+          "heading_path": [
+            "Larkspur Authorization and Glossary",
+            "Authorization codes"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "AUTH-402"
+      ]
+    },
+    {
+      "id": "body-02",
+      "text": "RCV-204",
+      "category": "exact_identifier",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "heading_path": [
+            "Larkspur Receiving Operations",
+            "Receipt reversal"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "RCV-204"
+      ]
+    },
+    {
+      "id": "mixed-01",
+      "text": "How do I prepare Pump A for seal work under PMP-101?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-equipment-pumps-md-d7b5078f8d767c06"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-equipment-pumps-md-d7b5078f8d767c06",
+          "heading_path": [
+            "Larkspur Pump Service Manual",
+            "Pump A seal replacement",
+            "Preparation"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "PMP-101"
+      ]
+    },
+    {
+      "id": "mixed-02",
+      "text": "Which procedure records AUTH-402?",
+      "category": "mixed_identifier",
+      "relevant_document_ids": [
+        "doc-reference-authorization-md-779f549d18b841fb"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-reference-authorization-md-779f549d18b841fb",
+          "heading_path": [
+            "Larkspur Authorization and Glossary",
+            "Authorization codes"
+          ]
+        }
+      ],
+      "identifier_expectation": "present",
+      "identifiers": [
+        "AUTH-402"
+      ]
+    },
+    {
+      "id": "bm25-01",
+      "text": "What does the HOLD inspection result code mean?",
+      "category": "repeated_terms",
+      "relevant_document_ids": [
+        "doc-operations-inspection-md-24ab72e6bd576dbd"
+      ],
+      "relevant_sections": [
+        {
+          "document_id": "doc-operations-inspection-md-24ab72e6bd576dbd",
+          "heading_path": [
+            "Larkspur Inspection and Containment",
+            "Inspection result codes"
+          ]
+        }
+      ],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "neg-01",
+      "text": "ZX-900",
+      "category": "nonexistent_identifier",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "absent",
+      "identifiers": [
+        "ZX-900"
+      ]
+    },
+    {
+      "id": "neg-02",
+      "text": "How do I replace the boiler gasket?",
+      "category": "difficult_negative",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "neg-03",
+      "text": "What is the boiling point of water at sea level?",
+      "category": "unrelated",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "none",
+      "identifiers": []
+    },
+    {
+      "id": "neg-04",
+      "text": "What is the shelf life of the emergency seal kit?",
+      "category": "difficult_negative",
+      "relevant_document_ids": [],
+      "relevant_sections": [],
+      "identifier_expectation": "none",
+      "identifiers": []
+    }
+  ]
+}

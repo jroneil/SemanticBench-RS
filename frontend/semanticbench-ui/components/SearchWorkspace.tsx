@@ -206,6 +206,7 @@ function ResultColumn({
                   <div className="passage-context">
                     {r.passage_metadata.heading_path.length > 0 && (
                       <span className="heading-path">
+                        Source headings:{" "}
                         {r.passage_metadata.heading_path.join(" › ")}
                       </span>
                     )}
@@ -214,9 +215,74 @@ function ResultColumn({
                       {r.passage_metadata.line_end} ·{" "}
                       {r.passage_metadata.token_count} tokens
                     </span>
+                    {r.passage_metadata.tail_balanced && (
+                      <span className="tail-balanced">tail-balanced</span>
+                    )}
                   </div>
                 )}
+                <span className="field-label">Original source passage</span>
                 <p>{r.passage_text}</p>
+                {r.passage_metadata?.context && (
+                  <details className="retrieval-context">
+                    <summary>Retrieval context</summary>
+                    <div className="context-row">
+                      <span className="field-label">Semantic context</span>
+                      {r.passage_metadata.context.semantic_prefix ? (
+                        <pre>
+                          {r.passage_metadata.context.semantic_prefix}
+                        </pre>
+                      ) : (
+                        <span className="context-omitted">
+                          {r.passage_metadata.context.semantic_omitted
+                            ? "omitted because no heading context level fit the budget"
+                            : "not applied"}
+                        </span>
+                      )}
+                      <span className="context-note">
+                        {r.passage_metadata.context.semantic_prefix_tokens}{" "}
+                        prefix tokens ·{" "}
+                        {r.passage_metadata.context.semantic_input_tokens} total
+                        input tokens
+                        {r.passage_metadata.context.semantic_truncated
+                          ? " · trimmed to fit"
+                          : ""}
+                      </span>
+                    </div>
+                    <div className="context-row">
+                      <span className="field-label">BM25 context</span>
+                      {r.passage_metadata.context.bm25_prefix ? (
+                        <pre>{r.passage_metadata.context.bm25_prefix}</pre>
+                      ) : (
+                        <span className="context-omitted">
+                          {r.passage_metadata.context.bm25_omitted
+                            ? "omitted because no heading context level fit the budget"
+                            : "not applied"}
+                        </span>
+                      )}
+                      <span className="context-note">
+                        {r.passage_metadata.context.bm25_prefix_tokens} prefix
+                        tokens · {r.passage_metadata.context.bm25_content_tokens}{" "}
+                        content tokens ·{" "}
+                        {r.passage_metadata.context.bm25_terms} BM25 terms
+                        {r.passage_metadata.context.bm25_truncated
+                          ? " · trimmed to fit"
+                          : ""}
+                      </span>
+                    </div>
+                    {r.passage_metadata.semantic_input && (
+                      <details className="retrieval-input">
+                        <summary>Full semantic retrieval input</summary>
+                        <pre>{r.passage_metadata.semantic_input}</pre>
+                      </details>
+                    )}
+                    {r.passage_metadata.bm25_input && (
+                      <details className="retrieval-input">
+                        <summary>Full BM25 retrieval input</summary>
+                        <pre>{r.passage_metadata.bm25_input}</pre>
+                      </details>
+                    )}
+                  </details>
+                )}
                 {exact && (
                   <div className="card-detail">
                     Semantic rank {exact.semantic_rank ?? "—"} · BM25 rank{" "}
@@ -866,6 +932,14 @@ export default function SearchWorkspace() {
                       info.index_lifecycle.index_id,
                     ),
                     "Active chunking": `${info.chunking.strategy} · ${info.chunking.max_tokens} tokens · overlap ${info.chunking.overlap}`,
+                    "Tail balancing": info.tail_balancing.enabled
+                      ? `enabled · minimum tail ${info.tail_balancing.minimum_tail_tokens} tokens`
+                      : "disabled",
+                    "Semantic heading context": `${info.context_enrichment.semantic.policy} · budget ${info.context_enrichment.semantic.max_tokens} tokens`,
+                    "BM25 heading context": `${info.context_enrichment.bm25.policy} · budget ${info.context_enrichment.bm25.max_tokens} tokens`,
+                    "Context token policy": info.context_budget_policy,
+                    "Context application": `${info.context_statistics.semantic_context_passages} semantic · ${info.context_statistics.bm25_context_passages} BM25 · ${info.context_statistics.tail_balanced_passages} tail-balanced passages`,
+                    "Passage transform": info.passage_transform_version,
                     Methods: info.methods.join(", "),
                     "Hybrid strategy": "RRF k=60 + exact identifier constraint",
                     "BM25 k1 / b": `${info.bm25_parameters.k1} / ${info.bm25_parameters.b}`,

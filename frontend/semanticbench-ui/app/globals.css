@@ -614,11 +614,68 @@ kbd {
 .passage-context .location {
   white-space: nowrap;
 }
+.passage-context .tail-balanced {
+  color: #1e675b;
+  border: 1px solid #b9d9cc;
+  border-radius: 3px;
+  padding: 1px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.field-label {
+  display: block;
+  color: #93a59b;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  margin: 8px 0 2px;
+  text-transform: uppercase;
+}
 .result-card p {
   color: #788c7e;
   font-size: 11px;
   line-height: 1.6;
   margin: 8px 0 12px;
+}
+.retrieval-context {
+  border: 1px solid #edf2ee;
+  border-radius: 4px;
+  color: #6f8477;
+  font-size: 10px;
+  margin: 0 0 10px;
+  padding: 6px 8px;
+}
+.retrieval-context summary,
+.retrieval-input summary {
+  cursor: pointer;
+  color: #4f7463;
+  font-weight: 600;
+}
+.context-row {
+  border-top: 1px solid #edf2ee;
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.context-row pre,
+.retrieval-input pre {
+  background: #f7faf8;
+  border: 1px solid #e4eee8;
+  border-radius: 3px;
+  color: #52685c;
+  font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  padding: 5px;
+  white-space: pre-wrap;
+}
+.context-note,
+.context-omitted {
+  color: #8aa092;
+  display: block;
+  font-size: 9px;
+  margin-top: 3px;
+}
+.retrieval-input {
+  margin-top: 8px;
 }
 .card-detail {
   color: #93a59b;

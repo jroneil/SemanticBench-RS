@@ -24,9 +24,47 @@ export interface Info {
     max_tokens: number;
     overlap: number;
   };
+  tail_balancing: {
+    enabled: boolean;
+    minimum_tail_tokens: number;
+  };
+  context_enrichment: {
+    semantic: ChannelContextConfig;
+    bm25: ChannelContextConfig;
+  };
+  context_budget_policy: string;
+  context_statistics: {
+    tail_balanced_passages: number;
+    semantic_context_passages: number;
+    bm25_context_passages: number;
+  };
+  passage_transform_version: string;
   methods: string[];
   bm25_parameters: { k1: number; b: number };
   index_format_versions: { semantic: number; bm25: number };
+}
+export type ContextPolicy =
+  | "none"
+  | "current-heading"
+  | "heading-hierarchy"
+  | "title-and-heading-hierarchy";
+export interface ChannelContextConfig {
+  policy: ContextPolicy;
+  max_tokens: number;
+}
+export interface PassageContext {
+  semantic_prefix?: string | null;
+  bm25_prefix?: string | null;
+  semantic_prefix_tokens: number;
+  bm25_prefix_tokens: number;
+  semantic_content_tokens: number;
+  semantic_input_tokens: number;
+  bm25_content_tokens: number;
+  bm25_terms: number;
+  semantic_truncated: boolean;
+  semantic_omitted: boolean;
+  bm25_truncated: boolean;
+  bm25_omitted: boolean;
 }
 export interface IndexLifecycle {
   initialization_mode: "built" | "loaded";
@@ -58,6 +96,10 @@ export interface PassageMetadata {
   line_end: number;
   token_count: number;
   chunking_strategy: "fixed" | "heading";
+  semantic_input?: string | null;
+  bm25_input?: string | null;
+  context?: PassageContext | null;
+  tail_balanced?: boolean;
 }
 export interface DocumentSummary {
   id: string;
@@ -154,6 +196,31 @@ const metadata = (v: unknown): v is DocumentMetadata =>
   str(v.content_hash);
 const chunkingStrategy = (v: unknown): v is "fixed" | "heading" =>
   v === "fixed" || v === "heading";
+const contextPolicy = (v: unknown): v is ContextPolicy =>
+  v === "none" ||
+  v === "current-heading" ||
+  v === "heading-hierarchy" ||
+  v === "title-and-heading-hierarchy";
+const channelContext = (v: unknown): v is ChannelContextConfig =>
+  object(v) && contextPolicy(v.policy) && num(v.max_tokens);
+const passageContext = (v: unknown): v is PassageContext =>
+  object(v) &&
+  (v.semantic_prefix === undefined ||
+    v.semantic_prefix === null ||
+    str(v.semantic_prefix)) &&
+  (v.bm25_prefix === undefined ||
+    v.bm25_prefix === null ||
+    str(v.bm25_prefix)) &&
+  num(v.semantic_prefix_tokens) &&
+  num(v.bm25_prefix_tokens) &&
+  num(v.semantic_content_tokens) &&
+  num(v.semantic_input_tokens) &&
+  num(v.bm25_content_tokens) &&
+  num(v.bm25_terms) &&
+  typeof v.semantic_truncated === "boolean" &&
+  typeof v.semantic_omitted === "boolean" &&
+  typeof v.bm25_truncated === "boolean" &&
+  typeof v.bm25_omitted === "boolean";
 const indexLifecycle = (v: unknown): v is IndexLifecycle =>
   object(v) &&
   (v.initialization_mode === "built" || v.initialization_mode === "loaded") &&
@@ -180,7 +247,13 @@ const passageMetadata = (v: unknown): v is PassageMetadata =>
   num(v.line_start) &&
   num(v.line_end) &&
   num(v.token_count) &&
-  chunkingStrategy(v.chunking_strategy);
+  chunkingStrategy(v.chunking_strategy) &&
+  (v.semantic_input === undefined ||
+    v.semantic_input === null ||
+    str(v.semantic_input)) &&
+  (v.bm25_input === undefined || v.bm25_input === null || str(v.bm25_input)) &&
+  (v.context === undefined || v.context === null || passageContext(v.context)) &&
+  (v.tail_balanced === undefined || typeof v.tail_balanced === "boolean");
 const document = (v: unknown): v is Document =>
   summary(v) &&
   object(v) &&
@@ -206,6 +279,18 @@ const info = (v: unknown): v is Info =>
   chunkingStrategy(v.chunking.strategy) &&
   num(v.chunking.max_tokens) &&
   num(v.chunking.overlap) &&
+  object(v.tail_balancing) &&
+  typeof v.tail_balancing.enabled === "boolean" &&
+  num(v.tail_balancing.minimum_tail_tokens) &&
+  object(v.context_enrichment) &&
+  channelContext(v.context_enrichment.semantic) &&
+  channelContext(v.context_enrichment.bm25) &&
+  str(v.context_budget_policy) &&
+  object(v.context_statistics) &&
+  num(v.context_statistics.tail_balanced_passages) &&
+  num(v.context_statistics.semantic_context_passages) &&
+  num(v.context_statistics.bm25_context_passages) &&
+  str(v.passage_transform_version) &&
   Array.isArray(v.methods) &&
   v.methods.every(str) &&
   object(v.bm25_parameters) &&
