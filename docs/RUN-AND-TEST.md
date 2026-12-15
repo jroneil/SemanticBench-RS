@@ -1366,7 +1366,7 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
   --example evaluate_persistence -- --output /tmp/chapter-12-public.json
 ```
 
-The harness measures repeated cold and warm process readiness, stale and corrupt startup behavior, library stage timings, memory, disk footprint and current heading/fixed chunking. It records the Git state and environment. The committed evidence is `benchmarks/chapter-12-persistence.json`; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the methodology and results.
+The harness measures repeated cold and warm process readiness, stale and corrupt startup behavior, library stage timings, memory, disk footprint and current heading/fixed chunking. It records the Git state and environment. The committed evidence is `benchmarks/chapter-12-persistence.json`; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the methodology and results and [the retrospective Paper 03](whitepapers/03-index-persistence-and-performance.md) for the research analysis.
 
 ### Contextual enrichment benchmark
 
@@ -1820,7 +1820,7 @@ Phase 11 verification on 2026-12-15 included:
 - Restarting the normal application after verification: backend on 8080 and Next.js on 3000, with the preserved synthetic 48-document/48-passage collection and `fixed · 128 tokens · overlap 16`.
 - Re-running the synthetic hybrid benchmark to a temporary output and comparing it with the committed Phase 09 comparison: rankings, labels, identifier outcomes and non-timing metadata were unchanged; only timing values differed. The integration suite regenerated the tracked screenshots and observations; their rankings and overlap counts stayed unchanged.
 
-Phase 12 verification on 2026-12-15 included:
+Phase 12 verification on 2026-12-15 included the following. The retrospective research analysis is [Paper 03](whitepapers/03-index-persistence-and-performance.md), published after Paper 04; the historical Phase 12 evidence and commands are preserved.
 
 - Running the complete Rust suite (**58 tests**), `cargo fmt --check` and Clippy with `-D warnings`; all passed. The new targets are fingerprint (4), persistence (11) and chunking parity (1).
 - Running frontend typecheck, lint and production build; all passed. The fixture/unit suite passed 11 tests and the real-backend integration suite passed 2 tests against a fresh backend on 18080 and Next.js on 13000. The integration-generated screenshots and `benchmarks/chapter-08-observations.json` were compared with the historical files and restored.

@@ -13,16 +13,106 @@ that support its claims.
 | Paper | Title | Phase | Publication date | File |
 |---|---|---|---|---|
 | 02 | The Impact of Document Structure and Chunking Strategy on Semantic, Lexical and Hybrid Information Retrieval | Phase 11A | December 15, 2026 | [02-document-structure-and-chunking-strategy.md](02-document-structure-and-chunking-strategy.md) |
+| 03 | The Computational Cost of Local Semantic Search: Index Persistence, Startup Performance and Retrieval Correctness | Phase 12A | December 15, 2026 (retrospective; published after Paper 04) | [03-index-persistence-and-performance.md](03-index-persistence-and-performance.md) |
 | 04 | Beyond Token Boundaries: The Effects of Contextual Enrichment and Passage Balancing on Information Retrieval | Phase 13A | December 15, 2026 | [04-contextual-passage-enrichment.md](04-contextual-passage-enrichment.md) |
 
-No committed Markdown white paper numbered `01` or `03` is present in this
-repository. The earlier preliminary paper and the two Word overviews are listed
-below as unnumbered documents rather than retroactively assigned numbers. The
-Phase 12 persistence work is documented in
+No committed Markdown white paper numbered `01` is present in this repository.
+The earlier preliminary paper and the two Word overviews are listed below as
+unnumbered documents rather than retroactively assigned numbers.
+
+The numeric order of the numbered papers is not publication order. Paper 04
+(Phase 13A) was published first. Paper 03 (Phase 12A) is a retrospective
+publication released after Paper 04; it fills the missing Phase 12 position
+without changing Paper 04's publication-time record. Paper 04's own text noted
+that no Markdown paper numbered `03` was committed when it was published; that
+statement is preserved as part of Paper 04's history, and Paper 03 is the later
+retrospective paper. The Phase 12 persistence work is documented by Paper 03,
 [docs/12-persistent-directory-indexes-and-performance.md](../12-persistent-directory-indexes-and-performance.md)
-and [benchmarks/chapter-12-persistence.json](../../benchmarks/chapter-12-persistence.json);
-there is no separately committed numbered Phase 12 white paper. The Phase 13A
-requested identifier `04` is retained and the gap is recorded explicitly.
+and [benchmarks/chapter-12-persistence.json](../../benchmarks/chapter-12-persistence.json).
+
+## Paper 03 — The Computational Cost of Local Semantic Search
+
+**Paper number:** 03  
+**Title:** The Computational Cost of Local Semantic Search: Index Persistence, Startup Performance and Retrieval Correctness  
+**Subtitle:** A Reproducible Performance Engineering Study Using Rust, Hugging Face, Candle and Local Technical Document Collections  
+**Author:** Joe ONeil  
+**Project:** SemanticBench-RS  
+**Publication date:** December 15, 2026 (retrospective; published after Paper 04)  
+**Paper version:** 1.0  
+**Status:** Technical white paper — Phase 12A (retrospective publication)  
+**Historical tested implementation revision:** `bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85` (benchmark artifact; `git_worktree_dirty: false`)  
+**Phase 12 implementation revision:** `bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85`  
+**Phase 12 evidence/documentation revision:** `e1a8fc6`  
+**Phase 12 starting revision:** `e3b546f0452452107f6122e5c40c5cd076ecfadb`  
+**Phase 11A preparatory paper:** `f2cd69e1a4e6a0d82fd394149031cd0237d97561`  
+**Related later paper:** [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md), published before this retrospective paper  
+**Paper file:** [03-index-persistence-and-performance.md](03-index-persistence-and-performance.md)
+
+### Abstract
+
+A local semantic search system spends substantial CPU work before it can answer
+a query: discovery, reading, normalization, chunking, embedding, lexical index
+construction, validation and persistence. This retrospective paper studies the
+Phase 12 evidence on a 1,126-document technical documentation collection and a
+10-document public collection. A heading-aware chunker's repeated tokenization
+was a confirmed bottleneck (666.9 MB of tokenized text and 98,849 tokenizer
+calls in the private baseline); guarded token-offset optimizations reduced
+private heading chunking from 246,290.03 ms to 16,148.89 ms (about 15.25×) with
+identical passage digests, while the public full pipeline remained
+embedding-dominated and showed no reliable speedup. Persistent schema-1
+indexes reduced public process readiness from 3,818.99 ms cold to 152.79 ms
+warm (about 25×) and private process readiness from 896,630 ms to 2,280 ms
+(about 393×). The private cache was 70,701,410 bytes for a 6,120,020-byte
+source; it stores embeddings, JSON documents/passages/BM25, metadata and source
+text, and is not compressed. Correctness checks include a byte-equivalent
+five-configuration snapshot, 58 tests, fresh/load and cross-process parity,
+sanitized private cold/warm parity for six queries, 6/6 provenance, and the
+`RR-P0-01`/`CAL-002` identifier outcomes. The Phase 9 regression is exact; the
+Phase 11 regression differs only by +47 bytes in five semantic-index size
+estimates because the source fingerprint moved from FNV to SHA-256. The study
+is limited by a single CPU/model environment, single-run chunking profiles, no
+query-latency benchmark, no incremental/partial reuse, no reader lease, no
+cache eviction and an unlabeled private acceptance. It does not claim universal
+speedups. See the paper for the full tables, negative findings and limitations.
+
+### Related tutorial and phase chapters
+
+- [Chapter 04 — Embedding correctness and parity](../../tutorial/04-embedding-correctness-and-parity.md)
+- [Chapter 05 — Semantic document search](../../tutorial/05-semantic-document-search.md)
+- [Chapter 06 — BM25 keyword search](../../tutorial/06-bm25-keyword-search.md)
+- [Chapter 07 — Axum REST API](../../tutorial/07-axum-rest-api.md)
+- [Chapter 08 — Next.js frontend](../../tutorial/08-nextjs-search-interface.md)
+- [Phase 09 — Identifier-aware hybrid retrieval](../09-identifier-aware-hybrid-retrieval.md)
+- [Phase 10 — Configurable document directories](../10-configurable-document-directory.md)
+- [Phase 11 — Heading-aware chunking](../11-heading-aware-chunking.md)
+- [Phase 12 — Persistent directory indexes](../12-persistent-directory-indexes-and-performance.md)
+- [Phase 13 — Contextual passage enrichment and tail balancing](../13-contextual-passage-enrichment.md)
+
+### Supporting benchmark artifacts
+
+- [Phase 12 benchmark artifact](../../benchmarks/chapter-12-persistence.json)
+- [Phase 12 public harness raw output](../../benchmarks/chapter-12-raw/evaluate-persistence-public.json)
+- [Phase 12 raw evidence directory](../../benchmarks/chapter-12-raw/README.md)
+- [Phase 12 evaluation harness](../../backend/examples/evaluate_persistence.rs)
+- [Phase 12 persistence demonstration](../../backend/examples/persistence_demo.rs)
+- [Phase 12 guide](../12-persistent-directory-indexes-and-performance.md)
+- [Phase 11 chunking benchmark](../../benchmarks/chapter-11-chunking.json)
+- [Phase 11 guide](../11-heading-aware-chunking.md)
+- [Phase 9 comparison benchmark](../../benchmarks/chapter-09-comparison.json)
+- [Paper 03 charts and generator](charts/)
+- [Paper 03 historical chart data](charts/phase12-historical.json)
+
+### Reproducibility instructions
+
+The complete historical procedure is [Section 20 of the paper](03-index-persistence-and-performance.md#20-reproducibility-guide),
+with the environment and test commands in [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md).
+The public reproduction needs only the repository, the pinned model cache and
+the public datasets. The private acceptance requires authorized access to a
+read-only external tree and is not a public reproduction target. The paper
+records an isolated-worktree prerequisite: a fresh checkout does not contain
+the generated synthetic indexes, so those must be built before the full test
+suite. The chart generator and historical data are in
+[docs/whitepapers/charts/](charts/).
 
 ## Paper 04 — Beyond Token Boundaries
 
@@ -121,3 +211,11 @@ synthetic demonstration. See its verification section for the checked
 revisions, the 47-byte Phase 11 representation difference, relative-improvement
 rounding and the corrected stock-count acceptance row. The preserved Phase 13A
 research prompt is [prompts/13a-contextual-passage-enrichment-whitepaper.md](../../prompts/13a-contextual-passage-enrichment-whitepaper.md).
+
+The Phase 12A paper is also retrospective documentation. It was published after
+Paper 04; its number fills the Phase 12 position, and it does not change the
+Phase 13A application or Paper 04. Its own verification section records the
+Phase 12 evidence, the isolated reproduction, the +47-byte representation
+difference, the negative public full-pipeline result and the unimplemented
+scope. The preserved Phase 12A research prompt is
+[prompts/12a-index-persistence-and-performance-whitepaper.md](../../prompts/12a-index-persistence-and-performance-whitepaper.md).

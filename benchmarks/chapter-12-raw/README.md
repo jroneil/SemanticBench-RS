@@ -5,7 +5,9 @@ These files preserve the raw, machine-readable measurements behind
 captured on the verification machine described in
 [`../../docs/12-persistent-directory-indexes-and-performance.md`](../../docs/12-persistent-directory-indexes-and-performance.md).
 They contain no private document text, relative source filenames or absolute
-private filesystem paths.
+private filesystem paths. The retrospective research analysis is
+[Paper 03: The Computational Cost of Local Semantic Search](../../docs/whitepapers/03-index-persistence-and-performance.md),
+published after Paper 04 (Phase 13A).
 
 | File | What it records |
 |---|---|

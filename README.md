@@ -15,10 +15,10 @@ The goal is not to build an enterprise search platform. The goal is to understan
 SemanticBench-RS is an open-source educational and experimental platform for local information retrieval, offering three complementary learning paths:
 
 - **Learn by building:** Follow detailed, step-by-step tutorials with complete working code examples.
-- **Learn with AI:** Use the [original development prompts](prompts/) to reproduce the project through AI-assisted software engineering. The [Phase 13A research prompt](prompts/13a-contextual-passage-enrichment-whitepaper.md) is preserved with the white paper.
+- **Learn with AI:** Use the [original development prompts](prompts/) to reproduce the project through AI-assisted software engineering. The [Phase 13A research prompt](prompts/13a-contextual-passage-enrichment-whitepaper.md) and the [retrospective Phase 12A research prompt](prompts/12a-index-persistence-and-performance-whitepaper.md) are preserved with their white papers.
 - **Learn through research:** Explore [technical white papers](docs/whitepapers/README.md), reproduce experiments, investigate unexpected results and develop your own hypotheses.
 
-The research path is registered in the [white paper register](docs/whitepapers/README.md). The latest study is [Paper 04: Beyond Token Boundaries](docs/whitepapers/04-contextual-passage-enrichment.md), the Phase 13A analysis of contextual passage enrichment and tail balancing.
+The research path is registered in the [white paper register](docs/whitepapers/README.md). [Paper 04: Beyond Token Boundaries](docs/whitepapers/04-contextual-passage-enrichment.md) is the Phase 13A study. [Paper 03: The Computational Cost of Local Semantic Search](docs/whitepapers/03-index-persistence-and-performance.md) is a retrospective Phase 12A publication released after Paper 04; its number reflects the Phase 12 position in the series, not publication order.
 
 All three paths share a common implementation, reproducible datasets, automated tests and measurable experimental results.
 

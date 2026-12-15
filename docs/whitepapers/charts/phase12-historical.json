@@ -1,0 +1,23 @@
+{
+  "description": "Historical Phase 11 real-world acceptance values used by the Paper 03 figures. They are transcribed from the committed Phase 11 guide and Paper 02; the machine-readable chapter-11 benchmark does not contain the real-world acceptance records. The Phase 12 baseline profile re-measured the same source tree under Phase 12 conditions.",
+  "sources": [
+    "docs/11-heading-aware-chunking.md (section 10, Real-world ForgeLogicWorks acceptance)",
+    "docs/whitepapers/02-document-structure-and-chunking-strategy.md",
+    "docs/12-persistent-directory-indexes-and-performance.md",
+    "benchmarks/chapter-12-persistence.json (baseline profile and Phase 11 regression)"
+  ],
+  "source_tree_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
+  "documents": 1126,
+  "source_bytes": 6120020,
+  "fixed_passages": 16612,
+  "heading_passages": 19369,
+  "chunking_only_ms": {
+    "fixed": 10563.3,
+    "heading": 232810.4
+  },
+  "full_in_memory_index_build_ms": {
+    "fixed": 682763.78,
+    "heading": 1132825.14
+  },
+  "note": "The historical heading full in-memory build was a single selected-candidate acceptance run executed while other local verification work was active; it is not a controlled performance comparison. The Phase 12 baseline profile at baseline_revision e3b546f re-measured 11,563.32 ms fixed and 246,290.03 ms heading under Phase 12 conditions. Chunking-only historical values are observations, not repeated controlled trials."
+}

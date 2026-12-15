@@ -52,9 +52,10 @@ synthetic demonstration, the Phase 11 directory default and the Phase 09–12
 evidence remain preserved.
 
 The Phase 13A research paper is [Paper 04: Beyond Token Boundaries](../docs/whitepapers/04-contextual-passage-enrichment.md).
-The [white paper register](../docs/whitepapers/README.md) lists the previous
-papers, the reproducible evidence and the research boundary of the private
-acceptance.
+The retrospective Phase 12A paper is [Paper 03: The Computational Cost of Local Semantic Search](../docs/whitepapers/03-index-persistence-and-performance.md);
+it was published after Paper 04 and fills the Phase 12 position in the series.
+The [white paper register](../docs/whitepapers/README.md) lists the papers, the
+reproducible evidence and the research boundary of the private acceptance.
 
 Reproduce a completed chapter by checking out its `chapter-NN` Git tag in a separate checkout, reading its prerequisites, and following its commands and verification steps. Chapter 1 has a browser-only exercise; Chapter 2 documents its Python environment and fixture generation; Chapter 3 runs the pinned model in Rust. Phase 09 extends the retrieval implementation and adds a measured comparison; its report is outside the numbered tutorial chapters. Future chapters will document their own pinned dependencies, model revision, inputs, expected results and troubleshooting as they are completed; planned chapters have no reproducible implementation yet.
 
