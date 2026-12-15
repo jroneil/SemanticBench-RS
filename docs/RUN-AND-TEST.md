@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md) and the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md) and the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -63,6 +63,12 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `DOCUMENT_CHUNK_STRATEGY` | Rust backend (directory mode) | `heading` | Directory chunking strategy: `heading` or `fixed`. Ignored in synthetic mode. `fixed` preserves the Phase 10 baseline. |
 | `DOCUMENT_CHUNK_TOKENS` | Rust backend (directory mode) | `128` | Maximum content tokens per directory passage. Must be between 1 and 254. Ignored in synthetic mode. |
 | `DOCUMENT_CHUNK_OVERLAP` | Rust backend (directory mode) | `0` | Maximum overlap tokens. Must be smaller than `DOCUMENT_CHUNK_TOKENS`. Ignored in synthetic mode. |
+| `DOCUMENT_TAIL_BALANCING` | Rust backend (directory mode) | `false` | Enable optional pair-local tail balancing. `true`, `false`, `1`, `0`, `yes`, `no`, `on` or `off`. Requires `DOCUMENT_CHUNK_STRATEGY=heading`. |
+| `DOCUMENT_MINIMUM_TAIL_TOKENS` | Rust backend (directory mode) | `32` | Minimum tail threshold when tail balancing is enabled. Must be between 1 and `DOCUMENT_CHUNK_TOKENS`. |
+| `DOCUMENT_SEMANTIC_CONTEXT` | Rust backend (directory mode) | `none` | Semantic prefix policy: `none`, `current-heading`, `heading-hierarchy` or `title-and-heading-hierarchy`. |
+| `DOCUMENT_SEMANTIC_CONTEXT_TOKENS` | Rust backend (directory mode) | `48` | Semantic heading-prefix budget. Between 1 and 254. The full source passage is never truncated. |
+| `DOCUMENT_BM25_CONTEXT` | Rust backend (directory mode) | `none` | BM25 prefix policy, independent of semantic context. |
+| `DOCUMENT_BM25_CONTEXT_TOKENS` | Rust backend (directory mode) | `48` | BM25 heading-prefix budget. Between 1 and 254. |
 | `DIRECTORY_INDEX_DIR` | Rust backend (directory mode) | `<backend>/indexes/directory` | Cache root for persisted directory indexes. Relative paths resolve against the backend process working directory. Ignored by Git. |
 | `DIRECTORY_INDEX_MODE` | Rust backend (directory mode) | `auto` | `auto` reuses a compatible valid cache or builds; `cache-only` refuses to build; `rebuild` ignores a compatible cache and builds a replacement. |
 | `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
@@ -73,7 +79,7 @@ There is no `NEXT_PUBLIC_BACKEND_URL` variable in this implementation, and Playw
 
 No environment file is required when the backend is on 8080. Export the variables in the shell that starts each process (or pass them inline before the command). The backend reads its variables from the process environment. The Next.js server reads `BACKEND_URL` from its process environment and can also load the optional, ignored `frontend/semanticbench-ui/.env.local` file. Use only `KEY=value` lines in that file, such as `BACKEND_URL=http://127.0.0.1:18080`; a shell command is not valid there. The tests and examples below set variables directly in the shell or in `.env.local`.
 
-Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables, including the three `DOCUMENT_CHUNK_*` variables, are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, the `DOCUMENT_CHUNK_*` variables and the directory cache settings apply; the synthetic path variables are ignored. The first run builds and persists the directory indexes; a later run validates and can reuse them. An invalid directory, chunking or cache configuration fails startup and never falls back to the synthetic collection. The cache directory and mode are runtime settings and are not part of the index compatibility identity. See [the Phase 10 guide](10-configurable-document-directory.md) for loader rules, [the Phase 11 guide](11-heading-aware-chunking.md) for chunking rules and measured results, and [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the fingerprint, compatibility, validation and publication protocol.
+Configuration precedence is mode-based. In `synthetic` mode, `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` apply; directory-only variables, including `DOCUMENT_CHUNK_*`, `DOCUMENT_TAIL_BALANCING`, `DOCUMENT_MINIMUM_TAIL_TOKENS` and the four `DOCUMENT_*_CONTEXT*` variables, are ignored. In `directory` mode, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, all chunk/transform variables and the directory cache settings apply; the synthetic path variables are ignored. The first run builds and persists the directory indexes; a later run validates and can reuse them. An invalid directory, chunking, tail, context or cache configuration fails startup and never falls back to the synthetic collection. The cache directory and mode are runtime settings and are not part of the index compatibility identity. The tail and context settings are part of that identity. See [the Phase 10 guide](10-configurable-document-directory.md) for loader rules, [the Phase 11 guide](11-heading-aware-chunking.md) for chunking rules and measured results, [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the fingerprint, compatibility, validation and publication protocol, and [the Phase 13 guide](13-contextual-passage-enrichment.md) for the tail/context experiment.
 
 The backend's default synthetic filesystem paths are compiled from `CARGO_MANIFEST_DIR` when the backend is built. If you move the compiled binary away from the build tree, set `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH` explicitly. A relative `DOCUMENT_ROOT` is resolved from the process working directory, not from the binary location.
 
@@ -401,6 +407,227 @@ curl -sS http://127.0.0.1:8080/api/info
 ```
 
 Expected fields include `"source_type":"directory"`, `"collection_name":"my-project-docs"`, `"supported_file_types":["md","txt"]`, `"index_ready":true`, numeric document/passage counts, `"index_build_ms"`, `"index_lifecycle"` and a `"chunking"` object such as `{"strategy":"heading","max_tokens":128,"overlap":0}`. `index_lifecycle` reports `initialization_mode` (`built` or `loaded`), `compatibility` (`compatible`, `missing`, `stale`, `incompatible`, `forced-rebuild` or `invalid-cache`), `validation`, `index_id`, `build_timestamp_unix_ms`, `initialization_ms` and `disk_footprint_bytes`. The frontend shows these as separate rows in **About this lab**. The search interface shows the active collection name, hides the manufacturing example-query buttons, and displays the active chunking configuration. Directory result cards show the section breadcrumb and one-based source line range. A missing, inaccessible or empty configured directory fails startup explicitly; it never falls back to the synthetic collection. Set `DOCUMENT_SOURCE=synthetic` (or unset the directory variables) and restart to return to the demonstration dataset. See [the Phase 10 guide](10-configurable-document-directory.md) for discovery rules, metadata, Markdown safety and Phase 10 acceptance results, [the Phase 11 guide](11-heading-aware-chunking.md) for chunking configuration and results, and [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the cache lifecycle and validation rules.
+
+### Phase 13: tail balancing and contextual enrichment
+
+The supplemental collection is
+`datasets/contextual-enrichment/docs`. Its dataset name is
+`contextual-enrichment-v1`, and its authored queries are in
+`datasets/contextual-enrichment/queries.json`. The common starting configuration
+is heading 128/0. All new transforms are disabled by default. The normal
+synthetic demonstration is unchanged.
+
+From the repository root, set the cache and model environment:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+```
+
+**A — baseline.** Heading 128/0, no tail balancing, no context:
+
+```sh
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=datasets/contextual-enrichment/docs \
+DATASET_NAME=contextual-enrichment-v1 \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
+DOCUMENT_TAIL_BALANCING=false \
+DOCUMENT_SEMANTIC_CONTEXT=none \
+DOCUMENT_BM25_CONTEXT=none \
+DIRECTORY_INDEX_DIR=/tmp/phase13-baseline-cache \
+DIRECTORY_INDEX_MODE=auto \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+**B — tail balancing only.** Minimum tail 32:
+
+```sh
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=datasets/contextual-enrichment/docs \
+DATASET_NAME=contextual-enrichment-v1 \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
+DOCUMENT_TAIL_BALANCING=true \
+DOCUMENT_MINIMUM_TAIL_TOKENS=32 \
+DOCUMENT_SEMANTIC_CONTEXT=none \
+DOCUMENT_BM25_CONTEXT=none \
+DIRECTORY_INDEX_DIR=/tmp/phase13-tail-cache \
+DIRECTORY_INDEX_MODE=auto \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+**C — semantic context only.**
+
+```sh
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=datasets/contextual-enrichment/docs \
+DATASET_NAME=contextual-enrichment-v1 \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
+DOCUMENT_TAIL_BALANCING=false \
+DOCUMENT_SEMANTIC_CONTEXT=heading-hierarchy \
+DOCUMENT_SEMANTIC_CONTEXT_TOKENS=48 \
+DOCUMENT_BM25_CONTEXT=none \
+DIRECTORY_INDEX_DIR=/tmp/phase13-semantic-cache \
+DIRECTORY_INDEX_MODE=auto \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+**D — BM25 context only.**
+
+```sh
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=datasets/contextual-enrichment/docs \
+DATASET_NAME=contextual-enrichment-v1 \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
+DOCUMENT_TAIL_BALANCING=false \
+DOCUMENT_SEMANTIC_CONTEXT=none \
+DOCUMENT_BM25_CONTEXT=heading-hierarchy \
+DOCUMENT_BM25_CONTEXT_TOKENS=48 \
+DIRECTORY_INDEX_DIR=/tmp/phase13-bm25-cache \
+DIRECTORY_INDEX_MODE=auto \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+**E — both contexts, no tail balancing.** Use the C command but set both
+`DOCUMENT_SEMANTIC_CONTEXT=heading-hierarchy` and
+`DOCUMENT_BM25_CONTEXT=heading-hierarchy` with 48-token budgets and
+`DOCUMENT_TAIL_BALANCING=false`.
+
+**F — combined candidate.** Tail balancing 32 plus both heading-hierarchy
+contexts:
+
+```sh
+DOCUMENT_SOURCE=directory \
+DOCUMENT_ROOT=datasets/contextual-enrichment/docs \
+DATASET_NAME=contextual-enrichment-v1 \
+DOCUMENT_CHUNK_STRATEGY=heading \
+DOCUMENT_CHUNK_TOKENS=128 \
+DOCUMENT_CHUNK_OVERLAP=0 \
+DOCUMENT_TAIL_BALANCING=true \
+DOCUMENT_MINIMUM_TAIL_TOKENS=32 \
+DOCUMENT_SEMANTIC_CONTEXT=heading-hierarchy \
+DOCUMENT_SEMANTIC_CONTEXT_TOKENS=48 \
+DOCUMENT_BM25_CONTEXT=heading-hierarchy \
+DOCUMENT_BM25_CONTEXT_TOKENS=48 \
+DIRECTORY_INDEX_DIR=/tmp/phase13-combined-cache \
+DIRECTORY_INDEX_MODE=auto \
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+Each configuration has a different compatibility identity and therefore its own
+cache entry. To verify compatible reuse, repeat the same command with
+`DIRECTORY_INDEX_MODE=cache-only`. To inspect entries:
+
+```sh
+backend/target/release/semanticbench index inspect
+```
+
+The inspect output now reports tail balancing, semantic/BM25 context and the
+passage-transform version. Changing the tail threshold, a context policy or a
+context budget changes the index ID; the old entry is not reused. The same
+source, model, chunking and transform settings must be supplied to `cache-only`.
+
+Inspect the original passage and the actual retrieval inputs:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8080/api/search/semantic \
+  -H 'content-type: application/json' \
+  -d '{"query":"What must be done at the end of a real restore?","top_k":5}' |
+jq '.results[] | {
+  passage_id,
+  heading_path: .passage_metadata.heading_path,
+  original_source: .passage_text,
+  semantic_input: .passage_metadata.semantic_input,
+  bm25_input: .passage_metadata.bm25_input,
+  context: .passage_metadata.context,
+  tail_balanced: .passage_metadata.tail_balanced
+}'
+```
+
+`passage_text` is always the original source passage. `semantic_input` and
+`bm25_input` are the optional retrieval inputs. The context object records the
+prefix, token counts, truncation/omission flags and BM25 term count. `/api/info`
+reports the active settings and aggregate context statistics.
+
+Run the public evaluation harness:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_contextual_enrichment -- \
+  --output /tmp/chapter-13-contextual-enrichment.json
+```
+
+The harness evaluates the six primary configurations on both public
+collections, builds and reloads isolated persistent indexes, and runs the
+secondary current-heading/full/title comparison on the supplemental
+collection. It validates the labels, computes retrieval/procedural/identifier
+metrics, and records query-level results. The committed public evidence is
+`benchmarks/chapter-13-contextual-enrichment.json`; the optional public-safe
+private evidence can be merged with:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_contextual_enrichment -- \
+  --private-acceptance benchmarks/chapter-13-raw/private-acceptance.json \
+  --output /tmp/chapter-13-contextual-enrichment.json
+```
+
+The private acceptance requires access to the read-only external collection and
+is not part of the public reproduction sequence. Its committed file contains no
+private text, filenames, relative paths, absolute paths or query text.
+
+Run the focused new tests and the full verification:
+
+```sh
+cargo test --manifest-path backend/Cargo.toml --release --locked --offline \
+  --test contextual_enrichment
+cargo test --manifest-path backend/Cargo.toml --release --locked --offline
+cargo fmt --manifest-path backend/Cargo.toml --all -- --check
+cargo clippy --manifest-path backend/Cargo.toml --locked --offline \
+  --all-targets -- -D warnings
+cd frontend/semanticbench-ui
+npm run typecheck
+npm run lint
+npm run build
+# Start a Next.js server at TEST_BASE_URL before the fixture suite (Section H).
+npm run test:fixtures
+```
+
+Expected behavior of the focused tests: disabled tail balancing equals the
+Phase 11 chunker; short tails are rebalanced within their section; naturally
+short sections stay intact; source text, order and line ranges are preserved;
+the 48-token context budget and 254/256 model limits are enforced; semantic,
+BM25 and combined metadata are separate; exact identifiers stay source-grounded
+while context-only identifier results are reported; and a changed tail or
+context setting rejects the baseline cache. The Phase 13 collection labels and
+the synthetic demonstration must not change.
+
+For a manual comparison, run the server, open the frontend, select a method,
+and try public supplemental queries such as:
+
+```text
+How do I inspect the Pump A gasket?
+What must be done at the end of a real restore?
+What warning applies after installing the Pump A seal, and what must be recorded?
+What should I do if a locating pin will not engage during a Press B changeover?
+VLV-310
+What is the shelf life of the emergency seal kit?
+```
+
+The semantic and BM25 columns show different behavior for the same enriched
+source. The hybrid column keeps the exact-identifier constraint. The result card
+labels the original passage separately from source headings and the expandable
+**Retrieval context**. Use the **About this lab** panel to confirm the active
+tail/context settings and context statistics. Stop the directory server and
+restart without the `DOCUMENT_*` variables to restore the synthetic
+demonstration.
 
 ## D. Manual browser testing
 
@@ -938,7 +1165,7 @@ Requires the cached model for tokenization. Builds temporary document collection
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test chunking
 ```
 
-Observed: 6 tests passed. Coverage includes nested headings, heading hierarchy, oversized sections and long paragraphs, lists/tables/fenced code, plain-text fallback, Unicode, exact identifiers, token limits, deterministic overlap without cross-section leakage, stable passage IDs, source locations, invalid configuration, semantic/BM25 alignment and hybrid compatibility.
+Observed: 7 tests passed. Coverage includes nested headings, heading hierarchy, oversized sections and long paragraphs, lists/tables/fenced code, plain-text fallback, Unicode, exact identifiers, token limits, deterministic overlap without cross-section leakage, stable passage IDs, source locations, invalid configuration, semantic/BM25 alignment and hybrid compatibility. The Phase 13 test adds disabled-tail equivalence, tail rebalancing, exact source preservation, section-boundary preservation, naturally short sections and source line-range checks.
 
 ### Chunking dataset integrity test
 
@@ -979,7 +1206,7 @@ Requires the cached model. Builds a temporary directory collection and its seman
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test directory_api
 ```
 
-Observed: 2 tests passed. They cover semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval, unsearchable segments, chunking information and heading metadata.
+Observed: 3 tests passed. They cover semantic, BM25, hybrid, missing identifiers, collection isolation, source-document retrieval, unsearchable segments, chunking information, heading metadata, and the configured tail/context information and enriched passage metadata.
 
 ### Fingerprint tests
 
@@ -1010,6 +1237,16 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 ```
 
 Observed: 1 test passed.
+
+### Contextual enrichment tests
+
+Requires the cached model but not generated synthetic indexes or a server. It builds temporary document collections and caches, then checks that disabled tail balancing matches the Phase 11 chunker, short tails are rebalanced within their section, naturally short sections remain single passages, source content and line ranges are preserved, semantic/BM25/combined metadata are distinct, the token budget is enforced, exact identifiers remain source-grounded, context-only identifier matches are visible to semantic/BM25 but not to exact hybrid, and changed tail or context settings reject the baseline cache. It also checks fresh-build/cache-load parity.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test contextual_enrichment
+```
+
+Observed: 4 tests passed.
 
 ### Startup acceptance tests
 
@@ -1049,7 +1286,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **58 tests passed** (7 source/config + 4 API + 5 BM25 + 6 chunking + 1 chunking dataset + 1 chunking parity + 5 directory loader + 2 directory API + 1 embeddings + 4 fingerprint + 3 hybrid + 2 parity + 11 persistence + 3 search + 3 startup). Tests do not skip missing model or index files; they fail instead.
+Observed: **71 tests passed** (14 library: 8 source/config + 6 context; 4 API; 5 BM25; 7 chunking; 1 chunking dataset; 1 chunking parity; 4 contextual enrichment; 5 directory loader; 3 directory API; 1 embeddings; 4 fingerprint; 3 hybrid; 2 parity; 11 persistence; 3 search; 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -1131,6 +1368,33 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The harness measures repeated cold and warm process readiness, stale and corrupt startup behavior, library stage timings, memory, disk footprint and current heading/fixed chunking. It records the Git state and environment. The committed evidence is `benchmarks/chapter-12-persistence.json`; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the methodology and results.
 
+### Contextual enrichment benchmark
+
+Requires the cached model and the two public collections; it does not require
+ForgeLogicWorks or a running server:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_contextual_enrichment -- \
+  --output /tmp/chapter-13-contextual-enrichment.json
+```
+
+The harness validates both public query sets before indexing, builds and
+reloads isolated schema-2 persistent indexes for A–F and the secondary
+current-heading/full/title policies, verifies cache and query parity, and
+records passage length, context overhead, retrieval/procedural/identifier
+metrics, duplicates, costs and query-level results. It also performs the known
+Phase 11 baseline comparison (including the disclosed 47-byte SHA-fingerprint
+representation difference in `semantic_index_json_bytes`). The optional
+sanitized private section uses
+`--private-acceptance benchmarks/chapter-13-raw/private-acceptance.json`; it
+does not read a private collection directly. The committed evidence is
+`benchmarks/chapter-13-contextual-enrichment.json`; see
+[the Phase 13 guide](13-contextual-passage-enrichment.md) for results and
+limitations.
+
 ### What needs what
 
 | Test command | Model cache | Generated indexes | Running server | Python environment |
@@ -1143,6 +1407,7 @@ The harness measures repeated cold and warm process readiness, stale and corrupt
 | `--test chunking` | Yes | No (uses temp indexes) | No | No |
 | `--test chunking_dataset` | No | No | No | No |
 | `--test chunking_parity` | Yes | No (public docs) | No | No |
+| `--test contextual_enrichment` | Yes | No (temporary caches) | No | No |
 | `--test directory` | No | No | No | No |
 | `--test directory_api` | Yes | No | No (in-process router) | No |
 | `--test fingerprint` | No | No | No | No |
@@ -1156,6 +1421,7 @@ The harness measures repeated cold and warm process readiness, stale and corrupt
 | `chunking_hashes` example | Yes | No (public docs or supplied root) | No | No |
 | `persistence_demo` example | Yes | No (uses public docs and temporary cache) | No | No |
 | `evaluate_persistence` example | Yes | No (spawns its own directory-mode servers) | No (spawns the binary) | No |
+| `evaluate_contextual_enrichment` example | Yes | No (temporary persistent caches) | No | No |
 | Full `cargo test` | Yes | Yes | No (startup tests spawn the binary) | No |
 | `cargo fmt` / `cargo clippy` | No | No | No | No |
 
@@ -1188,7 +1454,7 @@ Fixture and unit tests:
 npm run test:fixtures
 ```
 
-The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons, identifier indicators, compare-all columns, directory collection behavior and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **11 tests passed** (9 fixture + 2 unit) against both the development and production servers.
+The browser tests navigate to `/`, intercept requests to `/api/backend/**`, and check fields, ranking cards, method selection, top-K, stale-response handling, the document browser, information panel, empty comparisons, identifier indicators, compare-all columns, directory collection behavior, the distinction between original source, source headings and retrieval context, and error messages. The two `unit.spec.ts` tests check overlap and the typed client; they do not need a server, but the command runs them together with the server-backed fixture tests. Observed: **12 tests passed** (10 fixture + 2 unit) against the production server.
 
 The Next.js development server must allow the browser origin. `next.config.ts` sets `allowedDevOrigins: ["127.0.0.1"]`; without it, Next.js 16's development server can block its own `/_next/hmr` resource when the browser uses `127.0.0.1` instead of `localhost`, so the page never hydrates. This was found and corrected during verification. If you use another hostname for the dev server, add that host to `allowedDevOrigins` and restart it.
 
@@ -1360,6 +1626,8 @@ Directory-mode failures occur before the server binds and are reported as startu
 - The process can read the files. Unreadable files and invalid UTF-8 produce explicit errors naming the source path.
 - Hidden paths and symbolic links are intentionally ignored. Use `DOCUMENT_EXCLUDE` only for additional path/component patterns.
 - `DOCUMENT_CHUNK_STRATEGY` is `fixed` or `heading`; `DOCUMENT_CHUNK_TOKENS` is between 1 and 254; and `DOCUMENT_CHUNK_OVERLAP` is smaller than the token budget. A 256-token budget fails because the model input window includes two special tokens. Invalid values are reported as `DOCUMENT_CHUNK_...` configuration errors.
+- `DOCUMENT_TAIL_BALANCING` is a boolean form; it requires the `heading` strategy, and `DOCUMENT_MINIMUM_TAIL_TOKENS` must be between 1 and `DOCUMENT_CHUNK_TOKENS` when enabled. Tail balancing does not merge sections; a naturally short section is left alone.
+- `DOCUMENT_SEMANTIC_CONTEXT` and `DOCUMENT_BM25_CONTEXT` are `none`, `current-heading`, `heading-hierarchy` or `title-and-heading-hierarchy`; their budgets are between 1 and 254. An empty or unknown value is a configuration error. A context that is too large for the prefix or model budget is omitted or shortened and recorded; the source passage itself is never truncated.
 
 Directory mode ignores `DATASET_PATH`, `SEMANTIC_INDEX_PATH` and `BM25_INDEX_PATH`, so missing synthetic indexes do not prevent a directory startup. Conversely, directory variables, including `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS` and `DOCUMENT_CHUNK_OVERLAP`, are ignored in synthetic mode. For large collections, wait for the discovery and indexing lines and the final `startup:` line before checking `/api/health`; the port is not opened before indexing completes. Set `DOCUMENT_SOURCE=synthetic` or unset the directory variables and restart to return to the demonstration collection. The full discovery, exclusion and metadata rules are in [Phase 10](10-configurable-document-directory.md); chunking rules and measured trade-offs are in [Phase 11](11-heading-aware-chunking.md).
 
@@ -1495,7 +1763,7 @@ A rebuild while the backend is running does not update its already-loaded state.
 
 ### Restart after changing backend configuration
 
-The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP`, `DIRECTORY_INDEX_DIR`, `DIRECTORY_INDEX_MODE`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
+The backend reads `PORT`, `LISTEN_ADDRESS`, `SEMANTIC_CONCURRENCY`, `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME`, `DOCUMENT_EXCLUDE`, `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP`, `DOCUMENT_TAIL_BALANCING`, `DOCUMENT_MINIMUM_TAIL_TOKENS`, `DOCUMENT_SEMANTIC_CONTEXT`, `DOCUMENT_SEMANTIC_CONTEXT_TOKENS`, `DOCUMENT_BM25_CONTEXT`, `DOCUMENT_BM25_CONTEXT_TOKENS`, `DIRECTORY_INDEX_DIR`, `DIRECTORY_INDEX_MODE`, `DATASET_PATH`, `SEMANTIC_INDEX_PATH`, `BM25_INDEX_PATH`, `HF_HOME` and `HF_HUB_OFFLINE` at startup. Stop the process and start it again with the new values. Changing the frontend's `BACKEND_URL` or `PORT` likewise requires restarting the frontend server.
 
 Directory mode also reads `DIRECTORY_INDEX_DIR` and `DIRECTORY_INDEX_MODE`. `auto` reuses a validated compatible generation; `cache-only` requires one; `rebuild` ignores one. The cache path and mode are runtime settings and do not enter the index identity. A source or chunking change creates a new index ID. Stop and restart the backend to load a replacement generation.
 

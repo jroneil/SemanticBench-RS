@@ -2,11 +2,11 @@
 
 **A hands-on tutorial for Hugging Face, local AI inference in Rust, and reproducible semantic search evaluation.**
 
-> Project status: Chapters 1–8 complete. Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories, Phase 11 heading-aware chunking/evaluation and Phase 12 persistent directory indexes/startup optimization are implemented; broader evaluation remains planned.
+> Project status: Chapters 1–8 complete. Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories, Phase 11 heading-aware chunking/evaluation, Phase 12 persistent directory indexes/startup optimization and Phase 13 contextual passage enrichment/tail balancing are implemented; broader evaluation remains planned.
 
 ## About
 
-SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, compare semantic retrieval with traditional keyword search, test an identifier-aware hybrid strategy, index local Markdown or plain-text documentation directories with configurable, structure-aware chunking, and persist validated directory indexes for faster, reproducible restarts.
+SemanticBench-RS is a small, tutorial-first learning project for experienced software developers who are new to machine learning. It explores how to download and execute a Hugging Face embedding model locally, verify its numerical correctness, compare semantic retrieval with traditional keyword search, test an identifier-aware hybrid strategy, index local Markdown or plain-text documentation directories with configurable, structure-aware chunking, persist validated directory indexes for faster, reproducible restarts, and test optional deterministic heading-context enrichment and passage-boundary balancing.
 
 The goal is not to build an enterprise search platform. The goal is to understand the technology, reproduce the results, and share what we learn through a public tutorial and working reference implementation.
 
@@ -101,7 +101,7 @@ DOCUMENT_CHUNK_OVERLAP=0 \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Directory mode builds the semantic, BM25 and hybrid indexes, persists them in a validated cache, and reuses a compatible index at the next startup; it never loads the synthetic index files. The Phase 11 directory default is heading-aware chunking at 128 content tokens and zero overlap. `DOCUMENT_CHUNK_STRATEGY=fixed` with 128/0 remains available as the Phase 10 comparison baseline. Startup can take longer for large documentation trees; heading-aware chunking also does more parsing work before embedding. Add `DOCUMENT_EXCLUDE=drafts,generated,*.draft.md` to skip configured relative path components or patterns. The Phase 10 loader reference is [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md); the Phase 11 chunking design, configuration, evaluation and recommendation are in [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md); the Phase 12 persistence format, validation, lifecycle and benchmark are in [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md); an example file is [backend/document-source.example.env](backend/document-source.example.env).
+Directory mode builds the semantic, BM25 and hybrid indexes, persists them in a validated cache, and reuses a compatible index at the next startup; it never loads the synthetic index files. The Phase 11 directory default is heading-aware chunking at 128 content tokens and zero overlap. `DOCUMENT_CHUNK_STRATEGY=fixed` with 128/0 remains available as the Phase 10 comparison baseline. Phase 13 adds optional `DOCUMENT_TAIL_BALANCING` and independent `DOCUMENT_SEMANTIC_CONTEXT` / `DOCUMENT_BM25_CONTEXT` settings; both transforms are disabled by default, so the baseline is unchanged. Startup can take longer for large documentation trees; heading-aware chunking also does more parsing work before embedding. Add `DOCUMENT_EXCLUDE=drafts,generated,*.draft.md` to skip configured relative path components or patterns. The Phase 10 loader reference is [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md); the Phase 11 chunking design, configuration, evaluation and recommendation are in [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md); the Phase 12 persistence format, validation, lifecycle and benchmark are in [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md); the Phase 13 experiment, token-budget policy, compatibility changes, results and recommendation are in [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md); an example file is [backend/document-source.example.env](backend/document-source.example.env).
 
 Directory caches live under `DIRECTORY_INDEX_DIR` (default `<backend>/indexes/directory`) and are Git-ignored. `DIRECTORY_INDEX_MODE` selects `auto` (reuse a valid compatible index or build), `cache-only` (refuse to build) or `rebuild` (ignore a compatible index). The first `auto` startup computes the source fingerprint and builds a generation; a later process loads it only after validating the source identity, model, chunking, formats, manifests, checksums, embeddings and BM25 data.
 
@@ -190,6 +190,33 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 ```
 
 The demonstration builds, persists, restarts in `cache-only` mode, compares query results, modifies a copied document, detects the stale cache, demonstrates the cache-only refusal and rebuilds. The harness measures cold and warm server readiness, stale and corrupt startup behavior, library stages, memory, disk footprint and current heading/fixed chunking. Its committed evidence is [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json), with raw baseline and parity files in [benchmarks/chapter-12-raw/](benchmarks/chapter-12-raw/); the design, validation, format and limitations are in [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md).
+
+Phase 13 has a separate public supplemental collection and a reproducible
+six-configuration evaluation:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_contextual_enrichment -- \
+  --output /tmp/chapter-13-contextual-enrichment.json
+```
+
+The harness evaluates A (baseline), B (tail only), C (semantic context), D
+(BM25 context), E (both contexts) and F (combined), plus a separate
+current-heading/full/title secondary comparison, on both the Phase 11 and
+supplemental collections. It validates labels before building indexes, builds
+and reloads isolated persistent indexes, records passage length and context
+overhead, retrieval and procedural metrics, identifier evidence, duplicates,
+costs and query-level results. The committed evidence is
+[benchmarks/chapter-13-contextual-enrichment.json](benchmarks/chapter-13-contextual-enrichment.json),
+with the public-safe private acceptance in
+[benchmarks/chapter-13-raw/](benchmarks/chapter-13-raw/). The collection is
+[datasets/contextual-enrichment/](datasets/contextual-enrichment/), and the
+guide is
+[docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md).
+The recommended experimental configuration is F for hybrid ranking and
+procedural completeness, with E as the simpler semantic-priority alternative;
+the directory default remains the Phase 11 baseline with both transforms
+disabled.
 
 The before/after chunking performance profile is reproducible with:
 
@@ -311,9 +338,14 @@ Phase 11 (heading-aware chunking and retrieval evaluation) is implemented and do
 
 Phase 12 (persistent directory indexes and startup optimization) is implemented and documented in [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md), also outside the numbered tutorial chapters. The synthetic demonstration, its fixed 128/16 configuration and the Phase 09/10/11 evidence remain preserved.
 
+Phase 13 (contextual passage enrichment and tail balancing) is implemented and
+documented in [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md),
+outside the numbered tutorial chapters. It preserves the synthetic
+demonstration, the Phase 11 directory default and the Phase 09–12 artifacts.
+
 ## Detailed setup and verification
 
-The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [Phase 09 guide](docs/09-identifier-aware-hybrid-retrieval.md) explains the hybrid strategy, identifier ground truth and measured comparison. The [Phase 10 guide](docs/10-configurable-document-directory.md) documents the directory loader, configuration precedence, safety boundaries and real-world acceptance. The [Phase 11 guide](docs/11-heading-aware-chunking.md) documents the chunking strategies, labeled evaluation, metrics, results and recommendation. The [Phase 12 guide](docs/12-persistent-directory-indexes-and-performance.md) documents the persistence format, source fingerprint, compatibility identity, validation, publication, lifecycle, chunking optimization and benchmarks. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
+The [run-and-test guide](docs/RUN-AND-TEST.md) documents prerequisites, clean-checkout setup, two-process startup, manual acceptance testing, every API endpoint, individual test targets, three-terminal integration testing, troubleshooting and stopping/restarting. [Chapter 8](tutorial/08-nextjs-search-interface.md) explains the interface implementation. The [Phase 09 guide](docs/09-identifier-aware-hybrid-retrieval.md) explains the hybrid strategy, identifier ground truth and measured comparison. The [Phase 10 guide](docs/10-configurable-document-directory.md) documents the directory loader, configuration precedence, safety boundaries and real-world acceptance. The [Phase 11 guide](docs/11-heading-aware-chunking.md) documents the chunking strategies, labeled evaluation, metrics, results and recommendation. The [Phase 12 guide](docs/12-persistent-directory-indexes-and-performance.md) documents the persistence format, source fingerprint, compatibility identity, validation, publication, lifecycle, chunking optimization and benchmarks. The [Phase 13 guide](docs/13-contextual-passage-enrichment.md) documents the enrichment experiment, token-budget policy, persistence versioning, results, costs and limitations. The [tutorial index](tutorial/README.md) records the observed environment and chapter instructions.
 
 See the [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) for the protocol.
 
@@ -326,13 +358,13 @@ All retrieval methods use the same document corpus and labeled queries. The Phas
 - Exact identifier detection and false-positive behavior for missing identifiers.
 - Query execution latency for semantic, BM25 and hybrid retrieval.
 
-The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Phase 11 adds a separate labeled chunking comparison with document-level and passage-level recall/MRR, identifier behavior, duplicate-document counts, index cost and repeated latency measurements; see [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md) and [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). Phase 12 adds cold/warm index persistence, validation, stale/corrupt handling, startup progress and heading-chunker performance measurements; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json). These measurements report startup, memory, disk and parity; they do not change the retrieval-quality claims of earlier phases. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
+The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Phase 11 adds a separate labeled chunking comparison with document-level and passage-level recall/MRR, identifier behavior, duplicate-document counts, index cost and repeated latency measurements; see [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md) and [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). Phase 12 adds cold/warm index persistence, validation, stale/corrupt handling, startup progress and heading-chunker performance measurements; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json). Phase 13 adds a separate supplemental collection, tail balancing, independent semantic/BM25 heading context, token-budget handling, procedural-completeness annotations, context-only identifier diagnostics and a compatible schema-2 cache identity; see [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md) and [benchmarks/chapter-13-contextual-enrichment.json](benchmarks/chapter-13-contextual-enrichment.json). These measurements report retrieval quality, startup, memory, disk and parity; they do not change the retrieval-quality claims of earlier phases. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
 
 ## Scope boundaries
 
 The core tutorial starts with one model, CPU inference, a small document corpus, and no more than three frontend screens. It deliberately excludes databases, authentication, administration, RAG, chatbots, fine-tuning, GPU acceleration, and enterprise infrastructure.
 
-Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy, configurable Markdown/plain-text directory loading, heading-aware directory chunking and persisted, validated directory indexes are implemented; this is not a production search platform. PDF/Word parsing, incremental indexing, filesystem monitoring, multiple simultaneous collections and browser-driven filesystem browsing remain outside Phase 12. Persistent indexes are an application cache, not a database or a substitute for source control; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md).
+Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy, configurable Markdown/plain-text directory loading, heading-aware directory chunking, persisted validated directory indexes and optional deterministic heading context/tail balancing are implemented; this is not a production search platform. PDF/Word parsing, incremental indexing, filesystem monitoring, multiple simultaneous collections and browser-driven filesystem browsing remain outside Phase 13. Persistent indexes are an application cache, not a database or a substitute for source control; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md).
 
 ## Repository layout
 
@@ -346,6 +378,7 @@ semanticbench-rs/
 │   └── semanticbench-ui/
 ├── reference-python/
 ├── datasets/
+│   └── contextual-enrichment/
 ├── docs/
 ├── benchmarks/
 └── tutorial/

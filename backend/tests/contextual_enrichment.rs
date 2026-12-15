@@ -436,6 +436,16 @@ fn changed_tail_and_context_settings_reject_the_baseline_cache() -> Result<()> {
     for (variant, expected_difference) in [
         (tail_config(), "tail balancing configuration"),
         (
+            DirectoryPassageConfig {
+                tail_balancing: TailBalancingConfig {
+                    enabled: true,
+                    minimum_tail_tokens: 16,
+                },
+                ..base_config()
+            },
+            "tail balancing configuration",
+        ),
+        (
             semantic_config(ContextPolicy::HeadingHierarchy, 48),
             "context enrichment configuration",
         ),

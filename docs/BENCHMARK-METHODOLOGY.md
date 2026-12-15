@@ -52,6 +52,24 @@ Phase 12 separates index construction from persisted-index loading. Cold means a
 
 The reproducible implementation is `backend/examples/evaluate_persistence.rs`, with the cross-process demonstration in `backend/examples/persistence_demo.rs` and the committed evidence in `benchmarks/chapter-12-persistence.json`. Results remain specific to the recorded CPU, model, source and configuration.
 
+## Contextual enrichment and tail-balancing protocol
+Phase 13 holds the source, model, retrieval algorithms, BM25 parameters and RRF configuration constant while changing only optional passage-boundary balancing and deterministic heading context. The primary configurations are A (baseline), B (tail balancing), C (semantic context), D (BM25 context), E (both contexts) and F (combined). A separate secondary comparison tests current-heading, full-hierarchy and title-plus-hierarchy policies. All primary configurations start from heading-aware 128/0.
+
+The harness must:
+
+- label queries before candidate rankings and use stable source document IDs and heading paths, never historical passage IDs, for relevance;
+- build and reload isolated persistent indexes, verify metadata/embedding/BM25 and query parity, and record the source fingerprint, index ID and exact configuration;
+- retain actual per-query top results, aggregate metrics, query-level gains/regressions, duplicate-document counts and unique relevant-document counts;
+- report separate document and passage recall@1/@3/@5 and MRR@10 for semantic, BM25 and hybrid, plus exact-identifier accuracy and false-positive/false-negative behavior;
+- keep procedural completeness separate from Recall/MRR and define it with authored inclusive source spans;
+- distinguish identifiers in source passages from identifiers inherited through context, report context-only identifier results and keep exact hybrid matching source-grounded;
+- record passage-length distributions, prefix lengths, total embedding input tokens, BM25 term/frequency and length-normalization changes, truncation/omission counts, storage, build/embedding/index times, warm startup and query latency;
+- report the Phase 11 baseline reproduction, including any known serialized representation difference, and keep timing and non-timing findings separate;
+- use an optional sanitized private evidence file for a read-only real-world acceptance, with no private source text, filenames, relative paths, absolute paths or query text in the committed evidence;
+- preserve the baseline default unless the evidence and trade-offs justify a change.
+
+The reproducible implementation is `backend/examples/evaluate_contextual_enrichment.rs`, with committed evidence in `benchmarks/chapter-13-contextual-enrichment.json`. The supplemental public collection is `datasets/contextual-enrichment/`. Results are specific to the recorded CPU, model, source and selected 48-token prefix budget.
+
 ## Directory-source acceptance
 The synthetic dataset and its frozen labels remain the benchmark source. Directory mode is a separate, configurable local collection and is not given synthetic benchmark ground truth automatically. A read-only acceptance run against an available project documentation directory may inspect returned source paths and passages qualitatively, but it must not copy the source documents into this repository or present the result as labeled retrieval accuracy. The exact directory, model cache, document/passage counts, startup index-build duration and query observations belong in [Phase 10](10-configurable-document-directory.md). Configuration and filesystem failures are reported explicitly and never fall back to the synthetic collection.
 

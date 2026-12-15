@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Chapters 1–8 and the Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directory, Phase 11 heading-aware chunking/evaluation and Phase 12 persistent directory indexes/startup optimization implementations are complete; broader evaluation remains planned.
+Status: Chapters 1–8 and the Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directory, Phase 11 heading-aware chunking/evaluation, Phase 12 persistent directory indexes/startup optimization and Phase 13 contextual passage enrichment/tail balancing implementations are complete; broader evaluation remains planned.
 
 ## Components
 ```mermaid
@@ -11,9 +11,10 @@ flowchart TD
   Directory[Configured .md/.txt directory] --> Loader
   Loader --> Corpus[Active document collection]
   Corpus --> Chunker[Fixed-token or heading-aware chunker]
-  Chunker --> Candle
-  Chunker --> BM25[Native Rust BM25]
-  Chunker --> Identifiers[Identifier map]
+  Chunker --> Transform[Optional tail balancing<br/>and per-channel heading context]
+  Transform --> Candle
+  Transform --> BM25[Native Rust BM25]
+  Transform --> Identifiers[Source-only identifier map]
   Chunker -. persist .-> Cache[Validated directory index cache]
   Cache -. validated load .-> Vectors
   Cache -. validated load .-> BM25
@@ -43,18 +44,32 @@ Directory persistence is selected with `DIRECTORY_INDEX_DIR` (default `<backend>
 
 Heading-aware chunking was optimized without changing its output. Section token offsets, a guarded fast window-fit path, bounded tokenization for oversized pieces and cached final window counts reduce repeated tokenizer work. The production path is unprofiled; a profile is used only by the benchmark. Output parity is checked against the Phase 11 snapshot and the private digest. The semantic, BM25 and hybrid ranking algorithms are unchanged.
 
+Phase 13 keeps the embedding, BM25 and hybrid ranking algorithms unchanged but
+allows optional deterministic retrieval inputs. Tail balancing can move the
+boundary between the final two spans of one heading section when the final span
+is below a configurable minimum; it never merges sections or truncates source
+text. Semantic and BM25 context are computed independently from the document
+title and heading path, with a prefix budget and a complete-input check using
+the real tokenizer. The original passage stays `Passage.text`; the full
+semantic and BM25 inputs and context diagnostics are separate metadata. The
+identifier map continues to use only the document ID, title and original
+passage text. Both transforms default to disabled. Schema/semantic format 2
+and the tail/context fields in `IndexCompatibility` force a different cache
+entry when those settings change. The design, measurements, costs and
+limitations are in [Phase 13](13-contextual-passage-enrichment.md).
+
 ## Data contracts
-Corpus records: stable id, title, text and optional source metadata. Directory documents add filename, normalized relative path, extension, byte size and content hash. Directory passages add optional section context: relative path, section heading, parent heading path, one-based source line range, content token count and chunking strategy. Query records: id, text, relevant document ids, section-level labels, category and identifier expectations. Results include document id, rank, raw score, elapsed time, retrieval method and, for directory documents, relative source path plus optional passage context. Hybrid results add the RRF score, component ranks and exact-identifier information; the ranking scores of different methods are not directly comparable. `/api/info` reports the active collection name, source type, supported file types, readiness, model, chunking configuration, index-build duration where available and an `index_lifecycle` record with initialization mode, cache-probe compatibility, validation, identity, build timestamp, initialization time and disk footprint. Absolute filesystem paths are not returned by the API. Benchmark output records model revision, corpus hash, parameters, environment and metrics. BM25 and cosine scores are not directly comparable.
+Corpus records: stable id, title, text and optional source metadata. Directory documents add filename, normalized relative path, extension, byte size and content hash. Directory passages add optional section context: relative path, section heading, parent heading path, one-based source line range, content token count and chunking strategy. Phase 13 adds optional `semantic_input`, `bm25_input`, context diagnostics and a tail-balanced flag while keeping the original passage text. Query records: id, text, relevant document ids, section-level labels, category and identifier expectations; the supplemental collection also has optional procedural required spans. Results include document id, rank, raw score, elapsed time, retrieval method and, for directory documents, relative source path plus optional passage context. Hybrid results add the RRF score, component ranks and exact-identifier information; the ranking scores of different methods are not directly comparable. `/api/info` reports the active collection name, source type, supported file types, readiness, model, chunking configuration, index-build duration where available, the active tail/context configuration, context statistics and an `index_lifecycle` record with initialization mode, cache-probe compatibility, validation, identity, build timestamp, initialization time and disk footprint. Absolute filesystem paths are not returned by the API. Benchmark output records model revision, corpus hash, parameters, environment and metrics. BM25 and cosine scores are not directly comparable.
 
 ## API
 - GET /api/health — readiness
-- GET /api/info — model, collection, source type, readiness and index lifecycle metadata
+- GET /api/info — model, collection, source type, readiness, tail/context configuration, context statistics and index lifecycle metadata
 - POST /api/search/semantic, /api/search/bm25, /api/search/compare — ranked results
 - POST /api/search/hybrid — RRF retrieval with exact identifier constraints
 - POST /api/search/compare-all — semantic, BM25 and hybrid results
 - GET /api/documents and /api/documents/{id} — source documents of the active collection
 
-Offline benchmark examples exist at `backend/examples/benchmark_hybrid.rs`, `backend/examples/evaluate_chunking.rs` and `backend/examples/evaluate_persistence.rs`; a benchmark HTTP endpoint remains planned. The persistence demonstration is `backend/examples/persistence_demo.rs`. The small labeled chunking and persistence collections live under `datasets/chunking/` with their own README and query judgments. The directory CLI is `semanticbench [serve|index inspect|index rebuild|index remove]`; the cache commands do not require a running server.
+Offline benchmark examples exist at `backend/examples/benchmark_hybrid.rs`, `backend/examples/evaluate_chunking.rs`, `backend/examples/evaluate_persistence.rs` and `backend/examples/evaluate_contextual_enrichment.rs`; a benchmark HTTP endpoint remains planned. The persistence demonstration is `backend/examples/persistence_demo.rs`. The small labeled chunking and persistence collections live under `datasets/chunking/`; the separate Phase 13 supplemental collection lives under `datasets/contextual-enrichment/`. Each has its own README and query judgments. The directory CLI is `semanticbench [serve|index inspect|index rebuild|index remove]`; the cache commands do not require a running server.
 
 Validate input length and k; return clear errors. Use same-origin proxy for the UI where practical. The default public demo uses the bundled synthetic data. Directory mode is an explicitly configured local source; the browser cannot choose directories or browse arbitrary files, and API responses expose only normalized relative source paths. No secrets in source.
 
