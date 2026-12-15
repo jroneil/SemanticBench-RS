@@ -1,0 +1,231 @@
+{
+  "dataset_id": "incremental-indexing-v1",
+  "base_source_fingerprint": "sha256:83d6f000f393fad00122e18a742157a9ec165dc6f71213cd366e7bdcf80d6a0c",
+  "notes": "Apply mutations to a temporary copy of source/. Never modify the committed baseline. The percentage scenarios use the deterministic 100-document generated collection from generate_100.py and the chapter-14 harness.",
+  "scenarios": [
+    {
+      "id": "S0",
+      "description": "No changes",
+      "mutations": [],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 20,
+        "unchanged": 20,
+        "added": 0,
+        "modified": 0,
+        "deleted": 0,
+        "renamed": 0,
+        "incompatible": 0
+      },
+      "expected_identities": {}
+    },
+    {
+      "id": "S1",
+      "description": "One document added",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "operations/incremental-added.md",
+          "content": "# Incremental Added Procedure\n\n## Added section\n\nThis document was added for the incremental fixture and uses identifier NEW-1401.\n"
+        }
+      ],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 21,
+        "unchanged": 20,
+        "added": 1,
+        "modified": 0,
+        "deleted": 0,
+        "renamed": 0,
+        "incompatible": 0
+      },
+      "expected_identities": {
+        "added": {
+          "document_id": "doc-operations-incremental-added-md-99ca5bcdf9798e76",
+          "source_sha256": "sha256:a89a2c7458f76d584ea3c0513d30a6c4da0a531eb156e3ea13dafeefb48751d9"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "description": "One document modified",
+      "mutations": [
+        {
+          "op": "modify",
+          "path": "operations/receiving.md",
+          "content": "# Receiving\n\n## Reversing a posted receipt\n\nUse RCV-204 to reverse a posted receipt. Inspect the original receipt before approval. Reversing restores stock and creates a credit note.\n\n## Receiving inspection\n\nCheck quantity and condition before accepting material. Quarantine any lot with damaged packaging and open a receiving exception.\n\n## Procedure\n\nRecord the receipt, the inspection result and the storage location in the receiving log.\n\n\n## Incremental revision\n\nThis paragraph was appended for the S2 modification. Use RCV-204 when checking the receipt.\n"
+        }
+      ],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 20,
+        "unchanged": 19,
+        "added": 0,
+        "modified": 1,
+        "deleted": 0,
+        "renamed": 0,
+        "incompatible": 0
+      },
+      "expected_identities": {
+        "modified": {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "source_sha256": "sha256:f428f9c847455fe7fe4a27de3ecf0da35516bec6be1bcb5dfc4676bf3bcd825d"
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "description": "One document deleted",
+      "mutations": [
+        {
+          "op": "delete",
+          "path": "quality/calibration-copy.md"
+        }
+      ],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 19,
+        "unchanged": 19,
+        "added": 0,
+        "modified": 0,
+        "deleted": 1,
+        "renamed": 0,
+        "incompatible": 0
+      },
+      "expected_identities": {
+        "deleted": {
+          "document_id": "doc-quality-calibration-copy-md-0bc1a02049f00288",
+          "source_sha256": "sha256:55f53932d6d7f27eb1c538e900e39ef97e98e7fb3c1ecb869cd2a8382f4d5a4e"
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "description": "One document renamed",
+      "mutations": [
+        {
+          "op": "rename",
+          "from": "maintenance/pump-inspection.md",
+          "to": "maintenance/pump-inspection-procedure.md"
+        }
+      ],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 20,
+        "unchanged": 19,
+        "added": 0,
+        "modified": 0,
+        "deleted": 0,
+        "renamed": 1,
+        "incompatible": 0
+      },
+      "expected_identities": {
+        "renamed": {
+          "old_document_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93",
+          "new_document_id": "doc-maintenance-pump-inspection-procedure-md-cf3ff9169050d01f",
+          "source_sha256": "sha256:8716d0d22f5617a9579c5439348a1a76671ce663b38aa266d77dfb4ff629febf"
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "description": "Mixed additions, modifications, deletions and rename",
+      "mutations": [
+        {
+          "op": "modify",
+          "path": "operations/receiving.md",
+          "content": "# Receiving\n\n## Reversing a posted receipt\n\nUse RCV-204 to reverse a posted receipt. Inspect the original receipt before approval. Reversing restores stock and creates a credit note.\n\n## Receiving inspection\n\nCheck quantity and condition before accepting material. Quarantine any lot with damaged packaging and open a receiving exception.\n\n## Procedure\n\nRecord the receipt, the inspection result and the storage location in the receiving log.\n\n\n## Incremental revision\n\nThis paragraph was appended for the S2 modification. Use RCV-204 when checking the receipt.\n"
+        },
+        {
+          "op": "add",
+          "path": "operations/incremental-added.md",
+          "content": "# Incremental Added Procedure\n\n## Added section\n\nThis document was added for the incremental fixture and uses identifier NEW-1401.\n"
+        },
+        {
+          "op": "delete",
+          "path": "quality/calibration-copy.md"
+        },
+        {
+          "op": "rename",
+          "from": "maintenance/pump-inspection.md",
+          "to": "maintenance/pump-inspection-procedure.md"
+        }
+      ],
+      "expected_classification": {
+        "previous_documents": 20,
+        "current_documents": 20,
+        "unchanged": 17,
+        "added": 1,
+        "modified": 1,
+        "deleted": 1,
+        "renamed": 1,
+        "incompatible": 0
+      },
+      "expected_identities": {
+        "added": {
+          "document_id": "doc-operations-incremental-added-md-99ca5bcdf9798e76",
+          "source_sha256": "sha256:a89a2c7458f76d584ea3c0513d30a6c4da0a531eb156e3ea13dafeefb48751d9"
+        },
+        "modified": {
+          "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+          "source_sha256": "sha256:f428f9c847455fe7fe4a27de3ecf0da35516bec6be1bcb5dfc4676bf3bcd825d"
+        },
+        "deleted": {
+          "document_id": "doc-quality-calibration-copy-md-0bc1a02049f00288"
+        },
+        "renamed": {
+          "old_document_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93",
+          "new_document_id": "doc-maintenance-pump-inspection-procedure-md-cf3ff9169050d01f"
+        }
+      }
+    }
+  ],
+  "non_source_scenarios": [
+    {
+      "id": "S12",
+      "description": "Incompatible processing configuration (chunking, tail balancing or semantic/BM25 context change) must force a complete rebuild. Test metadata compatibility separately from an actual model change."
+    },
+    {
+      "id": "S13",
+      "description": "Corrupt or incomplete previous schema-3 index must not supply reusable embeddings; the incremental request must fall back to a complete index."
+    }
+  ],
+  "percentage_scenarios": [
+    {
+      "id": "S6",
+      "target_change_fraction": 0.01,
+      "collection": "generated-100",
+      "expected_modified": 1
+    },
+    {
+      "id": "S7",
+      "target_change_fraction": 0.05,
+      "collection": "generated-100",
+      "expected_modified": 5
+    },
+    {
+      "id": "S8",
+      "target_change_fraction": 0.1,
+      "collection": "generated-100",
+      "expected_modified": 10
+    },
+    {
+      "id": "S9",
+      "target_change_fraction": 0.25,
+      "collection": "generated-100",
+      "expected_modified": 25
+    },
+    {
+      "id": "S10",
+      "target_change_fraction": 0.5,
+      "collection": "generated-100",
+      "expected_modified": 50
+    },
+    {
+      "id": "S11",
+      "target_change_fraction": 1.0,
+      "collection": "generated-100",
+      "expected_modified": 100
+    }
+  ]
+}

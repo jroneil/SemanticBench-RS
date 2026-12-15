@@ -931,6 +931,22 @@ export default function SearchWorkspace() {
                     "Index identity": shortIndexId(
                       info.index_lifecycle.index_id,
                     ),
+                    "Index schema": info.index_lifecycle.schema_version
+                      ? `v${info.index_lifecycle.schema_version}`
+                      : "not recorded",
+                    ...(info.last_index_operation
+                      ? {
+                          "Last index operation": `${info.last_index_operation.mode === "incremental" ? "incremental update" : "complete rebuild"} · ${info.last_index_operation.duration_ms.toFixed(1)} ms`,
+                          "Last document changes":
+                            info.last_index_operation.document_changes
+                              ? `${info.last_index_operation.document_changes.unchanged} unchanged · ${info.last_index_operation.document_changes.added} added · ${info.last_index_operation.document_changes.modified} modified · ${info.last_index_operation.document_changes.deleted} deleted · ${info.last_index_operation.document_changes.renamed} renamed`
+                              : "not applicable (complete rebuild)",
+                          "Last embedding reuse": `${info.last_index_operation.embeddings.reused} reused / ${info.last_index_operation.embeddings.total} (${info.last_index_operation.embeddings.reuse_percentage.toFixed(1)}%) · ${info.last_index_operation.embeddings.generated} generated`,
+                          "Last fallback": info.last_index_operation.fallback_reason
+                            ? info.last_index_operation.fallback_reason
+                            : "none",
+                        }
+                      : {}),
                     "Active chunking": `${info.chunking.strategy} · ${info.chunking.max_tokens} tokens · overlap ${info.chunking.overlap}`,
                     "Tail balancing": info.tail_balancing.enabled
                       ? `enabled · minimum tail ${info.tail_balancing.minimum_tail_tokens} tokens`
@@ -951,6 +967,13 @@ export default function SearchWorkspace() {
                     </div>
                   ))}
                 </dl>
+                {info.last_index_operation && (
+                  <p className="collection-note">
+                    Last index operation describes the persisted build that
+                    produced the active index; Index startup mode describes the
+                    current process.
+                  </p>
+                )}
               </>
             ) : (
               <div className="error">Backend information unavailable.</div>

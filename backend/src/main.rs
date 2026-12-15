@@ -2,9 +2,9 @@ use semanticbench::{
     api::{router, AppState, StartupTimes},
     chunking::DirectoryPassageConfig,
     directory_index::{
-        initialize_directory_configured_with_progress, inspect_cache, remove_cache_entry,
-        DirectoryIndexMode, DirectoryIndexSettings, IndexCompatibility, IndexInspection,
-        IndexLifecycle,
+        initialize_directory_configured_with_progress, inspect_cache, load_planning_previous,
+        plan_incremental_update, remove_cache_entry, DirectoryIndexMode, DirectoryIndexSettings,
+        IndexCompatibility, IndexInspection, IndexLifecycle,
     },
     progress::StartupProgress,
     source::{self, DirectoryLoad, SourceConfig},
@@ -19,13 +19,14 @@ const USAGE: &str = "\
 Usage:
   semanticbench [serve]
   semanticbench index inspect [INDEX_ID]
+  semanticbench index plan
   semanticbench index rebuild
   semanticbench index remove <INDEX_ID>
   semanticbench --help
 
 Directory index settings:
   DIRECTORY_INDEX_DIR   cache directory (default: backend/indexes/directory)
-  DIRECTORY_INDEX_MODE  auto (default), rebuild or cache-only
+  DIRECTORY_INDEX_MODE  auto (default), rebuild, incremental or cache-only
 ";
 
 #[tokio::main]
@@ -156,6 +157,12 @@ fn index_command(args: &[String]) -> Result<()> {
             }
             inspect_command(args.get(1).map(String::as_str))
         }
+        Some("plan") => {
+            if args.len() != 1 {
+                return Err("usage: semanticbench index plan".into());
+            }
+            plan_command()
+        }
         Some("rebuild") => {
             if args.len() != 1 {
                 return Err("usage: semanticbench index rebuild".into());
@@ -175,8 +182,51 @@ fn index_command(args: &[String]) -> Result<()> {
             print!("{USAGE}");
             Ok(())
         }
-        _ => Err(format!("usage: semanticbench index inspect|rebuild|remove\n\n{USAGE}").into()),
+        _ => {
+            Err(format!("usage: semanticbench index inspect|plan|rebuild|remove\n\n{USAGE}").into())
+        }
     }
+}
+
+fn plan_command() -> Result<()> {
+    let source = SourceConfig::from_env()?;
+    let SourceConfig::Directory {
+        document_root,
+        dataset_name,
+        exclude,
+        chunking,
+        tail_balancing,
+        context_enrichment,
+    } = source
+    else {
+        return Err("index plan requires DOCUMENT_SOURCE=directory".into());
+    };
+    let settings = DirectoryIndexSettings::from_env()?;
+    let loaded = source::load_directory(&document_root, dataset_name.as_deref(), &exclude)?;
+    let expected = IndexCompatibility::directory_configured(
+        &loaded,
+        &DirectoryPassageConfig {
+            chunking,
+            tail_balancing,
+            context_enrichment,
+        },
+    );
+    let Some(previous) = load_planning_previous(&settings, &expected, &loaded.corpus) else {
+        let plan = semanticbench::incremental::IncrementalPlan::fallback(
+            None,
+            None,
+            loaded.fingerprint.clone(),
+            "no reusable previous index was found",
+            0,
+            loaded.corpus.documents.len(),
+            0,
+        );
+        println!("{}", serde_json::to_string_pretty(&plan)?);
+        return Ok(());
+    };
+    let plan = plan_incremental_update(&loaded.corpus, &previous, &expected)?;
+    println!("{}", serde_json::to_string_pretty(&plan)?);
+    Ok(())
 }
 
 fn inspect_command(filter: Option<&str>) -> Result<()> {
@@ -305,6 +355,13 @@ fn print_lifecycle(lifecycle: &IndexLifecycle) {
             .map(format_bytes)
             .unwrap_or_else(|| "unknown".to_owned())
     );
+    println!(
+        "index schema: {}",
+        lifecycle
+            .schema_version
+            .map(|version| format!("v{version}"))
+            .unwrap_or_else(|| "synthetic".to_owned())
+    );
 }
 
 fn print_inspection(report: &IndexInspection) {
@@ -374,6 +431,41 @@ fn print_inspection(report: &IndexInspection) {
             ))
             .unwrap_or_else(|| "unavailable".to_owned())
     );
+    println!(
+        "  Schema version: {}",
+        report
+            .schema_version
+            .map(|version| version.to_string())
+            .unwrap_or_else(|| "unavailable".to_owned())
+    );
+    println!(
+        "  Document catalog: {}",
+        if report.has_document_catalog {
+            "present"
+        } else {
+            "absent (legacy schema)"
+        }
+    );
+    if let Some(version) = &report.document_preparation_version {
+        println!("  Document preparation: {version}");
+    }
+    if let Some(operation) = &report.build_operation {
+        println!(
+            "  Last operation: {} · documents {} · {} passages reused / {} generated · {} embeddings reused ({:.1}%)",
+            match operation.mode {
+                semanticbench::incremental::IndexOperationMode::Full => "full",
+                semanticbench::incremental::IndexOperationMode::Incremental => "incremental",
+            },
+            operation.documents,
+            operation.passages.reused,
+            operation.passages.generated,
+            operation.embeddings.reused,
+            operation.embeddings.reuse_percentage
+        );
+        if let Some(reason) = &operation.fallback_reason {
+            println!("  Last fallback reason: {reason}");
+        }
+    }
     println!(
         "  Passage transform version: {}",
         report

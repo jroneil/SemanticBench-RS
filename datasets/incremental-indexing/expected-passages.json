@@ -1,0 +1,903 @@
+{
+  "configuration": {
+    "strategy": "heading",
+    "max_tokens": 128,
+    "overlap": 0
+  },
+  "tail_balancing": {
+    "enabled": false,
+    "minimum_tail_tokens": 32
+  },
+  "context_enrichment": {
+    "semantic": {
+      "policy": "none",
+      "max_tokens": 48
+    },
+    "bm25": {
+      "policy": "none",
+      "max_tokens": 48
+    }
+  },
+  "source_fingerprint": "sha256:83d6f000f393fad00122e18a742157a9ec165dc6f71213cd366e7bdcf80d6a0c",
+  "documents": [
+    {
+      "document_id": "doc-configuration-routing-md-7916aa3087894957",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-configuration-routing-md-7916aa3087894957:0",
+          "ordinal": 0,
+          "section_heading": "Operation sequence",
+          "heading_path": [
+            "Routing",
+            "Operation sequence"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-configuration-routing-md-7916aa3087894957:1",
+          "ordinal": 1,
+          "section_heading": "Alternate work center",
+          "heading_path": [
+            "Routing",
+            "Alternate work center"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-configuration-routing-md-7916aa3087894957:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Routing",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 17
+        }
+      ]
+    },
+    {
+      "document_id": "doc-configuration-work-centers-md-c8507327e2348a73",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-configuration-work-centers-md-c8507327e2348a73:0",
+          "ordinal": 0,
+          "section_heading": "Routing steps",
+          "heading_path": [
+            "Work Centers",
+            "Routing steps"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-configuration-work-centers-md-c8507327e2348a73:1",
+          "ordinal": 1,
+          "section_heading": "Capacity",
+          "heading_path": [
+            "Work Centers",
+            "Capacity"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 18
+        },
+        {
+          "passage_id": "doc-configuration-work-centers-md-c8507327e2348a73:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Work Centers",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 18
+        }
+      ]
+    },
+    {
+      "document_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93",
+      "passage_count": 4,
+      "passages": [
+        {
+          "passage_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93:0",
+          "ordinal": 0,
+          "section_heading": "Vibration check",
+          "heading_path": [
+            "Pump Inspection",
+            "Vibration check"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93:1",
+          "ordinal": 1,
+          "section_heading": "Bearing temperature",
+          "heading_path": [
+            "Pump Inspection",
+            "Vibration check",
+            "Bearing temperature"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 28
+        },
+        {
+          "passage_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93:2",
+          "ordinal": 2,
+          "section_heading": "Seal leak",
+          "heading_path": [
+            "Pump Inspection",
+            "Seal leak"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93:3",
+          "ordinal": 3,
+          "section_heading": "Short tail",
+          "heading_path": [
+            "Pump Inspection",
+            "Short tail"
+          ],
+          "line_start": 15,
+          "line_end": 17,
+          "token_count": 12
+        }
+      ]
+    },
+    {
+      "document_id": "doc-maintenance-thermal-calibration-md-483b495430a2daf4",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-maintenance-thermal-calibration-md-483b495430a2daf4:0",
+          "ordinal": 0,
+          "section_heading": "Sensor placement",
+          "heading_path": [
+            "Thermal Calibration",
+            "Sensor placement"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-maintenance-thermal-calibration-md-483b495430a2daf4:1",
+          "ordinal": 1,
+          "section_heading": "Drift check",
+          "heading_path": [
+            "Thermal Calibration",
+            "Drift check"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 22
+        },
+        {
+          "passage_id": "doc-maintenance-thermal-calibration-md-483b495430a2daf4:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Thermal Calibration",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 17
+        }
+      ]
+    },
+    {
+      "document_id": "doc-maintenance-valve-service-md-4edf1cc65edc04ba",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-maintenance-valve-service-md-4edf1cc65edc04ba:0",
+          "ordinal": 0,
+          "section_heading": "Isolation",
+          "heading_path": [
+            "Valve Service",
+            "Isolation"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 16
+        },
+        {
+          "passage_id": "doc-maintenance-valve-service-md-4edf1cc65edc04ba:1",
+          "ordinal": 1,
+          "section_heading": "Torque table",
+          "heading_path": [
+            "Valve Service",
+            "Torque table"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-maintenance-valve-service-md-4edf1cc65edc04ba:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Valve Service",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 18
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68:0",
+          "ordinal": 0,
+          "section_heading": "Nightly backup",
+          "heading_path": [
+            "Backup and Restore",
+            "Nightly backup"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 22
+        },
+        {
+          "passage_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68:1",
+          "ordinal": 1,
+          "section_heading": "Restore drill",
+          "heading_path": [
+            "Backup and Restore",
+            "Restore drill"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Backup and Restore",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 18
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-cycle-counts-md-1c65216288c0a184",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-cycle-counts-md-1c65216288c0a184:0",
+          "ordinal": 0,
+          "section_heading": "Count schedule",
+          "heading_path": [
+            "Cycle Counts",
+            "Count schedule"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-operations-cycle-counts-md-1c65216288c0a184:1",
+          "ordinal": 1,
+          "section_heading": "Variance review",
+          "heading_path": [
+            "Cycle Counts",
+            "Variance review"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-operations-cycle-counts-md-1c65216288c0a184:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Cycle Counts",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 16
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-lot-traceability-md-e7c9cbbe63029bd2",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-lot-traceability-md-e7c9cbbe63029bd2:0",
+          "ordinal": 0,
+          "section_heading": "Lot genealogy",
+          "heading_path": [
+            "Lot Traceability",
+            "Lot genealogy"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 27
+        },
+        {
+          "passage_id": "doc-operations-lot-traceability-md-e7c9cbbe63029bd2:1",
+          "ordinal": 1,
+          "section_heading": "Recall scope",
+          "heading_path": [
+            "Lot Traceability",
+            "Recall scope"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 25
+        },
+        {
+          "passage_id": "doc-operations-lot-traceability-md-e7c9cbbe63029bd2:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Lot Traceability",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 20
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-receiving-md-6d5395e6a3d39b21:0",
+          "ordinal": 0,
+          "section_heading": "Reversing a posted receipt",
+          "heading_path": [
+            "Receiving",
+            "Reversing a posted receipt"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 38
+        },
+        {
+          "passage_id": "doc-operations-receiving-md-6d5395e6a3d39b21:1",
+          "ordinal": 1,
+          "section_heading": "Receiving inspection",
+          "heading_path": [
+            "Receiving",
+            "Receiving inspection"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-operations-receiving-md-6d5395e6a3d39b21:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Receiving",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 19
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db:0",
+          "ordinal": 0,
+          "section_heading": "Return authorization",
+          "heading_path": [
+            "Returns and Credits",
+            "Return authorization"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 27
+        },
+        {
+          "passage_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db:1",
+          "ordinal": 1,
+          "section_heading": "Credit note",
+          "heading_path": [
+            "Returns and Credits",
+            "Credit note"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 20
+        },
+        {
+          "passage_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Returns and Credits",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 20
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-shipping-md-e9c595d8367bc08d",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-operations-shipping-md-e9c595d8367bc08d:0",
+          "ordinal": 0,
+          "section_heading": "Carrier selection",
+          "heading_path": [
+            "Shipping",
+            "Carrier selection"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-operations-shipping-md-e9c595d8367bc08d:1",
+          "ordinal": 1,
+          "section_heading": "Dispatch check",
+          "heading_path": [
+            "Shipping",
+            "Dispatch check"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 18
+        },
+        {
+          "passage_id": "doc-operations-shipping-md-e9c595d8367bc08d:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Shipping",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 19
+        }
+      ]
+    },
+    {
+      "document_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4",
+      "passage_count": 4,
+      "passages": [
+        {
+          "passage_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4:0",
+          "ordinal": 0,
+          "section_heading": "Cycle count procedure",
+          "heading_path": [
+            "Stock Counts",
+            "Cycle count procedure"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4:1",
+          "ordinal": 1,
+          "section_heading": "Approved variance",
+          "heading_path": [
+            "Stock Counts",
+            "Cycle count procedure",
+            "Approved variance"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 20
+        },
+        {
+          "passage_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4:2",
+          "ordinal": 2,
+          "section_heading": "Audit finding",
+          "heading_path": [
+            "Stock Counts",
+            "Audit finding"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 22
+        },
+        {
+          "passage_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4:3",
+          "ordinal": 3,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Stock Counts",
+            "Procedure"
+          ],
+          "line_start": 15,
+          "line_end": 17,
+          "token_count": 17
+        }
+      ]
+    },
+    {
+      "document_id": "doc-quality-audit-findings-md-70aea938750b8492",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-quality-audit-findings-md-70aea938750b8492:0",
+          "ordinal": 0,
+          "section_heading": "Open findings",
+          "heading_path": [
+            "Audit Findings",
+            "Open findings"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-quality-audit-findings-md-70aea938750b8492:1",
+          "ordinal": 1,
+          "section_heading": "Corrective action",
+          "heading_path": [
+            "Audit Findings",
+            "Corrective action"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-quality-audit-findings-md-70aea938750b8492:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Audit Findings",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 17
+        }
+      ]
+    },
+    {
+      "document_id": "doc-quality-calibration-copy-md-0bc1a02049f00288",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-quality-calibration-copy-md-0bc1a02049f00288:0",
+          "ordinal": 0,
+          "section_heading": "Instrument check",
+          "heading_path": [
+            "Calibration",
+            "Instrument check"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-quality-calibration-copy-md-0bc1a02049f00288:1",
+          "ordinal": 1,
+          "section_heading": "Reference weight",
+          "heading_path": [
+            "Calibration",
+            "Reference weight"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 28
+        },
+        {
+          "passage_id": "doc-quality-calibration-copy-md-0bc1a02049f00288:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Calibration",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 20
+        }
+      ]
+    },
+    {
+      "document_id": "doc-quality-calibration-md-c8ce9753f7fed898",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-quality-calibration-md-c8ce9753f7fed898:0",
+          "ordinal": 0,
+          "section_heading": "Instrument check",
+          "heading_path": [
+            "Calibration",
+            "Instrument check"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-quality-calibration-md-c8ce9753f7fed898:1",
+          "ordinal": 1,
+          "section_heading": "Reference weight",
+          "heading_path": [
+            "Calibration",
+            "Reference weight"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 28
+        },
+        {
+          "passage_id": "doc-quality-calibration-md-c8ce9753f7fed898:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Calibration",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 20
+        }
+      ]
+    },
+    {
+      "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+      "passage_count": 4,
+      "passages": [
+        {
+          "passage_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee:0",
+          "ordinal": 0,
+          "section_heading": "Failure handling",
+          "heading_path": [
+            "Inspection Failures",
+            "Failure handling"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 30
+        },
+        {
+          "passage_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee:1",
+          "ordinal": 1,
+          "section_heading": "Quarantine",
+          "heading_path": [
+            "Inspection Failures",
+            "Failure handling",
+            "Quarantine"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 26
+        },
+        {
+          "passage_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee:2",
+          "ordinal": 2,
+          "section_heading": "Disposition options",
+          "heading_path": [
+            "Inspection Failures",
+            "Disposition options"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 21
+        },
+        {
+          "passage_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee:3",
+          "ordinal": 3,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Inspection Failures",
+            "Procedure"
+          ],
+          "line_start": 15,
+          "line_end": 17,
+          "token_count": 21
+        }
+      ]
+    },
+    {
+      "document_id": "doc-quality-supplier-references-md-9d43b2e156ff061b",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-quality-supplier-references-md-9d43b2e156ff061b:0",
+          "ordinal": 0,
+          "section_heading": "Rejected material",
+          "heading_path": [
+            "Supplier References",
+            "Rejected material"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 29
+        },
+        {
+          "passage_id": "doc-quality-supplier-references-md-9d43b2e156ff061b:1",
+          "ordinal": 1,
+          "section_heading": "Supplier review",
+          "heading_path": [
+            "Supplier References",
+            "Supplier review"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 23
+        },
+        {
+          "passage_id": "doc-quality-supplier-references-md-9d43b2e156ff061b:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Supplier References",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 19
+        }
+      ]
+    },
+    {
+      "document_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d:0",
+          "ordinal": 0,
+          "section_heading": "Stock variance",
+          "heading_path": [
+            "Dashboard Metrics",
+            "Stock variance"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d:1",
+          "ordinal": 1,
+          "section_heading": "Inspection rate",
+          "heading_path": [
+            "Dashboard Metrics",
+            "Inspection rate"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 23
+        },
+        {
+          "passage_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Dashboard Metrics",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 20
+        }
+      ]
+    },
+    {
+      "document_id": "doc-security-authorization-md-689d16403cd9a628",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-security-authorization-md-689d16403cd9a628:0",
+          "ordinal": 0,
+          "section_heading": "Roles",
+          "heading_path": [
+            "Authorization",
+            "Roles"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 24
+        },
+        {
+          "passage_id": "doc-security-authorization-md-689d16403cd9a628:1",
+          "ordinal": 1,
+          "section_heading": "Approval limits",
+          "heading_path": [
+            "Authorization",
+            "Approval limits"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 22
+        },
+        {
+          "passage_id": "doc-security-authorization-md-689d16403cd9a628:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Authorization",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 15
+        }
+      ]
+    },
+    {
+      "document_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da",
+      "passage_count": 3,
+      "passages": [
+        {
+          "passage_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da:0",
+          "ordinal": 0,
+          "section_heading": "Barcode failures",
+          "heading_path": [
+            "Labels and Scanners",
+            "Barcode failures"
+          ],
+          "line_start": 3,
+          "line_end": 5,
+          "token_count": 37
+        },
+        {
+          "passage_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da:1",
+          "ordinal": 1,
+          "section_heading": "Printer settings",
+          "heading_path": [
+            "Labels and Scanners",
+            "Printer settings"
+          ],
+          "line_start": 7,
+          "line_end": 9,
+          "token_count": 20
+        },
+        {
+          "passage_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da:2",
+          "ordinal": 2,
+          "section_heading": "Procedure",
+          "heading_path": [
+            "Labels and Scanners",
+            "Procedure"
+          ],
+          "line_start": 11,
+          "line_end": 13,
+          "token_count": 17
+        }
+      ]
+    }
+  ]
+}

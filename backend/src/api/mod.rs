@@ -10,6 +10,7 @@ use crate::{
         IndexValidationStatus,
     },
     hybrid,
+    incremental::IndexOperation,
     search::{self, ChunkConfig, Corpus},
     source, Embedder, Result, MODEL, REVISION,
 };
@@ -52,6 +53,7 @@ struct Inner {
     context_enrichment: ContextEnrichmentConfig,
     context_budget_policy: &'static str,
     index_lifecycle: IndexLifecycle,
+    last_index_operation: Option<IndexOperation>,
 }
 #[derive(Debug, Serialize)]
 pub struct StartupTimes {
@@ -125,6 +127,7 @@ impl AppState {
                     context_enrichment: ContextEnrichmentConfig::default(),
                     context_budget_policy: CONTEXT_BUDGET_POLICY,
                     index_lifecycle,
+                    last_index_operation: None,
                 }),
             },
             StartupTimes {
@@ -196,6 +199,7 @@ impl AppState {
             build_timestamp_unix_ms: None,
             initialization_ms: indexes_ms,
             disk_footprint_bytes: None,
+            schema_version: Some(crate::directory_index::DIRECTORY_INDEX_SCHEMA_VERSION),
         };
         Ok((
             Self {
@@ -214,6 +218,7 @@ impl AppState {
                     context_enrichment: config.context_enrichment,
                     context_budget_policy: CONTEXT_BUDGET_POLICY,
                     index_lifecycle,
+                    last_index_operation: None,
                 }),
             },
             StartupTimes {
@@ -247,6 +252,7 @@ impl AppState {
             tail_balancing,
             context_enrichment,
             lifecycle,
+            last_operation,
             ..
         } = initialization;
         validate_aligned(&semantic, &bm25)?;
@@ -267,6 +273,7 @@ impl AppState {
                 context_enrichment,
                 context_budget_policy: CONTEXT_BUDGET_POLICY,
                 index_lifecycle: lifecycle,
+                last_index_operation: last_operation,
             }),
         })
     }
@@ -293,6 +300,10 @@ impl AppState {
 
     pub fn index_lifecycle(&self) -> &IndexLifecycle {
         &self.inner.index_lifecycle
+    }
+
+    pub fn last_index_operation(&self) -> Option<&IndexOperation> {
+        self.inner.last_index_operation.as_ref()
     }
 
     pub fn chunking(&self) -> (ChunkingStrategy, usize, usize) {
@@ -662,6 +673,7 @@ async fn info(State(s): State<AppState>) -> Json<serde_json::Value> {
         "index_ready": true,
         "index_build_ms": x.index_build_ms,
         "index_lifecycle": x.index_lifecycle,
+        "last_index_operation": x.last_index_operation,
         "chunking": {
             "strategy": x.chunking_strategy,
             "max_tokens": x.semantic.chunking.max_tokens,

@@ -275,6 +275,10 @@ pub struct DiscoveryStats {
 
 #[derive(Debug)]
 pub struct DirectoryLoad {
+    /// Canonical source root. It is used only for internal snapshot
+    /// revalidation and is never included in the source fingerprint or API
+    /// response.
+    pub root: PathBuf,
     pub corpus: Corpus,
     pub fingerprint: String,
     pub stats: DiscoveryStats,
@@ -515,6 +519,7 @@ pub fn load_directory_with_progress(
     }
     timings.total_ms = total_start.elapsed().as_secs_f64() * 1000.0;
     Ok(DirectoryLoad {
+        root,
         corpus,
         fingerprint,
         stats,
@@ -523,6 +528,30 @@ pub fn load_directory_with_progress(
         inclusion,
         timings,
     })
+}
+
+/// Re-read the live source and establish that it still has the same source
+/// identity as the loaded snapshot. This is used immediately before index
+/// publication. It intentionally reads the complete included source again;
+/// no filesystem watcher or repository directory lock is assumed.
+pub fn validate_source_snapshot(loaded: &DirectoryLoad) -> Result<()> {
+    let current = load_directory(
+        &loaded.root,
+        Some(&loaded.corpus.dataset_id),
+        &loaded.inclusion.exclusion_patterns,
+    )?;
+    if current.fingerprint != loaded.fingerprint
+        || current.source_bytes != loaded.source_bytes
+        || current.corpus.documents.len() != loaded.corpus.documents.len()
+        || current.inclusion != loaded.inclusion
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "source changed during directory index processing; refusing to publish a stale candidate",
+        )
+        .into());
+    }
+    Ok(())
 }
 
 fn discover(

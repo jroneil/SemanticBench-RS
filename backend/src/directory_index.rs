@@ -16,6 +16,10 @@ use crate::{
         ChannelContextConfig, ContextEnrichmentConfig, ContextPolicy, CONTEXT_BUDGET_POLICY,
     },
     hybrid,
+    incremental::{
+        plan_document_changes, DocumentCatalog, DocumentChangeAction, IncrementalPlan,
+        IndexOperation,
+    },
     progress::StartupProgress,
     search::{self, ChunkConfig, Corpus, Passage, PassageMetadata},
     source::{self, DirectoryLoad, SourceInclusion},
@@ -32,14 +36,16 @@ use std::{
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
-pub const DIRECTORY_INDEX_SCHEMA_VERSION: u32 = 2;
+pub const DIRECTORY_INDEX_SCHEMA_VERSION: u32 = 3;
+pub const LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION: u32 = 2;
 pub const DIRECTORY_SEMANTIC_FORMAT_VERSION: u32 = 2;
 pub const EMBEDDING_FILE_FORMAT_VERSION: u32 = 1;
-pub const INDEX_FILE_NAMES: [&str; 4] = [
+pub const INDEX_FILE_NAMES: [&str; 5] = [
     "documents.json",
     "passages.json",
     "bm25.json",
     "embeddings.bin",
+    "document_catalog.json",
 ];
 pub const CURRENT_FILE: &str = "current.json";
 pub const MANIFEST_FILE: &str = "manifest.json";
@@ -53,6 +59,7 @@ const DOCUMENTS_FILE: &str = "documents.json";
 const PASSAGES_FILE: &str = "passages.json";
 const BM25_FILE: &str = "bm25.json";
 const EMBEDDINGS_FILE: &str = "embeddings.bin";
+const DOCUMENT_CATALOG_FILE: &str = "document_catalog.json";
 const EMBEDDINGS_MAGIC: [u8; 8] = *b"SBRDEMB1";
 const EMBEDDING_DIMENSIONS: usize = 384;
 const EMBEDDING_POOLING: &str = "mean";
@@ -69,6 +76,7 @@ pub enum DirectoryIndexMode {
     #[default]
     Auto,
     Rebuild,
+    Incremental,
     CacheOnly,
 }
 
@@ -107,6 +115,7 @@ pub struct IndexLifecycle {
     pub build_timestamp_unix_ms: Option<u64>,
     pub initialization_ms: f64,
     pub disk_footprint_bytes: Option<u64>,
+    pub schema_version: Option<u32>,
 }
 
 impl fmt::Display for IndexInitializationMode {
@@ -150,6 +159,7 @@ impl IndexLifecycle {
             build_timestamp_unix_ms: None,
             initialization_ms,
             disk_footprint_bytes,
+            schema_version: Some(1),
         }
     }
 }
@@ -157,13 +167,19 @@ impl IndexLifecycle {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct DirectoryInitializationTimings {
     pub cache_lookup_ms: f64,
+    pub previous_index_load_ms: f64,
+    pub change_planning_ms: f64,
     pub cache_load: Option<CacheLoadTimings>,
     pub model_load_ms: f64,
     pub passage_generation_ms: f64,
     pub embedding_generation_ms: f64,
+    pub embedding_reuse_ms: f64,
     pub semantic_index_assembly_ms: f64,
     pub bm25_index_construction_ms: f64,
     pub hybrid_construction_ms: f64,
+    pub serialization_ms: f64,
+    pub candidate_validation_ms: f64,
+    pub publication_ms: f64,
     pub persistence_ms: f64,
     pub total_ms: f64,
 }
@@ -178,6 +194,7 @@ pub struct DirectoryInitialization {
     pub context_enrichment: ContextEnrichmentConfig,
     pub context_budget_policy: String,
     pub lifecycle: IndexLifecycle,
+    pub last_operation: Option<IndexOperation>,
     pub timings: DirectoryInitializationTimings,
     pub diagnostics: Vec<String>,
 }
@@ -189,8 +206,12 @@ impl FromStr for DirectoryIndexMode {
         match value.trim().to_ascii_lowercase().as_str() {
             "auto" => Ok(Self::Auto),
             "rebuild" => Ok(Self::Rebuild),
+            "incremental" => Ok(Self::Incremental),
             "cache-only" => Ok(Self::CacheOnly),
-            _ => Err("DIRECTORY_INDEX_MODE must be 'auto', 'rebuild' or 'cache-only'".to_owned()),
+            _ => Err(
+                "DIRECTORY_INDEX_MODE must be 'auto', 'rebuild', 'incremental' or 'cache-only'"
+                    .to_owned(),
+            ),
         }
     }
 }
@@ -367,6 +388,8 @@ pub struct BundleFiles {
     pub passages: FileRecord,
     pub bm25: FileRecord,
     pub embeddings: FileRecord,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_catalog: Option<FileRecord>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -378,6 +401,8 @@ pub struct DirectoryIndexManifest {
     pub compatibility: IndexCompatibility,
     pub counts: IndexCounts,
     pub files: BundleFiles,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub build_operation: Option<IndexOperation>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -402,6 +427,7 @@ pub struct LoadedDirectoryIndex {
     pub semantic: search::Index,
     pub bm25: bm25::Index,
     pub manifest: DirectoryIndexManifest,
+    pub document_catalog: Option<DocumentCatalog>,
     pub generation: String,
     pub disk_footprint_bytes: u64,
     pub timings: CacheLoadTimings,
@@ -998,14 +1024,30 @@ fn load_generation(
         }
     }
     let manifest: DirectoryIndexManifest = serde_json::from_slice(&manifest_bytes)?;
-    if manifest.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
-        || manifest.compatibility.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
+    if !matches!(
+        manifest.schema_version,
+        LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION | DIRECTORY_INDEX_SCHEMA_VERSION
+    ) || manifest.compatibility.schema_version != manifest.schema_version
         || manifest.compatibility.semantic_format_version != DIRECTORY_SEMANTIC_FORMAT_VERSION
         || manifest.compatibility.source.mode != SOURCE_MODE
         || manifest.index_id != index_id(&manifest.compatibility)
     {
         return Err(invalid(
             "index manifest identity or format version is invalid",
+        ));
+    }
+    if manifest.schema_version == LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION
+        && (manifest.files.document_catalog.is_some() || manifest.build_operation.is_some())
+    {
+        return Err(invalid(
+            "legacy schema-2 manifest contains schema-3 metadata",
+        ));
+    }
+    if manifest.schema_version == DIRECTORY_INDEX_SCHEMA_VERSION
+        && (manifest.files.document_catalog.is_none() || manifest.build_operation.is_none())
+    {
+        return Err(invalid(
+            "schema-3 manifest is missing its document catalog or build operation",
         ));
     }
     if let Some(expected) = expected {
@@ -1033,6 +1075,14 @@ fn load_generation(
     let bm25_bytes = read_file_record(generation_dir, &manifest.files.bm25, BM25_FILE)?;
     let embeddings_bytes =
         read_file_record(generation_dir, &manifest.files.embeddings, EMBEDDINGS_FILE)?;
+    let document_catalog_bytes = match &manifest.files.document_catalog {
+        Some(record) => Some(read_file_record(
+            generation_dir,
+            record,
+            DOCUMENT_CATALOG_FILE,
+        )?),
+        None => None,
+    };
     let file_integrity_ms = integrity_start.elapsed().as_secs_f64() * 1000.0;
 
     let decode_start = Instant::now();
@@ -1094,6 +1144,14 @@ fn load_generation(
         embeddings,
         &manifest.compatibility,
     )?;
+    let document_catalog = match &document_catalog_bytes {
+        Some(bytes) => {
+            let catalog: DocumentCatalog = serde_json::from_slice(bytes)?;
+            catalog.validate(validation_corpus, &passages)?;
+            Some(catalog)
+        }
+        None => None,
+    };
     let semantic = search::Index {
         format_version: manifest.compatibility.semantic_format_version,
         dataset_id: manifest.compatibility.source.dataset_id.clone(),
@@ -1135,11 +1193,16 @@ fn load_generation(
         + documents_bytes.len() as u64
         + passages_bytes.len() as u64
         + bm25_bytes.len() as u64
-        + embeddings_bytes.len() as u64;
+        + embeddings_bytes.len() as u64
+        + document_catalog_bytes
+            .as_ref()
+            .map(|bytes| bytes.len() as u64)
+            .unwrap_or(0);
     Ok(LoadedDirectoryIndex {
         semantic,
         bm25,
         manifest,
+        document_catalog,
         generation: generation.to_owned(),
         disk_footprint_bytes,
         timings: CacheLoadTimings {
@@ -1222,6 +1285,9 @@ struct PublishedGeneration {
     generation: String,
     build_timestamp_unix_ms: u64,
     disk_footprint_bytes: u64,
+    serialization_ms: f64,
+    candidate_validation_ms: f64,
+    publication_ms: f64,
 }
 
 fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
@@ -1237,6 +1303,7 @@ fn write_generation_files(
     compatibility: &IndexCompatibility,
     semantic: &search::Index,
     bm25: &bm25::Index,
+    operation: &IndexOperation,
 ) -> Result<(DirectoryIndexManifest, Vec<u8>)> {
     write_json(&temp_dir.join(DOCUMENTS_FILE), &loaded.corpus)?;
     let stored_passages: Vec<StoredPassage> =
@@ -1248,11 +1315,17 @@ fn write_generation_files(
         &semantic.passages,
         compatibility.model.dimensions,
     )?;
+    let catalog = DocumentCatalog::from_corpus_and_passages(&loaded.corpus, &semantic.passages)?;
+    write_json(&temp_dir.join(DOCUMENT_CATALOG_FILE), &catalog)?;
     let files = BundleFiles {
         documents: file_record(&temp_dir.join(DOCUMENTS_FILE), DOCUMENTS_FILE)?,
         passages: file_record(&temp_dir.join(PASSAGES_FILE), PASSAGES_FILE)?,
         bm25: file_record(&temp_dir.join(BM25_FILE), BM25_FILE)?,
         embeddings: file_record(&temp_dir.join(EMBEDDINGS_FILE), EMBEDDINGS_FILE)?,
+        document_catalog: Some(file_record(
+            &temp_dir.join(DOCUMENT_CATALOG_FILE),
+            DOCUMENT_CATALOG_FILE,
+        )?),
     };
     let manifest = DirectoryIndexManifest {
         schema_version: DIRECTORY_INDEX_SCHEMA_VERSION,
@@ -1265,6 +1338,7 @@ fn write_generation_files(
             source_bytes: loaded.source_bytes,
         },
         files,
+        build_operation: Some(operation.clone()),
     };
     let manifest_bytes = serde_json::to_vec_pretty(&manifest)?;
     fs::write(temp_dir.join(MANIFEST_FILE), &manifest_bytes)?;
@@ -1277,6 +1351,7 @@ fn publish_generation(
     compatibility: &IndexCompatibility,
     semantic: &search::Index,
     bm25: &bm25::Index,
+    operation: &IndexOperation,
 ) -> Result<PublishedGeneration> {
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -1287,15 +1362,28 @@ fn publish_generation(
     let temp_name = format!("{BUILD_TEMP_PREFIX}{nonce}-{pid}");
     let temp_dir = entry_root.join(&temp_name);
     fs::create_dir_all(&temp_dir)?;
+    let serialization_start = Instant::now();
     let (manifest, manifest_bytes) =
-        match write_generation_files(&temp_dir, loaded, compatibility, semantic, bm25) {
+        match write_generation_files(&temp_dir, loaded, compatibility, semantic, bm25, operation) {
             Ok(value) => value,
             Err(error) => {
                 let _ = fs::remove_dir_all(&temp_dir);
                 return Err(error);
             }
         };
+    let serialization_ms = serialization_start.elapsed().as_secs_f64() * 1000.0;
+    let validation_start = Instant::now();
     if let Err(error) = load_generation(&temp_dir, &generation, Some(compatibility), None, None) {
+        let _ = fs::remove_dir_all(&temp_dir);
+        return Err(error);
+    }
+    let candidate_validation_ms = validation_start.elapsed().as_secs_f64() * 1000.0;
+    let publication_start = Instant::now();
+    // Re-read the live source immediately before publication. The candidate
+    // was built from the earlier validated snapshot; a changed source makes
+    // the candidate unpublishable and leaves the previous current pointer
+    // untouched.
+    if let Err(error) = source::validate_source_snapshot(loaded) {
         let _ = fs::remove_dir_all(&temp_dir);
         return Err(error);
     }
@@ -1319,14 +1407,24 @@ fn publish_generation(
         + manifest.files.passages.bytes
         + manifest.files.bm25.bytes
         + manifest.files.embeddings.bytes
+        + manifest
+            .files
+            .document_catalog
+            .as_ref()
+            .map(|record| record.bytes)
+            .unwrap_or(0)
         + pointer_bytes;
     if let Err(error) = cleanup_old_generations(entry_root, &generation) {
         eprintln!("warning: could not clean old directory index generations: {error}");
     }
+    let publication_ms = publication_start.elapsed().as_secs_f64() * 1000.0;
     Ok(PublishedGeneration {
         generation,
         build_timestamp_unix_ms: manifest.build_timestamp_unix_ms,
         disk_footprint_bytes,
+        serialization_ms,
+        candidate_validation_ms,
+        publication_ms,
     })
 }
 
@@ -1364,7 +1462,9 @@ fn finish_loaded(
         build_timestamp_unix_ms: Some(manifest.build_timestamp_unix_ms),
         initialization_ms: cache_timings.total_ms + hybrid_construction_ms,
         disk_footprint_bytes: Some(disk_footprint_bytes),
+        schema_version: Some(manifest.schema_version),
     };
+    let last_operation = manifest.build_operation.clone();
     timings.cache_load = Some(cache_timings);
     timings.total_ms = total_start.elapsed().as_secs_f64() * 1000.0;
     Ok(DirectoryInitialization {
@@ -1377,9 +1477,402 @@ fn finish_loaded(
         context_enrichment: config.context_enrichment,
         context_budget_policy: CONTEXT_BUDGET_POLICY.to_owned(),
         lifecycle,
+        last_operation,
         timings,
         diagnostics,
     })
+}
+
+/// Load one legacy schema-2 index that is identical to the current source and
+/// configuration except for the schema version. The returned lifecycle
+/// reports schema 2 explicitly; it is never treated as an incremental
+/// candidate because it has no document catalog.
+fn legacy_cache_lookup(
+    settings: &DirectoryIndexSettings,
+    expected: &IndexCompatibility,
+) -> Option<LoadedDirectoryIndex> {
+    let Ok(entries) = fs::read_dir(&settings.directory) else {
+        return None;
+    };
+    let mut candidates = Vec::new();
+    for entry in entries.flatten() {
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        if !file_type.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if validate_cache_id(&name).is_err() {
+            continue;
+        }
+        let Ok((pointer, manifest)) = read_current_manifest(&entry.path()) else {
+            continue;
+        };
+        if pointer.index_id != name
+            || manifest.schema_version != LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION
+            || manifest.compatibility.source.dataset_id != expected.source.dataset_id
+        {
+            continue;
+        }
+        let differences = compatibility_differences(expected, &manifest.compatibility);
+        if differences.iter().map(String::as_str).collect::<Vec<_>>()
+            == vec!["index schema version"]
+        {
+            candidates.push((manifest.build_timestamp_unix_ms, name));
+        }
+    }
+    candidates.sort_by_key(|item| std::cmp::Reverse(item.1.clone()));
+    candidates.sort_by_key(|item| std::cmp::Reverse(item.0));
+    for (_, name) in candidates {
+        if let Ok(loaded) = load_cache_entry(&settings.directory.join(&name), None, None) {
+            if loaded.manifest.schema_version == LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION {
+                return Some(loaded);
+            }
+        }
+    }
+    None
+}
+
+/// Find the most recent schema-3 index whose model, tokenizer, chunking,
+/// tail-balancing, context, BM25 and format identities match the current
+/// expected configuration, allowing only source identity differences.
+#[derive(Debug)]
+pub enum IncrementalCandidateOutcome {
+    Found(Box<LoadedDirectoryIndex>),
+    Missing,
+    Invalid { index_id: String, reason: String },
+}
+
+/// Find the most recent schema-3 index whose non-source compatibility
+/// matches, returning a distinct invalid outcome when a candidate exists but
+/// cannot pass integrity validation. This lets the lifecycle report a corrupt
+/// previous index instead of disguising it as a missing configuration.
+pub fn find_incremental_candidate_outcome(
+    settings: &DirectoryIndexSettings,
+    expected: &IndexCompatibility,
+) -> IncrementalCandidateOutcome {
+    let Ok(entries) = fs::read_dir(&settings.directory) else {
+        return IncrementalCandidateOutcome::Missing;
+    };
+    let mut candidates = Vec::new();
+    for entry in entries.flatten() {
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        if !file_type.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if validate_cache_id(&name).is_err() {
+            continue;
+        }
+        let Ok((pointer, manifest)) = read_current_manifest(&entry.path()) else {
+            continue;
+        };
+        if pointer.index_id != name
+            || manifest.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
+            || manifest.compatibility.source.dataset_id != expected.source.dataset_id
+        {
+            continue;
+        }
+        let differences = compatibility_differences(expected, &manifest.compatibility);
+        let only_source_differences = differences.iter().all(|difference| {
+            matches!(
+                difference.as_str(),
+                "source fingerprint" | "document count" | "source byte count"
+            )
+        });
+        if only_source_differences && manifest.files.document_catalog.is_some() {
+            candidates.push((manifest.build_timestamp_unix_ms, name));
+        }
+    }
+    candidates.sort_by_key(|item| std::cmp::Reverse(item.1.clone()));
+    candidates.sort_by_key(|item| std::cmp::Reverse(item.0));
+    let mut last_invalid: Option<(String, String)> = None;
+    for (_, name) in candidates {
+        match load_cache_entry(&settings.directory.join(&name), None, None) {
+            Ok(loaded)
+                if loaded.manifest.schema_version == DIRECTORY_INDEX_SCHEMA_VERSION
+                    && loaded.document_catalog.is_some() =>
+            {
+                return IncrementalCandidateOutcome::Found(Box::new(loaded));
+            }
+            Ok(_) => {
+                last_invalid = Some((
+                    name,
+                    "candidate did not contain schema-3 document metadata".to_owned(),
+                ));
+            }
+            Err(error) => {
+                last_invalid = Some((name, error.to_string()));
+            }
+        }
+    }
+    if let Some((index_id, reason)) = last_invalid {
+        IncrementalCandidateOutcome::Invalid { index_id, reason }
+    } else {
+        IncrementalCandidateOutcome::Missing
+    }
+}
+
+pub fn find_incremental_candidate(
+    settings: &DirectoryIndexSettings,
+    expected: &IndexCompatibility,
+) -> Option<LoadedDirectoryIndex> {
+    match find_incremental_candidate_outcome(settings, expected) {
+        IncrementalCandidateOutcome::Found(loaded) => Some(*loaded),
+        IncrementalCandidateOutcome::Missing | IncrementalCandidateOutcome::Invalid { .. } => None,
+    }
+}
+
+/// Load the best previous index for a read-only plan: the exact current
+/// schema-3 index if present, otherwise a same-source legacy schema-2 index,
+/// otherwise the most recent reusable schema-3 candidate. This never loads the
+/// embedding model and never publishes an index.
+pub fn load_planning_previous(
+    settings: &DirectoryIndexSettings,
+    expected: &IndexCompatibility,
+    current_source: &Corpus,
+) -> Option<LoadedDirectoryIndex> {
+    let entry_root = settings.directory.join(expected.index_id());
+    if let CacheLookup::Loaded(index) = cache_lookup(&entry_root, expected, current_source) {
+        return Some(index);
+    }
+    if let Some(legacy) = legacy_cache_lookup(settings, expected) {
+        return Some(legacy);
+    }
+    find_incremental_candidate(settings, expected)
+}
+
+/// Build the deterministic document-level plan for a previous schema-3 index.
+/// This does not load the embedding model.
+pub fn plan_incremental_update(
+    current: &Corpus,
+    previous: &LoadedDirectoryIndex,
+    expected: &IndexCompatibility,
+) -> Result<IncrementalPlan> {
+    let previous_compatibility = &previous.manifest.compatibility;
+    let differences = compatibility_differences(expected, previous_compatibility);
+    let non_source: Vec<&str> = differences
+        .iter()
+        .filter(|difference| {
+            !matches!(
+                difference.as_str(),
+                "source fingerprint" | "document count" | "source byte count"
+            )
+        })
+        .map(String::as_str)
+        .collect();
+    let previous_index_id = Some(previous.manifest.index_id.clone());
+    let previous_source = Some(previous_compatibility.source.fingerprint.clone());
+    if previous.manifest.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION {
+        return Ok(IncrementalPlan::fallback(
+            previous_index_id,
+            previous_source,
+            expected.source.fingerprint.clone(),
+            "previous index schema does not support incremental metadata",
+            previous.manifest.counts.documents,
+            current.documents.len(),
+            previous.semantic.passages.len(),
+        ));
+    }
+    if previous.document_catalog.is_none() {
+        return Ok(IncrementalPlan::fallback(
+            previous_index_id,
+            previous_source,
+            expected.source.fingerprint.clone(),
+            "previous index has no document catalog",
+            previous.manifest.counts.documents,
+            current.documents.len(),
+            previous.semantic.passages.len(),
+        ));
+    }
+    if !non_source.is_empty() {
+        return Ok(IncrementalPlan::fallback(
+            previous_index_id,
+            previous_source,
+            expected.source.fingerprint.clone(),
+            format!(
+                "previous processing configuration is incompatible: {}",
+                non_source.join(", ")
+            ),
+            previous.manifest.counts.documents,
+            current.documents.len(),
+            previous.semantic.passages.len(),
+        ));
+    }
+    let catalog = previous
+        .document_catalog
+        .as_ref()
+        .expect("catalog presence was checked");
+    let document_plan = plan_document_changes(current, catalog)?;
+    Ok(IncrementalPlan::from_document_plan(
+        previous_index_id,
+        previous_source,
+        expected.source.fingerprint.clone(),
+        document_plan,
+        Some(catalog.document_preparation_version.clone()),
+        previous_compatibility.source.fingerprint == expected.source.fingerprint,
+    ))
+}
+
+struct IncrementalContext {
+    previous: LoadedDirectoryIndex,
+    plan: IncrementalPlan,
+    previous_index_id: String,
+    previous_source_fingerprint: String,
+}
+
+struct IncrementalBuildStats {
+    passages_reused: usize,
+    passages_generated: usize,
+    embeddings_reused: usize,
+    previous_passages: usize,
+    passage_generation_ms: f64,
+    embedding_reuse_ms: f64,
+}
+
+fn semantic_embedding_input(passage: &Passage) -> &str {
+    passage
+        .metadata
+        .as_ref()
+        .and_then(|metadata| metadata.semantic_input.as_deref())
+        .unwrap_or(passage.text.as_str())
+}
+
+fn reusable_embedding(old: &Passage) -> bool {
+    if old.embedding.len() != EMBEDDING_DIMENSIONS
+        || old.embedding.iter().any(|value| !value.is_finite())
+    {
+        return false;
+    }
+    let norm = old
+        .embedding
+        .iter()
+        .map(|value| value * value)
+        .sum::<f32>()
+        .sqrt();
+    (norm - 1.0).abs() <= 1e-5
+}
+
+fn build_incremental_passages(
+    current: &Corpus,
+    previous: &LoadedDirectoryIndex,
+    plan: &IncrementalPlan,
+    config: &DirectoryPassageConfig,
+    tokenizer: &tokenizers::Tokenizer,
+) -> Result<(Vec<Passage>, IncrementalBuildStats)> {
+    search::validate_corpus(current)?;
+    config.validate()?;
+    let context_tokenizer = crate::chunking::prepared_tokenizer(tokenizer)?;
+    let previous_by_document: BTreeMap<&str, Vec<&Passage>> = {
+        let mut map: BTreeMap<&str, Vec<&Passage>> = BTreeMap::new();
+        for passage in &previous.semantic.passages {
+            map.entry(passage.document_id.as_str())
+                .or_default()
+                .push(passage);
+        }
+        map
+    };
+    let actions: BTreeMap<&str, &DocumentChangeAction> = plan
+        .actions
+        .iter()
+        .filter_map(|action| match action {
+            DocumentChangeAction::Unchanged { document_id, .. } => {
+                Some((document_id.as_str(), action))
+            }
+            DocumentChangeAction::Added { document_id, .. } => Some((document_id.as_str(), action)),
+            DocumentChangeAction::Modified { document_id, .. } => {
+                Some((document_id.as_str(), action))
+            }
+            DocumentChangeAction::Renamed {
+                new_document_id, ..
+            } => Some((new_document_id.as_str(), action)),
+            DocumentChangeAction::Deleted { .. } => None,
+        })
+        .collect();
+    let mut passages = Vec::new();
+    let mut passages_reused = 0usize;
+    let mut passages_generated = 0usize;
+    let mut embeddings_reused = 0usize;
+    let mut passage_generation_ms = 0.0;
+    let mut embedding_reuse_ms = 0.0;
+    for document in &current.documents {
+        let action = actions
+            .get(document.id.as_str())
+            .ok_or("incremental plan has no action for a current document")?;
+        match action {
+            DocumentChangeAction::Unchanged { .. } => {
+                let reuse_start = Instant::now();
+                let old = previous_by_document
+                    .get(document.id.as_str())
+                    .ok_or("unchanged document has no previous passages")?;
+                passages.extend(old.iter().map(|passage| (*passage).clone()));
+                passages_reused += old.len();
+                embeddings_reused += old.len();
+                embedding_reuse_ms += reuse_start.elapsed().as_secs_f64() * 1000.0;
+            }
+            DocumentChangeAction::Modified { .. } | DocumentChangeAction::Added { .. } => {
+                let start = Instant::now();
+                let generated = search::directory_passages_for_document(
+                    document,
+                    config,
+                    tokenizer,
+                    &context_tokenizer,
+                )?;
+                passage_generation_ms += start.elapsed().as_secs_f64() * 1000.0;
+                passages_generated += generated.len();
+                passages.extend(generated);
+            }
+            DocumentChangeAction::Renamed {
+                old_document_id, ..
+            } => {
+                let start = Instant::now();
+                let mut generated = search::directory_passages_for_document(
+                    document,
+                    config,
+                    tokenizer,
+                    &context_tokenizer,
+                )?;
+                passage_generation_ms += start.elapsed().as_secs_f64() * 1000.0;
+                let reuse_start = Instant::now();
+                if let Some(old) = previous_by_document.get(old_document_id.as_str()) {
+                    for (new_passage, old_passage) in generated.iter_mut().zip(old.iter()) {
+                        if semantic_embedding_input(new_passage)
+                            == semantic_embedding_input(old_passage)
+                            && reusable_embedding(old_passage)
+                        {
+                            new_passage.embedding = old_passage.embedding.clone();
+                            embeddings_reused += 1;
+                        }
+                    }
+                }
+                embedding_reuse_ms += reuse_start.elapsed().as_secs_f64() * 1000.0;
+                passages_generated += generated.len();
+                passages.extend(generated);
+            }
+            DocumentChangeAction::Deleted { .. } => {
+                return Err("deleted document was not filtered out of the current corpus".into());
+            }
+        }
+    }
+    if passages.is_empty() {
+        return Err(invalid(
+            "incremental passage construction produced no passages",
+        ));
+    }
+    Ok((
+        passages,
+        IncrementalBuildStats {
+            passages_reused,
+            passages_generated,
+            embeddings_reused,
+            previous_passages: previous.semantic.passages.len(),
+            passage_generation_ms,
+            embedding_reuse_ms,
+        },
+    ))
 }
 
 pub fn initialize_directory(
@@ -1446,6 +1939,12 @@ pub fn initialize_directory_configured_with_progress(
         progress.stage("checking for a compatible persisted directory index");
     }
     let mut timings = DirectoryInitializationTimings::default();
+    let mut incremental_context: Option<IncrementalContext> = None;
+    let mut full_previous_index_id: Option<String> = None;
+    let mut full_previous_source_fingerprint: Option<String> = None;
+    let mut full_fallback_reason: Option<String> = None;
+    let mut current_index_invalid = false;
+    let mut near_matches = Vec::new();
 
     let probe_start = Instant::now();
     let initial_lookup = if settings.mode == DirectoryIndexMode::Rebuild {
@@ -1471,6 +1970,24 @@ pub fn initialize_directory_configured_with_progress(
             );
         }
         Some(CacheLookup::Missing) => {
+            // Schema-2 indexes remain readable. They are never used as
+            // incremental reuse sources, but a same-source legacy index is a
+            // valid persisted cache for normal startup and cache-only load.
+            if let Some(legacy) = legacy_cache_lookup(settings, &compatibility) {
+                let legacy_id = legacy.manifest.index_id.clone();
+                let load_ms = legacy.timings.total_ms;
+                return finish_loaded(
+                    legacy,
+                    &legacy_id,
+                    config,
+                    timings,
+                    vec![format!(
+                        "loaded legible legacy schema-2 persisted directory index {legacy_id} in {load_ms:.1} ms; a schema-3 rebuild or incremental update is required to enable document reuse"
+                    )],
+                    total_start,
+                    progress,
+                );
+            }
             if settings.mode == DirectoryIndexMode::CacheOnly {
                 let matches = find_near_matches(settings, &compatibility);
                 let hint = if matches.is_empty() {
@@ -1507,6 +2024,7 @@ pub fn initialize_directory_configured_with_progress(
                     "cached directory index is not usable ({reason}); cache-only startup refuses to build"
                 )));
             }
+            current_index_invalid = true;
             (
                 IndexCompatibilityStatus::InvalidCache,
                 vec![format!(
@@ -1523,7 +2041,10 @@ pub fn initialize_directory_configured_with_progress(
     let _build_lock = BuildLock::acquire(&entry_root)?;
     cleanup_abandoned_artifacts(&entry_root)?;
 
-    if settings.mode == DirectoryIndexMode::Auto {
+    if matches!(
+        settings.mode,
+        DirectoryIndexMode::Auto | DirectoryIndexMode::Incremental
+    ) {
         let retry_start = Instant::now();
         let retry = cache_lookup(&entry_root, &compatibility, &loaded.corpus);
         timings.cache_lookup_ms += retry_start.elapsed().as_secs_f64() * 1000.0;
@@ -1543,6 +2064,7 @@ pub fn initialize_directory_configured_with_progress(
                 );
             }
             CacheLookup::Invalid(reason) => {
+                current_index_invalid = true;
                 build_status = IndexCompatibilityStatus::InvalidCache;
                 diagnostics.push(format!(
                     "cached directory index remained unusable ({reason}); building replacement"
@@ -1553,11 +2075,89 @@ pub fn initialize_directory_configured_with_progress(
     }
 
     if build_status == IndexCompatibilityStatus::Missing {
-        let matches = find_near_matches(settings, &compatibility);
-        if !matches.is_empty() {
-            build_status = near_match_status(&matches);
-            append_near_matches(&mut diagnostics, &matches);
+        near_matches = find_near_matches(settings, &compatibility);
+        if !near_matches.is_empty() {
+            build_status = near_match_status(&near_matches);
+            append_near_matches(&mut diagnostics, &near_matches);
         }
+    }
+
+    if settings.mode == DirectoryIndexMode::Incremental
+        && build_status != IndexCompatibilityStatus::InvalidCache
+    {
+        let candidate_start = Instant::now();
+        let candidate = find_incremental_candidate_outcome(settings, &compatibility);
+        timings.previous_index_load_ms = candidate_start.elapsed().as_secs_f64() * 1000.0;
+        match candidate {
+            IncrementalCandidateOutcome::Found(previous) => {
+                let previous = *previous;
+                let previous_id = previous.manifest.index_id.clone();
+                let previous_source = previous.manifest.compatibility.source.fingerprint.clone();
+                let plan_start = Instant::now();
+                let plan = plan_incremental_update(&loaded.corpus, &previous, &compatibility)?;
+                timings.change_planning_ms = plan_start.elapsed().as_secs_f64() * 1000.0;
+                if plan.compatible {
+                    diagnostics.push(format!(
+                        "incremental plan from {previous_id}: unchanged {}, added {}, modified {}, deleted {}, renamed {}; reusable embeddings {}",
+                        plan.document_changes.unchanged,
+                        plan.document_changes.added,
+                        plan.document_changes.modified,
+                        plan.document_changes.deleted,
+                        plan.document_changes.renamed,
+                        plan.reusable_embeddings
+                    ));
+                    incremental_context = Some(IncrementalContext {
+                        previous,
+                        plan,
+                        previous_index_id: previous_id,
+                        previous_source_fingerprint: previous_source,
+                    });
+                } else {
+                    let reason = plan
+                        .fallback_reason
+                        .clone()
+                        .unwrap_or_else(|| "incremental reuse was declined".to_owned());
+                    diagnostics.push(format!("incremental reuse declined: {reason}"));
+                    full_previous_index_id = Some(previous_id);
+                    full_previous_source_fingerprint = Some(previous_source);
+                    full_fallback_reason = Some(reason);
+                }
+            }
+            IncrementalCandidateOutcome::Invalid { index_id, reason } => {
+                diagnostics.push(format!(
+                    "previous schema-3 index {index_id} is invalid ({reason}); rebuilding from the live source"
+                ));
+                build_status = IndexCompatibilityStatus::InvalidCache;
+                full_previous_index_id = Some(index_id);
+                full_fallback_reason = Some(format!(
+                    "previous schema-3 index could not be used: {reason}"
+                ));
+            }
+            IncrementalCandidateOutcome::Missing => {
+                full_previous_index_id = near_matches
+                    .first()
+                    .map(|candidate| candidate.index_id.clone());
+                full_fallback_reason = Some(
+                    "no reusable schema-3 previous index with the current processing configuration was found"
+                        .to_owned(),
+                );
+                diagnostics.push(
+                    "incremental mode found no reusable schema-3 previous index; building a complete schema-3 index"
+                        .to_owned(),
+                );
+            }
+        }
+    }
+
+    if settings.mode == DirectoryIndexMode::Rebuild {
+        full_fallback_reason = Some("explicit rebuild requested".to_owned());
+    } else if settings.mode == DirectoryIndexMode::Incremental && current_index_invalid {
+        full_fallback_reason =
+            Some("current index was invalid; rebuilding from the live source".to_owned());
+    } else if settings.mode == DirectoryIndexMode::Auto && full_previous_index_id.is_none() {
+        full_previous_index_id = near_matches
+            .first()
+            .map(|candidate| candidate.index_id.clone());
     }
 
     progress.stage("loading embedding model");
@@ -1567,29 +2167,93 @@ pub fn initialize_directory_configured_with_progress(
     progress.update("loading embedding model", 1, 1, None);
     let tokenizer = model.tokenizer();
 
-    progress.stage("generating passages");
-    let passage_start = Instant::now();
-    let mut passages = search::directory_passages_with_progress_configured(
-        &loaded.corpus,
-        &config,
-        &tokenizer,
-        |documents, total, passages| {
-            progress.update(
-                "generating passages",
-                documents,
-                total,
-                Some(("passages", passages)),
-            );
-        },
-    )?;
-    timings.passage_generation_ms = passage_start.elapsed().as_secs_f64() * 1000.0;
+    let mut passages;
+    let mut incremental_stats: Option<IncrementalBuildStats> = None;
+    if let Some(context) = &incremental_context {
+        progress.stage("reusing and generating passages");
+        let (built, stats) = build_incremental_passages(
+            &loaded.corpus,
+            &context.previous,
+            &context.plan,
+            &config,
+            &tokenizer,
+        )?;
+        timings.passage_generation_ms = stats.passage_generation_ms;
+        timings.embedding_reuse_ms = stats.embedding_reuse_ms;
+        passages = built;
+        incremental_stats = Some(stats);
+        progress.stage("embedding generated passages");
+        let embedding_start = Instant::now();
+        search::embed_passages_missing_with_progress(&model, &mut passages, |completed, total| {
+            progress.update("embedding generated passages", completed, total, None);
+        })?;
+        timings.embedding_generation_ms = embedding_start.elapsed().as_secs_f64() * 1000.0;
+    } else {
+        progress.stage("generating passages");
+        let passage_start = Instant::now();
+        passages = search::directory_passages_with_progress_configured(
+            &loaded.corpus,
+            &config,
+            &tokenizer,
+            |documents, total, passages| {
+                progress.update(
+                    "generating passages",
+                    documents,
+                    total,
+                    Some(("passages", passages)),
+                );
+            },
+        )?;
+        timings.passage_generation_ms = passage_start.elapsed().as_secs_f64() * 1000.0;
 
-    progress.stage("embedding passages");
-    let embedding_start = Instant::now();
-    search::embed_passages_with_progress(&model, &mut passages, |completed, total| {
-        progress.update("embedding passages", completed, total, None);
-    })?;
-    timings.embedding_generation_ms = embedding_start.elapsed().as_secs_f64() * 1000.0;
+        progress.stage("embedding passages");
+        let embedding_start = Instant::now();
+        search::embed_passages_with_progress(&model, &mut passages, |completed, total| {
+            progress.update("embedding passages", completed, total, None);
+        })?;
+        timings.embedding_generation_ms = embedding_start.elapsed().as_secs_f64() * 1000.0;
+    }
+
+    let operation = if let Some(context) = &incremental_context {
+        let stats = incremental_stats
+            .as_ref()
+            .expect("incremental passage statistics are present");
+        diagnostics.push(format!(
+            "incremental update from {}: reused {} passages and {} embeddings; generated {} passages and {} embeddings",
+            context.previous_index_id,
+            stats.passages_reused,
+            stats.embeddings_reused,
+            stats.passages_generated,
+            passages.len().saturating_sub(stats.embeddings_reused)
+        ));
+        IndexOperation::incremental(
+            loaded.corpus.documents.len(),
+            context.plan.document_changes.clone(),
+            passages.len(),
+            stats.passages_reused,
+            stats.passages_generated,
+            stats
+                .previous_passages
+                .saturating_sub(stats.passages_reused),
+            stats.previous_passages,
+            stats.embeddings_reused,
+            total_start.elapsed().as_secs_f64() * 1000.0,
+            context.previous_index_id.clone(),
+            context.previous_source_fingerprint.clone(),
+            true,
+        )
+    } else {
+        IndexOperation::full(
+            loaded.corpus.documents.len(),
+            passages.len(),
+            passages.len(),
+            total_start.elapsed().as_secs_f64() * 1000.0,
+            full_previous_index_id.clone(),
+            full_previous_source_fingerprint.clone(),
+            full_fallback_reason.clone(),
+            true,
+        )
+    };
 
     progress.stage("constructing semantic index");
     let assembly_start = Instant::now();
@@ -1621,7 +2285,17 @@ pub fn initialize_directory_configured_with_progress(
 
     progress.stage("validating and persisting directory index");
     let persistence_start = Instant::now();
-    let published = publish_generation(&entry_root, loaded, &compatibility, &semantic, &bm25)?;
+    let published = publish_generation(
+        &entry_root,
+        loaded,
+        &compatibility,
+        &semantic,
+        &bm25,
+        &operation,
+    )?;
+    timings.serialization_ms = published.serialization_ms;
+    timings.candidate_validation_ms = published.candidate_validation_ms;
+    timings.publication_ms = published.publication_ms;
     timings.persistence_ms = persistence_start.elapsed().as_secs_f64() * 1000.0;
     progress.update(
         "validating and persisting directory index",
@@ -1630,7 +2304,9 @@ pub fn initialize_directory_configured_with_progress(
         Some(("bytes", published.disk_footprint_bytes as usize)),
     );
 
-    let index_initialization_ms = timings.passage_generation_ms
+    let index_initialization_ms = timings.previous_index_load_ms
+        + timings.change_planning_ms
+        + timings.passage_generation_ms
         + timings.embedding_generation_ms
         + timings.semantic_index_assembly_ms
         + timings.bm25_index_construction_ms
@@ -1644,6 +2320,7 @@ pub fn initialize_directory_configured_with_progress(
         build_timestamp_unix_ms: Some(published.build_timestamp_unix_ms),
         initialization_ms: index_initialization_ms,
         disk_footprint_bytes: Some(published.disk_footprint_bytes),
+        schema_version: Some(DIRECTORY_INDEX_SCHEMA_VERSION),
     };
     diagnostics.push(format!(
         "built directory index {index_id} generation {}",
@@ -1660,6 +2337,7 @@ pub fn initialize_directory_configured_with_progress(
         context_enrichment: config.context_enrichment,
         context_budget_policy: CONTEXT_BUDGET_POLICY.to_owned(),
         lifecycle,
+        last_operation: Some(operation),
         timings,
         diagnostics,
     })
@@ -1760,7 +2438,11 @@ fn read_current_manifest(entry_root: &Path) -> Result<(CurrentPointer, Directory
     let manifest: DirectoryIndexManifest = serde_json::from_slice(&manifest_bytes)?;
     if manifest.index_id != pointer.index_id
         || manifest.index_id != index_id(&manifest.compatibility)
-        || manifest.schema_version != DIRECTORY_INDEX_SCHEMA_VERSION
+        || !matches!(
+            manifest.schema_version,
+            LEGACY_DIRECTORY_INDEX_SCHEMA_VERSION | DIRECTORY_INDEX_SCHEMA_VERSION
+        )
+        || manifest.compatibility.schema_version != manifest.schema_version
     {
         return Err(invalid(
             "index manifest identity or format version is invalid",
@@ -1809,17 +2491,30 @@ pub fn find_near_matches(
 }
 
 fn near_match_status(matches: &[NearMatch]) -> IndexCompatibilityStatus {
-    if matches.iter().any(|candidate| {
-        candidate.differences.iter().any(|difference| {
-            matches!(
-                difference.as_str(),
-                "source fingerprint"
-                    | "source inclusion rules"
-                    | "document count"
-                    | "source byte count"
-            )
-        })
-    }) {
+    let source_difference = |difference: &str| {
+        matches!(
+            difference,
+            "source fingerprint"
+                | "source inclusion rules"
+                | "document count"
+                | "source byte count"
+        )
+    };
+    let has_source_difference = matches.iter().any(|candidate| {
+        candidate
+            .differences
+            .iter()
+            .any(|difference| source_difference(difference))
+    });
+    let has_processing_difference = matches.iter().any(|candidate| {
+        candidate
+            .differences
+            .iter()
+            .any(|difference| !source_difference(difference))
+    });
+    if has_processing_difference {
+        IndexCompatibilityStatus::Incompatible
+    } else if has_source_difference {
         IndexCompatibilityStatus::Stale
     } else {
         IndexCompatibilityStatus::Incompatible
@@ -1854,6 +2549,9 @@ pub struct IndexInspection {
     pub passage_count: Option<usize>,
     pub build_timestamp_unix_ms: Option<u64>,
     pub schema_version: Option<u32>,
+    pub has_document_catalog: bool,
+    pub document_preparation_version: Option<String>,
+    pub build_operation: Option<IndexOperation>,
     pub disk_footprint_bytes: Option<u64>,
     pub generation: Option<String>,
 }
@@ -1940,6 +2638,15 @@ fn inspect_cache_entry(
         passage_count: manifest.map(|manifest| manifest.counts.passages),
         build_timestamp_unix_ms: manifest.map(|manifest| manifest.build_timestamp_unix_ms),
         schema_version: manifest.map(|manifest| manifest.schema_version),
+        has_document_catalog: manifest
+            .map(|manifest| manifest.files.document_catalog.is_some())
+            .unwrap_or(false),
+        document_preparation_version: full
+            .as_ref()
+            .ok()
+            .and_then(|loaded| loaded.document_catalog.as_ref())
+            .map(|catalog| catalog.document_preparation_version.clone()),
+        build_operation: manifest.and_then(|manifest| manifest.build_operation.clone()),
         disk_footprint_bytes,
         generation: full
             .as_ref()

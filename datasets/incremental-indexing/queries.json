@@ -1,0 +1,94 @@
+{
+  "dataset_id": "incremental-indexing-v1",
+  "frozen": true,
+  "queries": [
+    {
+      "id": "Q1",
+      "query": "How do I reverse a posted receipt?",
+      "relevant_document_ids": [
+        "doc-operations-receiving-md-6d5395e6a3d39b21"
+      ],
+      "expected_identifiers": [
+        "RCV-204"
+      ],
+      "source_span": "Use RCV-204 to reverse a posted receipt."
+    },
+    {
+      "id": "Q2",
+      "query": "stock count variance approval",
+      "relevant_document_ids": [
+        "doc-operations-stock-counts-md-4f9d2fbe6d5400c4"
+      ],
+      "expected_identifiers": [
+        "SC-310"
+      ],
+      "source_span": "The supervisor reviews SC-310 and documents the reason for the approved variance."
+    },
+    {
+      "id": "Q3",
+      "query": "inspection failure CAPA-301",
+      "relevant_document_ids": [
+        "doc-quality-inspection-failures-md-26bb3a2c76dc4eee"
+      ],
+      "expected_identifiers": [
+        "CAPA-301"
+      ],
+      "source_span": "When an inspection fails, quarantine the affected lot and open CAPA-301."
+    },
+    {
+      "id": "Q4",
+      "query": "calibration reference weight",
+      "relevant_document_ids": [
+        "doc-quality-calibration-md-c8ce9753f7fed898",
+        "doc-quality-calibration-copy-md-0bc1a02049f00288"
+      ],
+      "expected_identifiers": [],
+      "source_span": "Verify the reference weight before the shift."
+    },
+    {
+      "id": "Q5",
+      "query": "rejected supplier material SPEC-482",
+      "relevant_document_ids": [
+        "doc-quality-supplier-references-md-9d43b2e156ff061b"
+      ],
+      "expected_identifiers": [
+        "SPEC-482",
+        "PX-777"
+      ],
+      "source_span": "Rejected material references SPEC-482 and part PX-777."
+    },
+    {
+      "id": "Q6",
+      "query": "LOT-204 recall scope",
+      "relevant_document_ids": [
+        "doc-operations-lot-traceability-md-e7c9cbbe63029bd2"
+      ],
+      "expected_identifiers": [
+        "LOT-204"
+      ],
+      "source_span": "Lot LOT-204 identifies the received material and the consuming work order."
+    },
+    {
+      "id": "Q7",
+      "query": "thermal sensor drift TC-515",
+      "relevant_document_ids": [
+        "doc-maintenance-thermal-calibration-md-483b495430a2daf4"
+      ],
+      "expected_identifiers": [
+        "TC-515"
+      ],
+      "source_span": "Record TC-515 and the drift result."
+    },
+    {
+      "id": "Q8",
+      "query": "barcode failure LBL-108",
+      "relevant_document_ids": [
+        "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da"
+      ],
+      "expected_identifiers": [
+        "LBL-108"
+      ],
+      "source_span": "Check LBL-108 when the printer template is suspected."
+    }
+  ]
+}

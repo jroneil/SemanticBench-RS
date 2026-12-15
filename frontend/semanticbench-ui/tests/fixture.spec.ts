@@ -101,6 +101,7 @@ async function mock(page: Page) {
           build_timestamp_unix_ms: null,
           initialization_ms: 1.5,
           disk_footprint_bytes: null,
+          schema_version: 1,
         },
         chunking: { strategy: "fixed", max_tokens: 128, overlap: 16 },
         tail_balancing: { enabled: false, minimum_tail_tokens: 32 },
@@ -445,6 +446,35 @@ test("directory collection hides synthetic examples and renders Markdown safely"
           build_timestamp_unix_ms: 1765000000000,
           initialization_ms: 123.4,
           disk_footprint_bytes: 295364,
+          schema_version: 3,
+        },
+        last_index_operation: {
+          mode: "incremental",
+          previous_index_id:
+            "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+          previous_source_fingerprint: "sha256:previous",
+          fallback_reason: null,
+          documents: 2,
+          document_changes: {
+            previous_documents: 2,
+            current_documents: 2,
+            unchanged: 1,
+            added: 0,
+            modified: 1,
+            deleted: 0,
+            renamed: 0,
+            incompatible: 0,
+          },
+          passages: { total: 2, reused: 1, generated: 1, removed: 1 },
+          embeddings: {
+            total: 2,
+            reused: 1,
+            generated: 1,
+            removed: 1,
+            reuse_percentage: 50,
+          },
+          duration_ms: 123.4,
+          source_revalidated: true,
         },
         chunking: { strategy: "heading", max_tokens: 128, overlap: 16 },
         tail_balancing: { enabled: false, minimum_tail_tokens: 32 },
@@ -543,6 +573,17 @@ test("directory collection hides synthetic examples and renders Markdown safely"
   await expect(page.locator(".collection-line")).toContainText(
     "local directory",
   );
+  await page.getByRole("button", { name: /About this lab/ }).click();
+  await expect(page.locator(".info-grid")).toContainText("Last index operation");
+  await expect(page.locator(".info-grid")).toContainText("incremental update");
+  await expect(page.locator(".info-grid")).toContainText("1 unchanged");
+  await expect(page.locator(".info-grid")).toContainText(
+    "1 reused / 2 (50.0%)",
+  );
+  await expect(
+    page.getByText("Last index operation describes the persisted build"),
+  ).toBeVisible();
+  await page.getByRole("navigation").getByRole("button", { name: /Search/ }).click();
   await expect(
     page.getByRole("button", { name: /calibration failure/ }),
   ).toHaveCount(0);

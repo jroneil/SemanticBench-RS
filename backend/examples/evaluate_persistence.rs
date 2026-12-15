@@ -636,6 +636,7 @@ fn mode_name(mode: DirectoryIndexMode) -> &'static str {
     match mode {
         DirectoryIndexMode::Auto => "auto",
         DirectoryIndexMode::Rebuild => "rebuild",
+        DirectoryIndexMode::Incremental => "incremental",
         DirectoryIndexMode::CacheOnly => "cache-only",
     }
 }

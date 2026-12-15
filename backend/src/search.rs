@@ -129,6 +129,47 @@ where
     Ok(())
 }
 
+/// Embed only passages whose embedding is empty. Incremental indexing uses
+/// this to preserve validated reused embeddings while generating embeddings
+/// for added, modified or non-reusable renamed passages.
+pub(crate) fn embed_passages_missing_with_progress<F>(
+    model: &Embedder,
+    passages: &mut [Passage],
+    mut progress: F,
+) -> Result<()>
+where
+    F: FnMut(usize, usize),
+{
+    let indices: Vec<usize> = passages
+        .iter()
+        .enumerate()
+        .filter(|(_, passage)| passage.embedding.is_empty())
+        .map(|(index, _)| index)
+        .collect();
+    let total = indices.len();
+    let mut completed = 0usize;
+    for batch in indices.chunks(8) {
+        let inputs: Vec<&str> = batch
+            .iter()
+            .map(|index| {
+                let passage = &passages[*index];
+                passage
+                    .metadata
+                    .as_ref()
+                    .and_then(|metadata| metadata.semantic_input.as_deref())
+                    .unwrap_or(passage.text.as_str())
+            })
+            .collect();
+        let embeddings = model.embed_batch(&inputs)?;
+        for (index, embedding) in batch.iter().zip(embeddings) {
+            passages[*index].embedding = embedding;
+        }
+        completed += batch.len();
+        progress(completed, total);
+    }
+    Ok(())
+}
+
 fn embed_passages(model: &Embedder, passages: &mut [Passage]) -> Result<()> {
     embed_passages_with_progress(model, passages, |_, _| {})
 }
@@ -384,6 +425,98 @@ impl Index {
     }
 }
 
+/// Generate directory passages for one document with the configured chunker.
+///
+/// The caller provides a prepared context tokenizer and has already validated
+/// the corpus and passage configuration. This helper is shared by complete
+/// builds and incremental updates so their passage metadata, ordering and
+/// identifiers cannot drift.
+pub(crate) fn directory_passages_for_document(
+    document: &Document,
+    config: &DirectoryPassageConfig,
+    tokenizer: &Tokenizer,
+    context_tokenizer: &Tokenizer,
+) -> Result<Vec<Passage>> {
+    let Some(metadata) = &document.metadata else {
+        return Err(invalid(
+            "directory document is missing required source metadata",
+        ));
+    };
+    let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
+    let mut passages = Vec::new();
+    for (ordinal, chunk) in
+        chunk_document_with_passage_config(&document.text, tokenizer, is_markdown, *config)?
+            .into_iter()
+            .enumerate()
+    {
+        let semantic_application = apply_context(
+            context_tokenizer,
+            &config.context_enrichment.semantic,
+            ChannelKind::Semantic,
+            &document.title,
+            &chunk.heading_path,
+            chunk.section_heading.as_deref(),
+            &chunk.text,
+        )?;
+        let bm25_application = apply_context(
+            context_tokenizer,
+            &config.context_enrichment.bm25,
+            ChannelKind::Bm25,
+            &document.title,
+            &chunk.heading_path,
+            chunk.section_heading.as_deref(),
+            &chunk.text,
+        )?;
+        let bm25_terms = bm25::tokenize(
+            bm25_application
+                .input
+                .as_deref()
+                .unwrap_or(chunk.text.as_str()),
+        )
+        .len();
+        let context = if semantic_application.attempted || bm25_application.attempted {
+            Some(PassageContext {
+                semantic_prefix: semantic_application.prefix.clone(),
+                bm25_prefix: bm25_application.prefix.clone(),
+                semantic_prefix_tokens: semantic_application.prefix_tokens,
+                bm25_prefix_tokens: bm25_application.prefix_tokens,
+                semantic_content_tokens: semantic_application.content_tokens,
+                semantic_input_tokens: semantic_application.total_tokens,
+                bm25_content_tokens: bm25_application.content_tokens,
+                bm25_terms,
+                semantic_truncated: semantic_application.truncated,
+                semantic_omitted: semantic_application.omitted,
+                bm25_truncated: bm25_application.truncated,
+                bm25_omitted: bm25_application.omitted,
+            })
+        } else {
+            None
+        };
+        passages.push(Passage {
+            document_id: document.id.clone(),
+            title: document.title.clone(),
+            passage_id: format!("{}:{ordinal}", document.id),
+            ordinal,
+            text: chunk.text,
+            embedding: Vec::new(),
+            metadata: Some(PassageMetadata {
+                relative_path: metadata.relative_path.clone(),
+                section_heading: chunk.section_heading,
+                heading_path: chunk.heading_path,
+                line_start: chunk.line_start,
+                line_end: chunk.line_end,
+                token_count: chunk.token_count,
+                chunking_strategy: chunk.strategy,
+                semantic_input: semantic_application.input,
+                bm25_input: bm25_application.input,
+                context,
+                tail_balanced: chunk.tail_balanced,
+            }),
+        });
+    }
+    Ok(passages)
+}
+
 /// Generate directory passages with the configured chunker.
 ///
 /// The callback receives `(documents_processed, total_documents, passages)`.
@@ -404,82 +537,9 @@ where
     let mut passages = Vec::new();
     let total_documents = corpus.documents.len();
     for (processed, document) in corpus.documents.iter().enumerate() {
-        let Some(metadata) = &document.metadata else {
-            return Err(invalid(
-                "directory document is missing required source metadata",
-            ));
-        };
-        let is_markdown = metadata.extension.eq_ignore_ascii_case("md");
-        for (ordinal, chunk) in
-            chunk_document_with_passage_config(&document.text, tokenizer, is_markdown, *config)?
-                .into_iter()
-                .enumerate()
-        {
-            let semantic_application = apply_context(
-                &context_tokenizer,
-                &config.context_enrichment.semantic,
-                ChannelKind::Semantic,
-                &document.title,
-                &chunk.heading_path,
-                chunk.section_heading.as_deref(),
-                &chunk.text,
-            )?;
-            let bm25_application = apply_context(
-                &context_tokenizer,
-                &config.context_enrichment.bm25,
-                ChannelKind::Bm25,
-                &document.title,
-                &chunk.heading_path,
-                chunk.section_heading.as_deref(),
-                &chunk.text,
-            )?;
-            let bm25_terms = bm25::tokenize(
-                bm25_application
-                    .input
-                    .as_deref()
-                    .unwrap_or(chunk.text.as_str()),
-            )
-            .len();
-            let context = if semantic_application.attempted || bm25_application.attempted {
-                Some(PassageContext {
-                    semantic_prefix: semantic_application.prefix.clone(),
-                    bm25_prefix: bm25_application.prefix.clone(),
-                    semantic_prefix_tokens: semantic_application.prefix_tokens,
-                    bm25_prefix_tokens: bm25_application.prefix_tokens,
-                    semantic_content_tokens: semantic_application.content_tokens,
-                    semantic_input_tokens: semantic_application.total_tokens,
-                    bm25_content_tokens: bm25_application.content_tokens,
-                    bm25_terms,
-                    semantic_truncated: semantic_application.truncated,
-                    semantic_omitted: semantic_application.omitted,
-                    bm25_truncated: bm25_application.truncated,
-                    bm25_omitted: bm25_application.omitted,
-                })
-            } else {
-                None
-            };
-            passages.push(Passage {
-                document_id: document.id.clone(),
-                title: document.title.clone(),
-                passage_id: format!("{}:{ordinal}", document.id),
-                ordinal,
-                text: chunk.text,
-                embedding: Vec::new(),
-                metadata: Some(PassageMetadata {
-                    relative_path: metadata.relative_path.clone(),
-                    section_heading: chunk.section_heading,
-                    heading_path: chunk.heading_path,
-                    line_start: chunk.line_start,
-                    line_end: chunk.line_end,
-                    token_count: chunk.token_count,
-                    chunking_strategy: chunk.strategy,
-                    semantic_input: semantic_application.input,
-                    bm25_input: bm25_application.input,
-                    context,
-                    tail_balanced: chunk.tail_balanced,
-                }),
-            });
-        }
+        let document_passages =
+            directory_passages_for_document(document, config, tokenizer, &context_tokenizer)?;
+        passages.extend(document_passages);
         progress(processed + 1, total_documents, passages.len());
     }
     if passages.is_empty() {

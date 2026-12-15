@@ -1,0 +1,230 @@
+{
+  "dataset_id": "incremental-indexing-v1",
+  "configuration": {
+    "strategy": "heading",
+    "max_tokens": 128,
+    "overlap": 0
+  },
+  "tail_balancing": {
+    "enabled": false,
+    "minimum_tail_tokens": 32
+  },
+  "context_enrichment": {
+    "semantic": {
+      "policy": "none",
+      "max_tokens": 48
+    },
+    "bm25": {
+      "policy": "none",
+      "max_tokens": 48
+    }
+  },
+  "source_fingerprint": "sha256:83d6f000f393fad00122e18a742157a9ec165dc6f71213cd366e7bdcf80d6a0c",
+  "source_bytes": 7870,
+  "document_count": 20,
+  "passage_count": 63,
+  "index_id": "efd96311653d000991cd893a4f8f5e35b7f75d30d27b49f0bcf109a2ca34e1dc",
+  "document_preparation_version": "phase14-document-catalog-v1",
+  "documents": [
+    {
+      "document_id": "doc-configuration-routing-md-7916aa3087894957",
+      "relative_path": "configuration/routing.md",
+      "title": "Routing",
+      "filename": "routing.md",
+      "extension": "md",
+      "size_bytes": 397,
+      "source_sha256": "sha256:479c59c6ad57594a1d0aec786f8f1b2d15a913b153c91442addf766b660271cc",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-configuration-work-centers-md-c8507327e2348a73",
+      "relative_path": "configuration/work-centers.md",
+      "title": "Work Centers",
+      "filename": "work-centers.md",
+      "extension": "md",
+      "size_bytes": 346,
+      "source_sha256": "sha256:3234580332220124e1fe89e68496d178cd02d808398399f219a58e5aed658896",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-maintenance-pump-inspection-md-df24ff3b9a956d93",
+      "relative_path": "maintenance/pump-inspection.md",
+      "title": "Pump Inspection",
+      "filename": "pump-inspection.md",
+      "extension": "md",
+      "size_bytes": 488,
+      "source_sha256": "sha256:8716d0d22f5617a9579c5439348a1a76671ce663b38aa266d77dfb4ff629febf",
+      "passage_count": 4
+    },
+    {
+      "document_id": "doc-maintenance-thermal-calibration-md-483b495430a2daf4",
+      "relative_path": "maintenance/thermal-calibration.md",
+      "title": "Thermal Calibration",
+      "filename": "thermal-calibration.md",
+      "extension": "md",
+      "size_bytes": 358,
+      "source_sha256": "sha256:35987b6142ac5f0741437880120afc25025874a213082aa489cb6668452142ce",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-maintenance-valve-service-md-4edf1cc65edc04ba",
+      "relative_path": "maintenance/valve-service.md",
+      "title": "Valve Service",
+      "filename": "valve-service.md",
+      "extension": "md",
+      "size_bytes": 323,
+      "source_sha256": "sha256:1c855c55c839ad231835c1ab8d488e7a67daf568e062f5b833542354881e3608",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-backup-restore-md-ecb8b774ac72ad68",
+      "relative_path": "operations/backup-restore.md",
+      "title": "Backup and Restore",
+      "filename": "backup-restore.md",
+      "extension": "md",
+      "size_bytes": 368,
+      "source_sha256": "sha256:5e28e7e0e22ac58f2b4a2ac8edb68271f8ab72263f07e072b1bb8b1f5b5d21ce",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-cycle-counts-md-1c65216288c0a184",
+      "relative_path": "operations/cycle-counts.md",
+      "title": "Cycle Counts",
+      "filename": "cycle-counts.md",
+      "extension": "md",
+      "size_bytes": 370,
+      "source_sha256": "sha256:8e0f120817b3edc031aa5bd822d5694a98b9c8112f9e9f0e3496e84db9c68dce",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-lot-traceability-md-e7c9cbbe63029bd2",
+      "relative_path": "operations/lot-traceability.md",
+      "title": "Lot Traceability",
+      "filename": "lot-traceability.md",
+      "extension": "md",
+      "size_bytes": 414,
+      "source_sha256": "sha256:3b99075ed119d831e9deef948860fb1e240d1e35fc94856d1d29fbfccb204eee",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-receiving-md-6d5395e6a3d39b21",
+      "relative_path": "operations/receiving.md",
+      "title": "Receiving",
+      "filename": "receiving.md",
+      "extension": "md",
+      "size_bytes": 443,
+      "source_sha256": "sha256:0c93fa1f4fb685ac8aab0244f0e0d6e39f523467bd3d9cf4ad75cca4fbe34b20",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-returns-and-credits-md-2101db1aef34d3db",
+      "relative_path": "operations/returns-and-credits.md",
+      "title": "Returns and Credits",
+      "filename": "returns-and-credits.md",
+      "extension": "md",
+      "size_bytes": 391,
+      "source_sha256": "sha256:1f162075397ecf5e7df0c7ce1833699387636c2a8646f6907f2d0bef83fd035c",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-shipping-md-e9c595d8367bc08d",
+      "relative_path": "operations/shipping.md",
+      "title": "Shipping",
+      "filename": "shipping.md",
+      "extension": "md",
+      "size_bytes": 352,
+      "source_sha256": "sha256:fb5db2a9fb4f03d503f6e147395467f81d5a3dd19aa7458d2820e47989308f35",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-operations-stock-counts-md-4f9d2fbe6d5400c4",
+      "relative_path": "operations/stock-counts.md",
+      "title": "Stock Counts",
+      "filename": "stock-counts.md",
+      "extension": "md",
+      "size_bytes": 469,
+      "source_sha256": "sha256:943a985b3a1dbb90104d81e9a01d50ab078cfe7c9194184c195f5a8d733c901d",
+      "passage_count": 4
+    },
+    {
+      "document_id": "doc-quality-audit-findings-md-70aea938750b8492",
+      "relative_path": "quality/audit-findings.md",
+      "title": "Audit Findings",
+      "filename": "audit-findings.md",
+      "extension": "md",
+      "size_bytes": 369,
+      "source_sha256": "sha256:ae80ca85272a8794cb4ed724d919b7d9ea667459c95ba15a8ba7a3fe6d2857fa",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-quality-calibration-copy-md-0bc1a02049f00288",
+      "relative_path": "quality/calibration-copy.md",
+      "title": "Calibration",
+      "filename": "calibration-copy.md",
+      "extension": "md",
+      "size_bytes": 388,
+      "source_sha256": "sha256:55f53932d6d7f27eb1c538e900e39ef97e98e7fb3c1ecb869cd2a8382f4d5a4e",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-quality-calibration-md-c8ce9753f7fed898",
+      "relative_path": "quality/calibration.md",
+      "title": "Calibration",
+      "filename": "calibration.md",
+      "extension": "md",
+      "size_bytes": 388,
+      "source_sha256": "sha256:55f53932d6d7f27eb1c538e900e39ef97e98e7fb3c1ecb869cd2a8382f4d5a4e",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-quality-inspection-failures-md-26bb3a2c76dc4eee",
+      "relative_path": "quality/inspection-failures.md",
+      "title": "Inspection Failures",
+      "filename": "inspection-failures.md",
+      "extension": "md",
+      "size_bytes": 498,
+      "source_sha256": "sha256:1172bcb55d166efbc5c5d3f68b01987c42f13c9548a9e4fc88d7729152c22af0",
+      "passage_count": 4
+    },
+    {
+      "document_id": "doc-quality-supplier-references-md-9d43b2e156ff061b",
+      "relative_path": "quality/supplier-references.md",
+      "title": "Supplier References",
+      "filename": "supplier-references.md",
+      "extension": "md",
+      "size_bytes": 381,
+      "source_sha256": "sha256:5f93f632cfd1fd7d354bed25e4b15731a0aaac2d19744c6a13a365259b89db11",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-reporting-dashboard-metrics-md-f3d2ff5499848b6d",
+      "relative_path": "reporting/dashboard-metrics.md",
+      "title": "Dashboard Metrics",
+      "filename": "dashboard-metrics.md",
+      "extension": "md",
+      "size_bytes": 380,
+      "source_sha256": "sha256:fc43a7c19f2d73e0ae10615786955cc586b6f20f8d8074fa5395d6a17e7d66e1",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-security-authorization-md-689d16403cd9a628",
+      "relative_path": "security/authorization.md",
+      "title": "Authorization",
+      "filename": "authorization.md",
+      "extension": "md",
+      "size_bytes": 361,
+      "source_sha256": "sha256:eb3e2174deebf566a33a0a78eb64898814380423da6d3df18b5debdfc68a80dd",
+      "passage_count": 3
+    },
+    {
+      "document_id": "doc-troubleshooting-labels-and-scanners-md-2031f96ead3113da",
+      "relative_path": "troubleshooting/labels-and-scanners.md",
+      "title": "Labels and Scanners",
+      "filename": "labels-and-scanners.md",
+      "extension": "md",
+      "size_bytes": 386,
+      "source_sha256": "sha256:ad7a48002c4f20494d7ccb5519cf0f1fcfc3da2a04e710aac84a3348d070fbf2",
+      "passage_count": 3
+    }
+  ]
+}

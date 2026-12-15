@@ -19,6 +19,7 @@ export interface Info {
   index_ready: boolean;
   index_build_ms: number | null;
   index_lifecycle: IndexLifecycle;
+  last_index_operation?: IndexOperation | null;
   chunking: {
     strategy: "fixed" | "heading";
     max_tokens: number;
@@ -80,6 +81,40 @@ export interface IndexLifecycle {
   build_timestamp_unix_ms: number | null;
   initialization_ms: number;
   disk_footprint_bytes: number | null;
+  schema_version?: number | null;
+}
+export interface DocumentChangeCounts {
+  previous_documents: number;
+  current_documents: number;
+  unchanged: number;
+  added: number;
+  modified: number;
+  deleted: number;
+  renamed: number;
+  incompatible: number;
+}
+export interface IndexOperation {
+  mode: "full" | "incremental";
+  previous_index_id: string | null;
+  previous_source_fingerprint: string | null;
+  fallback_reason: string | null;
+  documents: number;
+  document_changes: DocumentChangeCounts | null;
+  passages: {
+    total: number;
+    reused: number;
+    generated: number;
+    removed: number;
+  };
+  embeddings: {
+    total: number;
+    reused: number;
+    generated: number;
+    removed: number;
+    reuse_percentage: number;
+  };
+  duration_ms: number;
+  source_revalidated: boolean;
 }
 export interface DocumentMetadata {
   filename: string;
@@ -235,7 +270,43 @@ const indexLifecycle = (v: unknown): v is IndexLifecycle =>
   (v.build_timestamp_unix_ms === null ||
     num(v.build_timestamp_unix_ms)) &&
   num(v.initialization_ms) &&
-  (v.disk_footprint_bytes === null || num(v.disk_footprint_bytes));
+  (v.disk_footprint_bytes === null || num(v.disk_footprint_bytes)) &&
+  (v.schema_version === undefined ||
+    v.schema_version === null ||
+    num(v.schema_version));
+const documentChangeCounts = (v: unknown): v is DocumentChangeCounts =>
+  object(v) &&
+  num(v.previous_documents) &&
+  num(v.current_documents) &&
+  num(v.unchanged) &&
+  num(v.added) &&
+  num(v.modified) &&
+  num(v.deleted) &&
+  num(v.renamed) &&
+  num(v.incompatible);
+const indexOperation = (v: unknown): v is IndexOperation =>
+  object(v) &&
+  (v.mode === "full" || v.mode === "incremental") &&
+  (v.previous_index_id === null || str(v.previous_index_id)) &&
+  (v.previous_source_fingerprint === null ||
+    str(v.previous_source_fingerprint)) &&
+  (v.fallback_reason === null || str(v.fallback_reason)) &&
+  num(v.documents) &&
+  (v.document_changes === null ||
+    documentChangeCounts(v.document_changes)) &&
+  object(v.passages) &&
+  num(v.passages.total) &&
+  num(v.passages.reused) &&
+  num(v.passages.generated) &&
+  num(v.passages.removed) &&
+  object(v.embeddings) &&
+  num(v.embeddings.total) &&
+  num(v.embeddings.reused) &&
+  num(v.embeddings.generated) &&
+  num(v.embeddings.removed) &&
+  num(v.embeddings.reuse_percentage) &&
+  num(v.duration_ms) &&
+  typeof v.source_revalidated === "boolean";
 const passageMetadata = (v: unknown): v is PassageMetadata =>
   object(v) &&
   str(v.relative_path) &&
@@ -275,6 +346,9 @@ const info = (v: unknown): v is Info =>
   typeof v.index_ready === "boolean" &&
   (v.index_build_ms === null || num(v.index_build_ms)) &&
   indexLifecycle(v.index_lifecycle) &&
+  (v.last_index_operation === undefined ||
+    v.last_index_operation === null ||
+    indexOperation(v.last_index_operation)) &&
   object(v.chunking) &&
   chunkingStrategy(v.chunking.strategy) &&
   num(v.chunking.max_tokens) &&

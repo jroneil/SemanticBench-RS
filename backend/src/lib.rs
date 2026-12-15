@@ -128,3 +128,5 @@ pub mod progress;
 pub mod source;
 
 pub mod api;
+
+pub mod incremental;

@@ -63,6 +63,8 @@ async fn contracts_errors_and_search_rankings() -> Result<()> {
     assert_eq!(info["index_lifecycle"]["compatibility"], "compatible");
     assert_eq!(info["index_lifecycle"]["validation"], "valid");
     assert!(info["index_lifecycle"]["disk_footprint_bytes"].is_number());
+    assert_eq!(info["index_lifecycle"]["schema_version"], 1);
+    assert!(info["last_index_operation"].is_null());
     assert_eq!(
         info["chunking"],
         serde_json::json!({
