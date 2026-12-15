@@ -1,6 +1,6 @@
 # Benchmark methodology
 
-Status: retrieval protocol, the Phase 09 identifier-aware hybrid comparison, the Phase 11 chunking comparison, the Phase 12 persistence/startup protocol and the Phase 13 contextual enrichment/tail-balancing protocol are defined; Chapter 4 records CPU embedding parity measurements, [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results, [Phase 11](11-heading-aware-chunking.md) records the chunking evaluation, [Phase 12](12-persistent-directory-indexes-and-performance.md) records persistence measurements and [Phase 13](13-contextual-passage-enrichment.md) records the contextual-enrichment experiment. The Phase 13 standalone research analysis is [Paper 04](whitepapers/04-contextual-passage-enrichment.md); the retrospective Phase 12 analysis is [Paper 03](whitepapers/03-index-persistence-and-performance.md), published after Paper 04.
+Status: retrieval protocol, the Phase 09 identifier-aware hybrid comparison, the Phase 11 chunking comparison, the Phase 12 persistence/startup protocol, the Phase 13 contextual enrichment/tail-balancing protocol and the Phase 14 incremental-indexing protocol are defined; Chapter 4 records CPU embedding parity measurements, [Phase 09](09-identifier-aware-hybrid-retrieval.md) records measured hybrid results, [Phase 11](11-heading-aware-chunking.md) records the chunking evaluation, [Phase 12](12-persistent-directory-indexes-and-performance.md) records persistence measurements, [Phase 13](13-contextual-passage-enrichment.md) records the contextual-enrichment experiment and [Phase 14](14-incremental-document-indexing.md) records incremental-indexing results. The Phase 13 standalone research analysis is [Paper 04](whitepapers/04-contextual-passage-enrichment.md); the retrospective Phase 12 analysis is [Paper 03](whitepapers/03-index-persistence-and-performance.md), published after Paper 04. No Phase 14A white paper exists.
 
 ## Corpus and judgments
 Start with roughly 50–100 synthetic manufacturing documents and 20–30 labeled queries (targets, not required counts). Include exact identifiers, ordinary keyword questions, low-overlap paraphrases, multiple relevant documents and distractors. Review relevance labels independently of search output; freeze corpus and labels before evaluation. Keep any tuning queries separate from final evaluation. Use only publishable data. No-answer queries are reported separately, not included in recall/MRR denominators.
@@ -69,6 +69,22 @@ The harness must:
 - preserve the baseline default unless the evidence and trade-offs justify a change.
 
 The reproducible implementation is `backend/examples/evaluate_contextual_enrichment.rs`, with committed evidence in `benchmarks/chapter-13-contextual-enrichment.json`. The supplemental public collection is `datasets/contextual-enrichment/`. Results are specific to the recorded CPU, model, source and selected 48-token prefix budget. The research write-up, including the semantic-versus-hybrid trade-off, costs, negative real-world findings and limitations, is [Paper 04: Beyond Token Boundaries](whitepapers/04-contextual-passage-enrichment.md).
+
+## Incremental indexing protocol
+Phase 14 holds the source, model, chunking and enrichment configuration constant while changing document membership/content and the previous cache state. The controlled scenarios are S0 no change, S1 add, S2 modify, S3 delete, S4 rename, S5 mixed, S6–S11 percentage modifications on the deterministic 100-document generated collection, S12 incompatible processing configuration and S13 corrupt/incomplete previous index. C1 repeats S2 under the Phase 13 contextual/tail configuration.
+
+For each scenario:
+
+- use an isolated current source copy and an isolated copy of the base schema-3 cache;
+- measure the complete rebuild with an empty cache and the incremental request with the base cache;
+- record actual document and passage counts, actual changed fraction, change classification and embedding/passage reuse;
+- reconstruct BM25 in both paths and measure lexical work separately;
+- compare semantic, BM25, hybrid and exact-identifier results, plus source/passage/provenance/semantic-input/BM25-input/context equality;
+- validate that unsafe previous states (incompatible configuration or corrupt candidate) force a complete rebuild and that the fallback reason is observable;
+- preserve source changes during processing as a rejected candidate and the previous pointer;
+- report storage for complete and incremental entries, including the retained old source-identity entry.
+
+The clean tested artifact is `benchmarks/chapter-14-incremental-indexing.json` at implementation revision `400dd96a938a706e64b30d5742788acdba23451f`; the harness is `backend/examples/evaluate_incremental_indexing.rs`. S0 and S2 use three repeated library runs; other scenarios use one. The Phase 14 harness measures library stages, not process startup; Phase 12's process harness is the separate process-readiness reference. The OS page cache was not dropped. The measured S11 (100% modified) crossover is an observation for this small generated collection and this machine, not an adaptive policy. The public dataset is `datasets/incremental-indexing/`; no private acceptance was rerun for Phase 14.
 
 ## Directory-source acceptance
 The synthetic dataset and its frozen labels remain the benchmark source. Directory mode is a separate, configurable local collection and is not given synthetic benchmark ground truth automatically. A read-only acceptance run against an available project documentation directory may inspect returned source paths and passages qualitatively, but it must not copy the source documents into this repository or present the result as labeled retrieval accuracy. The exact directory, model cache, document/passage counts, startup index-build duration and query observations belong in [Phase 10](10-configurable-document-directory.md). Configuration and filesystem failures are reported explicitly and never fall back to the synthetic collection.

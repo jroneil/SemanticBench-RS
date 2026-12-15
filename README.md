@@ -15,10 +15,12 @@ The goal is not to build an enterprise search platform. The goal is to understan
 SemanticBench-RS is an open-source educational and experimental platform for local information retrieval, offering three complementary learning paths:
 
 - **Learn by building:** Follow detailed, step-by-step tutorials with complete working code examples.
-- **Learn with AI:** Use the [original development prompts](prompts/) to reproduce the project through AI-assisted software engineering. The [Phase 13A research prompt](prompts/13a-contextual-passage-enrichment-whitepaper.md) and the [retrospective Phase 12A research prompt](prompts/12a-index-persistence-and-performance-whitepaper.md) are preserved with their white papers.
+- **Learn with AI:** Use the [original development prompts](prompts/) to reproduce the project through AI-assisted software engineering. The [Phase 14 implementation prompt](prompts/14-incremental-document-indexing.md), the [Phase 13A research prompt](prompts/13a-contextual-passage-enrichment-whitepaper.md) and the [retrospective Phase 12A research prompt](prompts/12a-index-persistence-and-performance-whitepaper.md) are preserved with their work.
 - **Learn through research:** Explore [technical white papers](docs/whitepapers/README.md), reproduce experiments, investigate unexpected results and develop your own hypotheses.
 
 The research path is registered in the [white paper register](docs/whitepapers/README.md). [Paper 04: Beyond Token Boundaries](docs/whitepapers/04-contextual-passage-enrichment.md) is the Phase 13A study. [Paper 03: The Computational Cost of Local Semantic Search](docs/whitepapers/03-index-persistence-and-performance.md) is a retrospective Phase 12A publication released after Paper 04; its number reflects the Phase 12 position in the series, not publication order.
+
+The most recent implementation phase is [Phase 14 — Incremental Document Indexing and Computational Reuse](docs/14-incremental-document-indexing.md). It extends the Phase 12/13 persistence architecture with document-level change detection, safe passage and embedding reuse, schema-3 catalogs, complete BM25 reconstruction, source-snapshot revalidation and a measured crossover study. The clean tested benchmark is [Chapter 14 incremental indexing](benchmarks/chapter-14-incremental-indexing.json). No Phase 14A white paper was created.
 
 All three paths share a common implementation, reproducible datasets, automated tests and measurable experimental results.
 
@@ -229,6 +231,29 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 It records tokenizer work, fits checks, passage counts, embedding and construction times and peak memory for fixed 128/0 and heading 128/0. The same [Phase 12 guide](docs/12-persistent-directory-indexes-and-performance.md) documents the chunking-only and digest-parity commands.
 
+Phase 14 has a standalone incremental-indexing example and a reproducible
+controlled benchmark:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example simple_incremental_index
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example evaluate_incremental_indexing -- \
+  --output /tmp/chapter-14-incremental-indexing.json
+```
+
+The benchmark compares S0–S13 (no change, add, modify, delete, rename, mixed,
+1%–100% modified, incompatible configuration and corrupt previous index) and C1
+(S2 under the Phase 13 contextual/tail configuration). It compares semantic,
+BM25, hybrid and exact-identifier results against independent complete rebuilds,
+records passage/embedding reuse and storage, and measures the changed-fraction
+crossover. The clean artifact is
+[benchmarks/chapter-14-incremental-indexing.json](benchmarks/chapter-14-incremental-indexing.json);
+the public collection is
+[datasets/incremental-indexing/](datasets/incremental-indexing/) and the guide
+is [docs/14-incremental-document-indexing.md](docs/14-incremental-document-indexing.md).
+No Phase 14A white paper was created.
+
 ## What you will learn
 
 - Navigate the Hugging Face Hub and understand model cards, licenses, revisions, tokenizers, and model weights.
@@ -241,6 +266,8 @@ It records tokenizer work, fits checks, passage counts, embedding and constructi
 - Compare fixed-token and heading-aware Markdown chunking with labeled document-level and passage-level judgments.
 - Understand deterministic source fingerprints, compatibility identities, validated caches and safe index publication.
 - Measure cold versus warm startup, reuse and index cost for a local directory collection.
+- Detect document-level changes, reuse compatible passages and embeddings, reconstruct global BM25 and validate an incremental candidate against a source snapshot.
+- Interpret changed-fraction reuse, fallback and complete-rebuild crossover results rather than assuming incremental indexing always wins.
 - Expose retrieval through an Axum REST API and a minimal Next.js interface.
 - Measure retrieval quality and performance using reproducible experiments.
 - Prepare a public dataset and demonstration for Hugging Face.
@@ -360,13 +387,13 @@ All retrieval methods use the same document corpus and labeled queries. The Phas
 - Exact identifier detection and false-positive behavior for missing identifiers.
 - Query execution latency for semantic, BM25 and hybrid retrieval.
 
-The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Phase 11 adds a separate labeled chunking comparison with document-level and passage-level recall/MRR, identifier behavior, duplicate-document counts, index cost and repeated latency measurements; see [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md) and [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). Phase 12 adds cold/warm index persistence, validation, stale/corrupt handling, startup progress and heading-chunker performance measurements; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json). Phase 13 adds a separate supplemental collection, tail balancing, independent semantic/BM25 heading context, token-budget handling, procedural-completeness annotations, context-only identifier diagnostics and a compatible schema-2 cache identity; see [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md) and [benchmarks/chapter-13-contextual-enrichment.json](benchmarks/chapter-13-contextual-enrichment.json). These measurements report retrieval quality, startup, memory, disk and parity; they do not change the retrieval-quality claims of earlier phases. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
+The bundled synthetic benchmark remains the default and its committed results are preserved. The broader evaluation roadmap will extend this to the original labeled query set with Recall@5 and Recall@10, indexing time, and the Python/Rust numerical agreement report. Phase 11 adds a separate labeled chunking comparison with document-level and passage-level recall/MRR, identifier behavior, duplicate-document counts, index cost and repeated latency measurements; see [docs/11-heading-aware-chunking.md](docs/11-heading-aware-chunking.md) and [benchmarks/chapter-11-chunking.json](benchmarks/chapter-11-chunking.json). Phase 12 adds cold/warm index persistence, validation, stale/corrupt handling, startup progress and heading-chunker performance measurements; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [benchmarks/chapter-12-persistence.json](benchmarks/chapter-12-persistence.json). Phase 13 adds a separate supplemental collection, tail balancing, independent semantic/BM25 heading context, token-budget handling, procedural-completeness annotations, context-only identifier diagnostics and a compatible schema-2 cache identity; see [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md) and [benchmarks/chapter-13-contextual-enrichment.json](benchmarks/chapter-13-contextual-enrichment.json). Phase 14 adds document-level incremental indexing, schema-3 catalogs, safe passage/embedding reuse, complete BM25 reconstruction, source-snapshot revalidation and a measured changed-fraction crossover; see [docs/14-incremental-document-indexing.md](docs/14-incremental-document-indexing.md) and [benchmarks/chapter-14-incremental-indexing.json](benchmarks/chapter-14-incremental-indexing.json). These measurements report retrieval quality, startup, memory, disk and parity; they do not change the retrieval-quality claims of earlier phases. Model revisions, dataset versions, hardware, execution settings and measurement procedures are recorded. Synthetic data is useful for learning but does not establish general real-world retrieval performance. Results are reported only for executed experiments; see [docs/09-identifier-aware-hybrid-retrieval.md](docs/09-identifier-aware-hybrid-retrieval.md) and [benchmarks/chapter-09-comparison.json](benchmarks/chapter-09-comparison.json). Local-directory acceptance is qualitative unless a labeled evaluation set is supplied; see [docs/10-configurable-document-directory.md](docs/10-configurable-document-directory.md).
 
 ## Scope boundaries
 
 The core tutorial starts with one model, CPU inference, a small document corpus, and no more than three frontend screens. It deliberately excludes databases, authentication, administration, RAG, chatbots, fine-tuning, GPU acceleration, and enterprise infrastructure.
 
-Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy, configurable Markdown/plain-text directory loading, heading-aware directory chunking, persisted validated directory indexes and optional deterministic heading context/tail balancing are implemented; this is not a production search platform. PDF/Word parsing, incremental indexing, filesystem monitoring, multiple simultaneous collections and browser-driven filesystem browsing remain outside Phase 13. Persistent indexes are an application cache, not a database or a substitute for source control; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md) and [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md).
+Additional models such as BGE-small and E5-small and public benchmark datasets are optional experiments, not prerequisites for completing the tutorial. The local identifier-aware hybrid strategy, configurable Markdown/plain-text directory loading, heading-aware directory chunking, persisted validated directory indexes, optional deterministic heading context/tail balancing and document-level incremental indexing are implemented; this is not a production search platform. PDF/Word parsing, filesystem monitoring, continuous/distributed indexing, multiple simultaneous collections and browser-driven filesystem browsing remain outside Phase 14. Persistent indexes are an application cache, not a database or a substitute for source control; see [docs/12-persistent-directory-indexes-and-performance.md](docs/12-persistent-directory-indexes-and-performance.md), [docs/13-contextual-passage-enrichment.md](docs/13-contextual-passage-enrichment.md) and [docs/14-incremental-document-indexing.md](docs/14-incremental-document-indexing.md).
 
 ## Repository layout
 

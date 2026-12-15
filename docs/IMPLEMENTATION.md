@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories, Phase 11 heading-aware chunking/evaluation, Phase 12 persistent directory indexes/startup optimization and Phase 13 contextual passage enrichment/tail balancing implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
+Status: Chapters 1–8 complete; Phase 09 identifier-aware hybrid retrieval, Phase 10 configurable document directories, Phase 11 heading-aware chunking/evaluation, Phase 12 persistent directory indexes/startup optimization, Phase 13 contextual passage enrichment/tail balancing and Phase 14 incremental document indexing/computational reuse implemented; broader evaluation and chapter 10 planned. Complete one chapter at a time and stop for owner review.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -32,6 +32,18 @@ compatibility. Both transforms default to disabled. The synthetic
 demonstration, Phase 11 directory default, historical artifacts and earlier
 retrieval algorithms remain preserved. The planned Chapter 10 publishing work
 and broader evaluation remain unchanged.
+
+Phase 14 (incremental document indexing and computational reuse) is implemented
+outside the numbered tutorial chapters; see [the Phase 14 guide](14-incremental-document-indexing.md).
+It adds deterministic document identity/change plans, conservative rename
+handling, schema-3 document catalogs and build-operation metadata, safe reuse of
+unchanged passages and compatible embeddings, full BM25 reconstruction, source
+snapshot revalidation, explicit `incremental` and read-only `index plan` modes,
+API/frontend operation metadata, a standalone example, a public evaluation
+dataset, a benchmark harness and automated correctness/fallback tests. The
+synthetic demonstration, Phase 12 schema-2 loading, Phase 13 defaults, retrieval
+algorithms and historical artifacts remain preserved. No Phase 14A white paper
+or Phase 15 work was started.
 
 ## Chapter workflow
 Explain the new concept first. Implement only the current chapter. Run relevant tests and commands. Update the matching tutorial chapter with actual examples, outputs and troubleshooting. Record remaining limitations and stop. Commit or tag only with owner authorization. Never mark a planned result as measured.

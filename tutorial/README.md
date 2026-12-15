@@ -51,6 +51,14 @@ context-only identifier diagnostics and schema-2 cache compatibility. The
 synthetic demonstration, the Phase 11 directory default and the Phase 09–12
 evidence remain preserved.
 
+Phase 14 (incremental document indexing and computational reuse) is implemented
+outside the numbered tutorial chapters; see [the Phase 14 guide](../docs/14-incremental-document-indexing.md).
+It adds document-level identity and change planning, safe passage/embedding reuse,
+schema-3 catalogs, complete BM25 reconstruction, source-snapshot revalidation,
+`index plan`, the standalone incremental example, the public incremental dataset
+and a measured crossover study. The Phase 09–13 behavior, synthetic demonstration
+and historical artifacts remain preserved. No Phase 14A white paper was created.
+
 The Phase 13A research paper is [Paper 04: Beyond Token Boundaries](../docs/whitepapers/04-contextual-passage-enrichment.md).
 The retrospective Phase 12A paper is [Paper 03: The Computational Cost of Local Semantic Search](../docs/whitepapers/03-index-persistence-and-performance.md);
 it was published after Paper 04 and fills the Phase 12 position in the series.

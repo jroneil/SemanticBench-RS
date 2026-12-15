@@ -3,6 +3,8 @@
 Status: Implemented and measured on 2026-12-15. Starting revision: `e3b546f0452452107f6122e5c40c5cd076ecfadb`. This guide is the Phase 12 design, implementation, benchmark and reproducibility record.
 
 > **Retrospective research paper.** [Paper 03: The Computational Cost of Local Semantic Search](whitepapers/03-index-persistence-and-performance.md) analyzes this guide's Phase 12 evidence. Paper 03 is a retrospective Phase 12A publication released after Paper 04 (Phase 13A); its number reflects the Phase 12 position in the series, not publication order. Phase 13 and 13A are complete, and this guide remains the historical Phase 12 record. The closeout statements that Phase 13 had not been started reflect the time of the Phase 12 implementation.
+>
+> **Phase 14 extension.** [Phase 14 — Incremental Document Indexing](14-incremental-document-indexing.md) extends this persistence record with document-level change planning, schema-3 catalog metadata, safe passage/embedding reuse, complete BM25 reconstruction, source-snapshot revalidation and incremental operating modes. Schema-2 indexes remain readable; schema-3 is required for incremental reuse. This Phase 12 guide's historical measurements and decisions are preserved.
 
 Phase 12 makes directory indexes durable and validates whether a persisted index can be trusted before loading it. It also removes the worst repeated work from heading-aware chunking, adds observable startup progress, and exposes index lifecycle metadata through the API and frontend. The synthetic demonstration remains the default and keeps its 48 documents, 48 passages and fixed 128/16 configuration.
 

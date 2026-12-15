@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md) and the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md), the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md) and the [Phase 14 incremental indexing guide](14-incremental-document-indexing.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -629,6 +629,69 @@ tail/context settings and context statistics. Stop the directory server and
 restart without the `DOCUMENT_*` variables to restore the synthetic
 demonstration.
 
+### Phase 14: incremental indexing and read-only planning
+
+The public incremental collection is `datasets/incremental-indexing/source`, with
+dataset name `incremental-indexing-v1`. Use a temporary copy for mutation
+experiments. Schema-3 indexes add a document catalog and persisted build
+operation. Schema-2 indexes still load but are not incremental reuse candidates.
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+export DOCUMENT_SOURCE=directory
+export DOCUMENT_ROOT=datasets/incremental-indexing/source
+export DATASET_NAME=incremental-indexing-v1
+export DIRECTORY_INDEX_DIR=/tmp/phase14-demo-cache
+```
+
+Build a schema-3 baseline once:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline   --bin semanticbench -- index rebuild
+```
+
+Run a read-only plan. It loads source and the previous index but not the model,
+does not acquire the build lock and publishes nothing:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline   --bin semanticbench -- index plan
+```
+
+Start the explicit incremental update:
+
+```sh
+DIRECTORY_INDEX_MODE=incremental PORT=18080   cargo run --release --manifest-path backend/Cargo.toml --locked --offline   --bin semanticbench
+```
+
+`DIRECTORY_INDEX_MODE` accepts `auto` (exact compatible load or complete rebuild),
+`rebuild`, `incremental` (load, safe incremental update or observed fallback) and
+`cache-only`. The normal synthetic demonstration is unchanged. Do not use
+mutation experiments without an isolated source copy.
+
+`/api/info` shows `index_lifecycle.schema_version` and
+`last_index_operation` (mode, previous identity, source revalidation, change
+counts, passage/embedding reuse, duration and fallback reason). The **About this
+lab** panel labels this as the last persisted operation, distinct from current
+startup mode. For a no-change incremental request, the compatible index is
+loaded and the last operation remains the full build that produced it.
+
+Focused tests:
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test incremental
+```
+
+The clean benchmark is produced at a clean implementation revision:
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline   --example evaluate_incremental_indexing --   --output /tmp/phase14-incremental.json
+```
+
+The committed artifact is `benchmarks/chapter-14-incremental-indexing.json`.
+Phase 14's harness measures library stages, not process startup; see the
+[Phase 14 limitations](14-incremental-document-indexing.md#22-limitations).
+
 ## D. Manual browser testing
 
 Start both servers as in Section C. Use a browser at `http://localhost:3000`. The following is an acceptance test of the visible behavior.
@@ -1248,6 +1311,24 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 
 Observed: 4 tests passed.
 
+### Incremental indexing tests
+
+Requires the cached model but not generated synthetic indexes or a server. It
+builds temporary directory collections and schema-3 caches, compares incremental
+results with an independent complete rebuild, checks no-change load, add/modify/
+delete/rename classification, duplicate-content conservative handling, same-size/
+same-timestamp content changes, incompatible configuration and corrupt-cache
+fallback, source mutation rejection and pointer preservation, legacy schema-2
+loading without incremental reuse, Phase 13 tail/context equivalence and context
+invalidation, changed-title rename embedding invalidation, and API separation of
+current state from last operation.
+
+```sh
+cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test incremental
+```
+
+Observed: 12 tests passed.
+
 ### Startup acceptance tests
 
 Requires the cached model and both generated synthetic indexes. Spawns the compiled backend, verifies the default demonstration startup with document variables removed, and checks that directory mode without a root or with a missing root fails explicitly rather than falling back.
@@ -1286,7 +1367,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **71 tests passed** (14 library: 8 source/config + 6 context; 4 API; 5 BM25; 7 chunking; 1 chunking dataset; 1 chunking parity; 4 contextual enrichment; 5 directory loader; 3 directory API; 1 embeddings; 4 fingerprint; 3 hybrid; 2 parity; 11 persistence; 3 search; 3 startup). Tests do not skip missing model or index files; they fail instead.
+Observed: **83 tests passed** (14 library: 8 source/config + 6 context; 4 API; 5 BM25; 7 chunking; 1 chunking dataset; 1 chunking parity; 4 contextual enrichment; 5 directory loader; 3 directory API; 1 embeddings; 4 fingerprint; 3 hybrid; 12 incremental; 2 parity; 11 persistence; 3 search; 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -1408,6 +1489,7 @@ limitations.
 | `--test chunking_dataset` | No | No | No | No |
 | `--test chunking_parity` | Yes | No (public docs) | No | No |
 | `--test contextual_enrichment` | Yes | No (temporary caches) | No | No |
+| `--test incremental` | Yes | No (temporary caches) | No | No |
 | `--test directory` | No | No | No | No |
 | `--test directory_api` | Yes | No | No (in-process router) | No |
 | `--test fingerprint` | No | No | No | No |
@@ -1417,6 +1499,7 @@ limitations.
 | `--test startup` | Yes | Yes (demo acceptance) | No (spawns the binary) | No |
 | `benchmark_hybrid` example | Yes | Yes | No | No |
 | `evaluate_chunking` example | Yes | No (builds a small labeled collection in memory) | No | No |
+| `evaluate_incremental_indexing` example | Yes | No (temporary caches and generated 100-document source) | No | No |
 | `profile_chunking` example | Yes | No (public docs or supplied root) | No | No |
 | `chunking_hashes` example | Yes | No (public docs or supplied root) | No | No |
 | `persistence_demo` example | Yes | No (uses public docs and temporary cache) | No | No |
@@ -1872,6 +1955,36 @@ Phase 13 verification on 2026-12-15 included:
   public-safety sanitized private file is under
   `benchmarks/chapter-13-raw/private-acceptance.json`.
 
+Phase 14 verification on 2026-12-15 included:
+
+- Running the complete Rust suite (**83 tests**), `cargo fmt --check` and
+  `cargo clippy --all-targets -- -D warnings`; all passed. The new target is
+  `incremental` with 12 tests; the full suite retains all Phase 09–13 coverage.
+- Running frontend typecheck, lint and production build; all passed. The
+  fixture/unit suite passed **12 tests** and the real-backend integration suite
+  passed **2 tests** against fresh processes on 18080/13000. The integration
+  regenerated tracked screenshots and `benchmarks/chapter-08-observations.json`;
+  they were restored and historical artifacts were not overwritten.
+- Running the clean incremental benchmark at implementation revision
+  `400dd96a938a706e64b30d5742788acdba23451f` with `git_worktree_dirty: false`.
+  The artifact is `benchmarks/chapter-14-incremental-indexing.json`; 15 scenarios
+  (S0–S13 and C1) had `correctness.all_equal: true`. S0 and S2 used three
+  repeated library runs; others used one. S11 (100% modified) was the measured
+  crossover where the complete rebuild was faster; this is an observation for the
+  small generated collection, not an adaptive threshold.
+- Running the Phase 9 and Phase 11 historical regression commands to temporary
+  outputs: Phase 9 had zero non-timing differences; Phase 11 had only the five
+  known `semantic_index_json_bytes` +47 differences from the Phase 12 SHA-256
+  source-fingerprint representation. Historical artifacts were not modified.
+- Exercising corrupt-cache, incompatible-configuration and source-mutation
+  fallback/rejection tests. Failed candidates preserve the previous valid current
+  pointer. No private ForgeLogicWorks acceptance was rerun; the public dataset and
+  generated benchmark are the Phase 14 evidence.
+- Restoring the normal synthetic application on `127.0.0.1:8080` and
+  `127.0.0.1:3000` with 48 synthetic documents, 48 passages and fixed 128/16
+  chunking. The Phase 14 harness does not claim process-startup timings; Phase 12
+  remains the process-readiness reference.
+
 Remaining limitations of this verification and documentation:
 
 - The earlier Chapter 8A verification found port 8080 occupied by an unrelated local service. During the Phase 09 verification, the normal backend was started on the default port 8080 and verified; the integration tests continued to use 18080/13000.
@@ -1884,7 +1997,7 @@ Remaining limitations of this verification and documentation:
 - The Phase 13 supplemental collection is also small and authored during this task; its procedural line spans are not independently human-validated. The private acceptance is a six-query, single-session, unlabeled observation. Phase 13's transformations should be selected against the measured trade-offs: full context increases duplicate-document counts, BM25 length and repeated heading-term frequency, and F trades a small semantic passage-MRR loss against E for the best hybrid ranking and procedural completeness. The baseline directory default remains unchanged.
 - The selected heading candidate's full-tree build was measured while other local verification work was active, so the 1,132,825.14 ms real-world build duration is an observed acceptance cost, not a controlled speed comparison. The controlled labeled timing and the separate chunking-only measurement are the better evidence for the trade-off.
 - Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top receipt-reversal result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
-- Directory indexes are now persisted and validated, but there is no incremental document-level indexing, filesystem watcher, cross-dataset eviction policy or partial semantic/BM25 component reuse. A changed source still rebuilds a complete generation.
+- Phase 14 adds document-level incremental indexing and safe passage/embedding reuse, but there is still no filesystem watcher, continuous indexing, cross-dataset eviction/quota policy, reader lease or partial semantic-only/BM25-only component reuse. BM25 is always reconstructed from the current passage collection. Old source-identity entries remain on disk, and source snapshot isolation is not guaranteed. See the [Phase 14 guide](14-incremental-document-indexing.md#22-limitations).
 - Windows pointer replacement is weaker than Unix replacement and can require a rebuild after an interrupted replacement. The verification machine was Linux.
 - Python is optional for normal operation. The Python lock and virtual environment were verified on the recorded environment; other operating systems, Python versions and GPU configurations are not covered.
 - No network-interface-level isolation was performed to prove offline operation; offline model/index/backend commands were verified with `HF_HUB_OFFLINE=1` and Cargo's `--offline`.

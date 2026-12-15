@@ -1,5 +1,7 @@
 # Contextual Passage Enrichment and Tail Balancing
 
+> **Phase 14 extension.** [Phase 14 — Incremental Document Indexing](14-incremental-document-indexing.md) builds on this schema-2 persistence and enrichment architecture. It adds schema-3 document catalogs, document-level change planning, safe reuse of unchanged compatible passages and embeddings, complete BM25 reconstruction and incremental lifecycle observability. This Phase 13 guide and its measurements remain preserved.
+
 **Phase 13 — controlled experiments in deterministic heading context and
 passage-boundary balancing.**
 
