@@ -50,7 +50,9 @@ fn millis(start: Instant) -> f64 {
 /// one digit. Extraction is case-insensitive and returns normalized uppercase
 /// tokens in first-occurrence order without duplicates. Because matching is
 /// token-based, `SPEC-48` does not match `SPEC-482` and `SPEC-482` does not
-/// match `SPEC-4820`.
+/// match `SPEC-4820`. Segments must be ASCII alphanumeric. Directly adjacent
+/// Unicode alphanumeric characters join the same candidate, which then fails
+/// validation: `éSPEC-482` and `SPEC-482é` are not recognized as identifiers.
 pub fn extract_identifiers(text: &str) -> Vec<String> {
     let mut found = Vec::new();
     let mut current = String::new();

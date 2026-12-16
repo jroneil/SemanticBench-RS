@@ -71,9 +71,12 @@ The Next.js server reads its backend URL server-side:
 |---|---|---|
 | `BACKEND_URL` | `http://127.0.0.1:8080` | Upstream Rust API used by the same-origin proxy |
 | `PORT` | Next.js default (`3000`) | Frontend server port |
+| Host binding | `127.0.0.1` via the `npm run dev`/`npm run start` scripts | The scripts pass `-H 127.0.0.1`; Next.js itself otherwise defaults to `0.0.0.0` |
 | `NODE_ENV` | framework default | Standard Next.js mode |
 
 `BACKEND_URL` is not a browser variable. Set it in `frontend/semanticbench-ui/.env.local` or the process environment. The optional example file in the repository is not automatically copied. The frontend and backend ports are separate; the automated integration tests use 18080/13000.
+
+The package scripts bind `next dev` and `next start` to `127.0.0.1` with `-H 127.0.0.1`. `npm run dev -- -H 0.0.0.0` or an equivalent Next.js override would change that boundary; explicit network exposure is outside the supported educational configuration. The backend loopback default does not protect a network-exposed frontend proxy. The application is unauthenticated, directory collections may contain sensitive documents, and persisted indexes may contain source text and embeddings. See the root README and [RUN-AND-TEST](RUN-AND-TEST.md) for the local security boundary.
 
 ## Offline operation
 

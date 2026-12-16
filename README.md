@@ -93,7 +93,9 @@ EOF
 npm run dev
 ```
 
-Open <http://localhost:3000>. The optional `.env.local` is not needed for the default backend at `127.0.0.1:8080`; change it if the backend port changes and restart Next.js. The backend has no page at `/`; use `/api/health` or the Next.js interface.
+The documented `npm run dev` and `npm run start` scripts bind Next.js explicitly to `127.0.0.1`. The backend binds to `127.0.0.1:8080`. Open <http://localhost:3000>. The optional `.env.local` is not needed for the default backend at `127.0.0.1:8080`; change it if the backend port changes and restart Next.js. The backend has no page at `/`; use `/api/health` or the Next.js interface.
+
+**Local security boundary.** SemanticBench-RS is an unauthenticated local educational application. The Next.js same-origin proxy forwards the selected backend collection, including document retrieval. Loopback binding is the intended default boundary, not authentication. Directory collections may contain sensitive documents, and persisted indexes may contain original source text and embeddings. A loopback backend alone does not protect an externally accessible frontend proxy. Explicit network exposure or public deployment is outside the supported educational configuration and requires a separate design and security review.
 
 Expected default demonstration:
 
@@ -247,7 +249,7 @@ This is **not** the runtime AI. The finished application's runtime model is the 
 - Retrieval quality is query- and domain-dependent. Semantic similarity is not a probability; BM25/lexical identifiers and hybrid results do not guarantee the correct operational procedure.
 - No generative answer evaluation, RAG, fine-tuning, GPU, distributed indexing, watcher, external vector database or ANN is part of the implemented application.
 - Persistent/incremental indexes have storage and compatibility costs. Legacy source-identity entries remain without an automatic eviction policy; source revalidation is not filesystem snapshot isolation.
-- Local inference reduces hosted data movement but does not automatically make source directories, indexes, logs or backups secure.
+- Local inference reduces hosted data movement but does not automatically make source directories, indexes, logs or backups secure. The default frontend and backend are unauthenticated loopback services; explicit network exposure is outside the supported configuration.
 - Timings are hardware-, cache- and configuration-specific. Process startup, library stages and pure embedding time are different measurements.
 - No numbered Paper 01 is committed, and the independent Phase 15 audit is not complete. Paper 05 (Phase 14A) is committed.
 
@@ -277,4 +279,4 @@ Potential future work, not required functionality of the completed application:
 - Process-level incremental timing, query-latency benchmarks and more hardware coverage.
 - Security/data-protection guidance for local caches and operator logs.
 
-The completed application scope remains the implemented, documented and tested system. The [Phase 15 audit handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#phase-15-audit-handoff) lists what remains to review.
+The completed application scope remains the implemented, documented and tested system. The [Phase 15 audit handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) lists what remains to review.

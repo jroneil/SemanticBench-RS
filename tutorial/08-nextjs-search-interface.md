@@ -107,13 +107,13 @@ From `frontend/semanticbench-ui`:
 npm run dev
 ```
 
-Expected: Next.js 16.5.1 prints `Local: http://localhost:3000` and `Ready`. Open `http://localhost:3000`. The sidebar should show **Backend ready**. Keep both terminals running. If the backend is not on 8080, start the frontend with the matching server-side address and, if needed, another port:
+Expected: Next.js 16.5.1 prints `Local: http://localhost:3000` and `Ready`. The `npm run dev` script passes `-H 127.0.0.1`, so the listener is loopback; Next.js itself otherwise defaults to `0.0.0.0`. Open `http://localhost:3000`. The sidebar should show **Backend ready**. Keep both terminals running. If the backend is not on 8080, start the frontend with the matching server-side address and, if needed, another port:
 
 ```sh
 BACKEND_URL=http://127.0.0.1:18080 PORT=3000 npm run dev
 ```
 
-`BACKEND_URL` is read by the Next.js server and is not a `NEXT_PUBLIC_` browser variable. `PORT` is supported by the Next.js CLI for both `dev` and `start`.
+`BACKEND_URL` is read by the Next.js server and is not a `NEXT_PUBLIC_` browser variable. `PORT` is supported by the Next.js CLI for both `dev` and `start`. The scripts bind to loopback; the application is unauthenticated and its proxy exposes the active collection. Directory collections and persisted indexes can contain sensitive source text. Explicit network exposure is outside this local educational setup and requires a separate design and security review; a loopback backend alone does not protect an externally accessible frontend proxy.
 
 ### Optimized frontend build
 
@@ -124,7 +124,7 @@ npm run build
 BACKEND_URL=http://127.0.0.1:8080 PORT=3000 npm run start
 ```
 
-Open `http://localhost:3000`. Rebuild after changing frontend source or `next.config.ts`; `npm run start` serves the existing build. The Rust backend is already compiled with `--release`; its executable is `backend/target/release/semanticbench`.
+Open `http://localhost:3000`. Rebuild after changing frontend source or `next.config.ts`; `npm run start` passes `-H 127.0.0.1` and serves the existing build. The Rust backend is already compiled with `--release`; its executable is `backend/target/release/semanticbench`.
 
 ### Minimal automated verification
 

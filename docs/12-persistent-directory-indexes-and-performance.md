@@ -778,15 +778,24 @@ export DIRECTORY_INDEX_DIR=/tmp/semanticbench-directory-cache
 # Build or reuse.
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 
-# In another terminal, after the first process has built the cache:
-DOCUMENT_ROOT="$PWD/datasets/chunking/docs" \
-DIRECTORY_INDEX_MODE=cache-only \
+# In another terminal, after the first process has built the cache.
+# Repeat the exported directory configuration; an inline assignment on the
+# first server does not persist in this shell.
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+export DOCUMENT_SOURCE=directory
+export DOCUMENT_ROOT="$PWD/datasets/chunking/docs"
+export DATASET_NAME=larkspur-works-docs-v1
+export DIRECTORY_INDEX_DIR=/tmp/semanticbench-directory-cache
+DIRECTORY_INDEX_MODE=cache-only PORT=18085 \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
 `auto` builds when the cache is missing or invalid and reuses a valid compatible cache. `cache-only` refuses to reconstruct a nonexistent or invalid cache. `rebuild` ignores a compatible cache and constructs a replacement. Use `curl -sS http://127.0.0.1:8080/api/health` to poll readiness and `/api/info` to inspect `index_lifecycle`.
 
 ### 12.3 CLI inspection
+
+Run these with the same exported `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME` and `DIRECTORY_INDEX_DIR`. Without `DIRECTORY_INDEX_DIR`, `index inspect` reads the default cache instead of the temporary walkthrough cache.
 
 ```sh
 backend/target/release/semanticbench index inspect
@@ -795,7 +804,7 @@ backend/target/release/semanticbench index rebuild
 backend/target/release/semanticbench index remove <INDEX_ID>
 ```
 
-Inspect does not require a model. `index rebuild` requires directory mode. `index remove` is explicit and refuses a live build lock.
+Inspect does not require a model. `index rebuild` requires directory mode and loads the model. `index remove` is explicit and refuses a live build lock. Stop running directory servers before removing or replacing a cache they may need; a running server keeps its loaded generation in memory, while a later process may fail validation or rebuild. The directory walkthrough uses ports 18084/18085 to avoid the normal 8080/3000 application.
 
 ### 12.4 Complete persistence demonstration
 

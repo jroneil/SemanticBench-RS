@@ -111,6 +111,8 @@ Same request shape. The response includes the identifier state and hybrid hits:
 
 The RRF score is a fused rank score, not a similarity or BM25 score. The identifier map reads source document IDs, titles and original passage text. Heading context can make a reference visible to semantic/BM25 ranking, but it does not create an exact match.
 
+Identifier extraction is deliberately narrow: candidates are ASCII alphanumeric segments, hyphen-separated, beginning with an ASCII letter and containing a digit. Directly adjacent Unicode alphanumeric characters join the same candidate and make it invalid, so `éSPEC-482` and `SPEC-482é` do not activate the exact-identifier constraint. `SPEC-4820` and `SPEC-48` are distinct identifiers, not matches for `SPEC-482`. A query with no recognized identifier is an ordinary lexical/conceptual query; identifier-like text that does not satisfy the extraction rules is also treated as ordinary text. See [Phase 09](09-identifier-aware-hybrid-retrieval.md#identifier-recognition) and [Chapter 09](../tutorial/09-identifier-aware-hybrid-retrieval.md).
+
 ## POST /api/search/compare
 
 Runs semantic and BM25 against the same query and returns both:

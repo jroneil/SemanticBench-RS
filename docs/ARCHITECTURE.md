@@ -9,8 +9,9 @@ Companion references: [configuration](CONFIGURATION.md), [API](API.md), [run-and
 ## Components
 ```mermaid
 flowchart TD
-  HF[Hugging Face Hub] --> Cache[Local model cache]
-  Cache --> Candle[Rust Candle inference]
+  HF[Hugging Face Hub] --> ModelCache[(Local Hugging Face model artifact cache)]
+  ModelCache --> Candle[Rust Candle inference]
+  ModelCache -. tokenizer .-> Chunker
   Synthetic[Synthetic JSON dataset] --> Loader[Document source loader]
   Directory[Configured .md/.txt directory] --> Loader
   Loader --> Corpus[Active document collection]
@@ -19,9 +20,11 @@ flowchart TD
   Transform --> Candle
   Transform --> BM25[Native Rust BM25]
   Transform --> Identifiers[Source-only identifier map]
-  Chunker -. persist .-> Cache[Validated directory index cache]
-  Cache -. validated load .-> Vectors
-  Cache -. validated load .-> BM25
+  Candle -. persist .-> DirIndexCache[(Validated directory index cache)]
+  BM25 -. persist .-> DirIndexCache
+  DirIndexCache -. validated load .-> Vectors
+  DirIndexCache -. validated load .-> BM25
+  DirIndexCache -. validated load .-> Identifiers
   Candle --> Vectors[In-memory vectors]
   Vectors --> API[Axum API]
   BM25 --> API
@@ -69,7 +72,9 @@ flowchart TD
 
 The exact visual comparison is in [Figure 00-5](whitepapers/charts/fig-00-5-reuse-and-incremental.svg). The source-only identifier map and the eligibility rules are unchanged; contextual identifiers are not exact matches. The current schema is 3; schema-2 indexes load but are not incremental reuse candidates.
 
-**API and frontend.** The browser talks to the Next.js same-origin proxy, which calls the Axum API. The [API reference](API.md) lists health, info, search, comparison and document endpoints. The frontend separates the current index lifecycle from the last persisted operation and preserves source/context inspection.
+**Two caches, two lifecycles.** The Hugging Face model artifact cache contains model configuration, tokenizer files and weights required to load the local neural network; hf-hub reads it and Candle never reads the directory index cache. The validated directory index cache contains document catalogs, passages, embeddings, lexical indexes, provenance and compatibility metadata for the active source. The source loader, chunker and persistence lifecycle write and validate it; loading it populates in-memory vectors, BM25 and the source-only identifier map. The two caches can be removed and versioned independently. A model cache miss affects inference availability; a directory cache miss affects only validated reuse of a prepared collection.
+
+**API and frontend.** The browser talks to the Next.js same-origin proxy, which calls the Axum API. The documented Next.js scripts bind the local server to `127.0.0.1`; the backend defaults to `127.0.0.1:8080`. The application is unauthenticated. Loopback binding is the intended local boundary, not authentication, and a loopback backend alone does not protect an externally accessible frontend proxy. Directory sources may contain sensitive documents; persisted indexes contain source text and embeddings. The [API reference](API.md) lists health, info, search, comparison and document endpoints. The frontend separates the current index lifecycle from the last persisted operation and preserves source/context inspection.
 
 ## Design
 Use hf-hub for pinned downloads, tokenizers for model input, Candle for CPU inference, and safetensors weights. Read the model card and configuration before selecting pooling, truncation and normalization. Load once at startup; perform blocking inference outside async executor threads. Keep the corpus and indexes immutable during a benchmark. Python is a development reference only, not a runtime dependency. Ollama is not required.

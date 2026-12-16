@@ -189,7 +189,7 @@ Incremental indexing reuses compatible document work and reconstructs the global
 
 ## Next
 
-The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#phase-15-audit-handoff). No Chapter 15 is planned; the independent Phase 15 audit is a separate review.
+The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Chapter 15 is planned; the independent Phase 15 audit is a separate review.
 
 ## Chapter navigation
 

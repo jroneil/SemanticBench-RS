@@ -2,7 +2,7 @@
 
 This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The current configuration and endpoint references are in [docs/CONFIGURATION.md](CONFIGURATION.md) and [docs/API.md](API.md); the learning-path map is [docs/LEARNING-PATH-MATRIX.md](LEARNING-PATH-MATRIX.md). The Phase 14C documentation verification is at the end. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md), the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md), the [Phase 14 incremental indexing guide](14-incremental-document-indexing.md) and [Paper 05](whitepapers/05-incremental-indexing.md); this guide concentrates on commands and observable behavior.
 
-The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
+The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The documented `npm run dev` and `npm run start` scripts bind Next.js to `127.0.0.1` with `-H 127.0.0.1`; Next.js itself otherwise defaults to `0.0.0.0`. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
 Automated integration tests deliberately use a different pair of ports:
 
@@ -321,7 +321,7 @@ Starting directory: `frontend/semanticbench-ui`.
 npm run dev
 ```
 
-With the backend on the default 8080, no other variable is needed. `BACKEND_URL` is read by the Next.js server, not by the browser. If the backend uses another port, set it when starting Next.js (or in the optional `.env.local` described above):
+With the backend on the default 8080, no other variable is needed. `BACKEND_URL` is read by the Next.js server, not by the browser. The documented scripts bind Next.js to loopback; `PORT` changes the port but not the bind address. If the backend uses another port, set it when starting Next.js (or in the optional `.env.local` described above):
 
 ```sh
 BACKEND_URL=http://127.0.0.1:18080 PORT=3000 npm run dev
@@ -338,6 +338,8 @@ Expected startup message (port and timing vary):
 ```
 
 Open `http://localhost:3000` (or `http://127.0.0.1:3000`) in a browser. The sidebar should show **Backend ready** and the top bar **SYSTEM ONLINE** once the health and information requests succeed. If it shows **Backend unavailable**, see Section J. Keep both terminals running; stopping either process stops that part of the application.
+
+**Local exposure and sensitive data.** This application has no authentication. The frontend proxy forwards the active collection's document and search endpoints, so a network-reachable frontend would expose that collection even when the backend itself is loopback-only. Loopback binding is the intended default security boundary; it is not an authentication or authorization system. Directory collections may contain sensitive documents, and persisted indexes may contain original source text and embeddings. Explicit network exposure is outside the supported educational configuration; `-H 0.0.0.0` or a reverse proxy would require a separate design and security review. Do not treat a local backend as protection for an externally accessible frontend proxy.
 
 ### Development versus optimized production builds
 
@@ -362,7 +364,7 @@ Route (app)
 └ ○ /example
 ```
 
-The `ƒ` route is the server-side same-origin proxy; it needs `BACKEND_URL` when the server starts. `npm run start` serves the prebuilt output and also prints a `Local: http://localhost:3000` line and `✓ Ready`. Rebuild after changing frontend source or `next.config.ts`. The Rust side already uses a release build with `cargo run --release`; the compiled executable is described in Section K.
+The `ƒ` route is the server-side same-origin proxy; it needs `BACKEND_URL` when the server starts. `npm run start` serves the prebuilt output and also prints a `Local: http://localhost:3000` line and `✓ Ready`. The `start` script passes `-H 127.0.0.1`. Rebuild after changing frontend source or `next.config.ts`. The Rust side already uses a release build with `cargo run --release`; the compiled executable is described in Section K.
 
 Normal application use does not require an internet connection after the crates, npm packages, model and indexes are cached. The backend was verified with `HF_HUB_OFFLINE=1` against the cached model and indexes. Network-interface isolation was not part of that verification; see the limitations at the end.
 

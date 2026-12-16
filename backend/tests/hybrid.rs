@@ -1,6 +1,7 @@
 use semanticbench::{
+    chunking::ChunkingStrategy,
     hybrid::{analyze_query, extract_identifiers, HybridIndex},
-    search::{ChunkConfig, Index as SemanticIndex, Passage},
+    search::{ChunkConfig, Index as SemanticIndex, Passage, PassageMetadata},
     MODEL, REVISION,
 };
 
@@ -120,4 +121,88 @@ fn identifier_index_searches_ids_text_and_requires_all_constraints() {
         index.identifier_matches(&["CAL-002".into(), "CAL-003".into()]),
         Vec::<usize>::new()
     );
+}
+
+#[test]
+fn identifier_extraction_boundaries_match_the_documented_policy() {
+    assert_eq!(extract_identifiers("SPEC-482"), vec!["SPEC-482"]);
+    assert_eq!(extract_identifiers("spec-482"), vec!["SPEC-482"]);
+    assert_eq!(extract_identifiers("SPEC-4820"), vec!["SPEC-4820"]);
+    assert_eq!(extract_identifiers("SPEC-48"), vec!["SPEC-48"]);
+
+    // Directly adjacent Unicode alphanumerics join the candidate, which then
+    // fails the ASCII-only identifier validation. This is the preserved policy.
+    assert_eq!(extract_identifiers("éSPEC-482"), Vec::<String>::new());
+    assert_eq!(extract_identifiers("SPEC-482é"), Vec::<String>::new());
+
+    assert_eq!(
+        extract_identifiers("(SPEC-482), [PX-777]; G-204."),
+        vec!["SPEC-482", "PX-777", "G-204"]
+    );
+    assert_eq!(
+        extract_identifiers("SPEC-482--PART-99"),
+        vec!["SPEC-482", "PART-99"]
+    );
+    assert_eq!(
+        extract_identifiers("SPEC-482, PX-777 and SPEC-482"),
+        vec!["SPEC-482", "PX-777"]
+    );
+}
+
+#[test]
+fn missing_and_context_only_identifiers_keep_exact_source_evidence() {
+    let mut with_context = passage(
+        0,
+        "doc-valve-a-isolation",
+        "Valve isolation procedure",
+        "Close the isolation valve before servicing the pump.",
+    );
+    with_context.metadata = Some(PassageMetadata {
+        relative_path: "valve-isolation.md".into(),
+        section_heading: Some("Valve A isolation — VLV-310".into()),
+        heading_path: vec!["Valve A isolation — VLV-310".into()],
+        line_start: 1,
+        line_end: 3,
+        token_count: 9,
+        chunking_strategy: ChunkingStrategy::Heading,
+        semantic_input: Some(
+            "Valve isolation procedure > Valve A isolation — VLV-310\n\nClose the isolation valve before servicing the pump."
+                .into(),
+        ),
+        bm25_input: Some(
+            "Valve A isolation — VLV-310\n\nClose the isolation valve before servicing the pump."
+                .into(),
+        ),
+        context: None,
+        tail_balanced: false,
+    });
+    let semantic = semantic_index(vec![with_context]);
+    let index = HybridIndex::build(&semantic);
+
+    assert_eq!(
+        extract_identifiers(&semantic.passages[0].text),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        extract_identifiers(
+            semantic.passages[0]
+                .metadata
+                .as_ref()
+                .and_then(|metadata| metadata.semantic_input.as_deref())
+                .expect("semantic input")
+        ),
+        vec!["VLV-310"],
+        "the context prefix can contain an identifier-shaped reference"
+    );
+    assert!(!index.contains_identifier("VLV-310"));
+    assert_eq!(
+        index.identifier_matches(&["VLV-310".into()]),
+        Vec::<usize>::new(),
+        "the exact map reads source document ID, title and passage text, not context"
+    );
+
+    assert!(!index.contains_identifier("SPEC-452"));
+    assert!(index
+        .identifier_matches(&["SPEC-452".into(), "VLV-310".into()])
+        .is_empty());
 }

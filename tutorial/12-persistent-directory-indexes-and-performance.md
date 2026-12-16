@@ -85,23 +85,81 @@ The `index plan` and `index inspect` commands can inspect cache and planning sta
 6. Use `index inspect` to compare the source fingerprint, compatibility and disk footprint.
 7. Read the schema-3 catalog and build-operation metadata in the manifest; Chapter 14 explains how incremental planning uses them.
 
-## Complete commands
+## Complete commands (two clean shells)
+
+This walkthrough uses a temporary cache and an unused port, so it can run beside the normal synthetic demonstration. If you are not running the normal application, you may use port 8080 instead. Run the commands from the repository root. Do not change the committed source tree.
+
+### Terminal 1 — build and start the directory application
 
 ```sh
-# A temporary cache; never point the demo at committed source.
-DIRECTORY_INDEX_DIR=/tmp/semanticbench-persistence-cache \
-DIRECTORY_INDEX_MODE=auto \
-DOCUMENT_SOURCE=directory \
-DOCUMENT_ROOT=datasets/chunking/docs \
-DATASET_NAME=persistence-tutorial \
-cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+export DOCUMENT_SOURCE=directory
+export DOCUMENT_ROOT="$PWD/datasets/chunking/docs"
+export DATASET_NAME=persistence-tutorial
+export DIRECTORY_INDEX_DIR=/tmp/semanticbench-persistence-cache
+export DIRECTORY_INDEX_MODE=auto
+PORT=18084 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
 
-# Inspect the selected cache from another terminal, without loading the model.
+Leave this process running. The first start builds the schema-3 directory index in the temporary cache; a later start with the same source and configuration loads it. Poll it in another shell:
+
+```sh
+curl -sS http://127.0.0.1:18084/api/health
+curl -sS http://127.0.0.1:18084/api/info | jq '{source_type,collection_name,document_count,passage_count,index_id:.index_lifecycle.index_id,initialization:.index_lifecycle.initialization_mode}'
+```
+
+### Terminal 2 — inspect the same cache without ambient variables
+
+Set the same directory configuration explicitly in this shell. The `DIRECTORY_INDEX_DIR` is the important cache selector; without it the CLI would inspect the default cache instead.
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+export DOCUMENT_SOURCE=directory
+export DOCUMENT_ROOT="$PWD/datasets/chunking/docs"
+export DATASET_NAME=persistence-tutorial
+export DIRECTORY_INDEX_DIR=/tmp/semanticbench-persistence-cache
+
+# Metadata-only: no model load and no publication.
 backend/target/release/semanticbench index inspect
 backend/target/release/semanticbench index inspect <INDEX_ID>
-backend/target/release/semanticbench index rebuild
-backend/target/release/semanticbench index remove <INDEX_ID>
 ```
+
+`index inspect` reads the persisted cache and prints validation, compatibility, source fingerprint, dataset, model, chunking, counts, generation and footprint. It does not load the model. `<INDEX_ID>` is the value shown by `index inspect` or `/api/info`.
+
+To verify that a fresh process can load the same cache without building, start cache-only on a second unused port while Terminal 1 remains running:
+
+```sh
+DIRECTORY_INDEX_MODE=cache-only PORT=18085 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
+```
+
+In another shell, `curl -sS http://127.0.0.1:18085/api/health` should report ready, and `/api/info` should report `index_lifecycle.initialization_mode: "loaded"` with the same index ID. `cache-only` does not rebuild; it refuses if the cache is missing, stale or incompatible. Stop this second process after checking.
+
+### Rebuild with the correct directory configuration
+
+Stop the running directory servers before a clean rebuild. A running server keeps the generation it loaded in memory; a rebuild publishes a new current pointer for future starts. Do not remove an active cache entry while an application may still need it.
+
+```sh
+# In Terminal 2, after Terminal 1 and the cache-only process have stopped.
+backend/target/release/semanticbench index rebuild
+```
+
+`index rebuild` uses `DOCUMENT_SOURCE=directory`, the exported `DOCUMENT_ROOT`, `DATASET_NAME` and `DIRECTORY_INDEX_DIR` to build and publish a new generation. It loads the model and generates embeddings, unlike `index inspect`. The `DIRECTORY_INDEX_MODE` variable is irrelevant to this explicit CLI operation. Confirm the new source and index with:
+
+```sh
+backend/target/release/semanticbench index inspect
+```
+
+### Cleanup
+
+Only after all directory servers have stopped, remove the temporary cache and any optional selected entry:
+
+```sh
+rm -rf /tmp/semanticbench-persistence-cache
+```
+
+`index remove <INDEX_ID>` is an explicit cache-entry removal operation. Do not use it on a cache that a running process or another terminal still needs. The normal synthetic demonstration does not use this temporary directory cache.
 
 The `DIRECTORY_INDEX_DIR` default is `<backend>/indexes/directory`; runtime settings such as the port, concurrency, cache path and mode are not part of the index compatibility identity.
 
@@ -112,6 +170,8 @@ The `DIRECTORY_INDEX_DIR` default is `<backend>/indexes/directory`; runtime sett
 - A stale source causes a compatibility failure; `auto`/`rebuild` creates a replacement; `cache-only` refuses.
 - A corrupt or incompatible previous index is rejected rather than silently used.
 - `index inspect` shows source, compatibility, validation and footprint metadata.
+- A cache-only server reports `initialization_mode: "loaded"` and the same index ID; it does not build. An incompatible, stale or corrupt cache is refused.
+- `index rebuild` builds a new directory generation from the intended `DOCUMENT_ROOT`; `index inspect` shows the new generation. It loads the model, unlike metadata-only inspection.
 
 ## Integration
 
@@ -133,6 +193,15 @@ In the public process-readiness measurements, cold startup was 3,818.99 ms and w
 
 Paper 03 records the 47-byte source-fingerprint representation difference between historical Phase 11 evidence and the later SHA-256 representation. It is a serialized-representation difference, not a retrieval regression.
 
+## Troubleshooting
+
+- **`index inspect` shows the default cache or empty data.** Re-export `DOCUMENT_SOURCE`, `DOCUMENT_ROOT`, `DATASET_NAME` and `DIRECTORY_INDEX_DIR` in this shell. Inline assignments on the first `cargo run` do not persist for a later terminal.
+- **`index rebuild` says directory mode is required.** Set `DOCUMENT_SOURCE=directory` and `DOCUMENT_ROOT` explicitly. The explicit CLI rebuild does not inherit the first server's environment.
+- **Cache-only refuses.** The cache is missing, stale or incompatible with the current configuration. Start with `DIRECTORY_INDEX_MODE=auto` once, inspect the source fingerprint and compatibility, or run `index rebuild`; do not force cache-only to build.
+- **Port already in use.** The walkthrough uses 18084 and 18085 to avoid the normal 8080/3000 application. Choose other unused ports and use the same port in the `curl` command.
+- **`index inspect` does not load the model.** That is intentional; it validates persisted metadata and source identity. `index rebuild` performs model inference and may take longer.
+- **An active cache was removed.** A running server already loaded its generation into memory, but a later `cache-only` or `auto` start may fail validation or rebuild. Stop directory servers before removing entries or changing the temporary cache.
+
 ## Known limitations
 
 - Source snapshot revalidation is a final reread, not filesystem snapshot isolation.
@@ -140,7 +209,7 @@ Paper 03 records the 47-byte source-fingerprint representation difference betwee
 - No automatic eviction, quota or reader-lease protocol.
 - No Windows replacement guarantee; the verification machine was Linux.
 - The cache contains source text and embeddings and must be protected accordingly.
-- The persistent cache is not a database and does not replace source control.
+- The persistent cache is not a database and does not replace source control. A running server keeps its loaded generation in memory; a rebuild updates the current pointer for future starts. Do not remove an active cache entry while another process may need it.
 
 ## Reader exercises
 

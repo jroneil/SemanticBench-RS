@@ -51,4 +51,4 @@ The core single-model tutorial and its documented Phase 09–14 implementations 
 
 ## Audit boundary
 
-This roadmap is a documentation record. It does not itself perform the independent Phase 15 audit. The audit handoff is in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#phase-15-audit-handoff). No Phase 15 work or audit is claimed here.
+This roadmap is a documentation record. It does not itself perform the independent Phase 15 audit. The audit handoff is in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Phase 15 work or audit is claimed here.

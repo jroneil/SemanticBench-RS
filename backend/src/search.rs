@@ -431,7 +431,7 @@ impl Index {
 /// the corpus and passage configuration. This helper is shared by complete
 /// builds and incremental updates so their passage metadata, ordering and
 /// identifiers cannot drift.
-pub(crate) fn directory_passages_for_document(
+pub fn directory_passages_for_document(
     document: &Document,
     config: &DirectoryPassageConfig,
     tokenizer: &Tokenizer,
