@@ -8,6 +8,8 @@ The project is intended for experienced software developers who are new to machi
 
 Success means a reader can follow the tutorial, understand the implementation, and reproduce the results on ordinary CPU hardware. This is not a commercial product or an enterprise search platform.
 
+> **Current scope (Phase 15A).** SemanticBench-RS is intended for local educational and experimental use. Public network deployment is outside the current project scope; authentication, enterprise identity and production infrastructure are not required. The documented frontend and backend bind to loopback; explicit network exposure requires separate review. The independent Phase 15 audit concluded, Phase 15A approved remediation is recorded in [docs/audit](docs/audit/README.md), and Phase 15B independent verification is pending.
+
 ## 2. Agent operating rules
 
 - Act as both an implementation assistant and a technical instructor.
@@ -66,7 +68,7 @@ Additional models (BGE-small and E5-small), public benchmark datasets, hybrid se
 
 ## 5. Tutorial roadmap
 
-> **Current status (Phase 14C).** This table is the original mission plan, not the current completed chapter sequence. Chapters 01–14 are complete; Chapters 09–14 are guided implementation studies of Phases 09–14. The original Chapter 10 “Publishing” goal was not implemented as a numbered tutorial chapter; external publication remains future. See [tutorial/README.md](tutorial/README.md), [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and [docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+> **Current status (Phase 15A).** This table is the original mission plan, not the current completed chapter sequence. Chapters 01–14 are complete; Chapters 09–14 are guided implementation studies of Phases 09–14. The independent Phase 15 audit concluded and Phase 15A approved remediation is complete; Phase 15B verification is pending. The original Chapter 10 “Publishing” goal was not implemented as a numbered tutorial chapter; external publication remains future. See [tutorial/README.md](tutorial/README.md), [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and [docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
 
 | Chapter | Topic | Completion evidence |
 |---|---|---|

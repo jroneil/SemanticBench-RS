@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 01–14 and Phases 09–14 are implemented. Phase 14C reconciled the tutorial, README and supporting documentation. The independent Phase 15 architecture, research and educational audit is pending. Broader evaluation and external publication remain future work; no external publication or certification is claimed.
+Status: Chapters 01–14 and Phases 09–14 are implemented. The independent Phase 15 architecture, research and educational audit (Codex) concluded; Phase 15A approved remediation (DeepSeek) is complete; independent Phase 15B verification is pending. Broader evaluation and external publication remain future work; no external publication or certification is claimed.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -23,11 +23,11 @@ Chapters 01–08 are the progressive build sequence and have historical Git chec
 
 The original project plan had a Chapter 10 “Publishing” goal. It was not implemented as a numbered tutorial chapter; Chapter 10 is the configurable directory chapter. External publication (for example, a Hugging Face Space) remains a separate future deliverable, not a completed capability. No external deployment is claimed.
 
-Phase 14C reconciled the tutorial landing page, root README, prompt index, white-paper status, configuration/API references, architecture links, benchmark register and [reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md). The [learning-path matrix](LEARNING-PATH-MATRIX.md) links chapters, phases, prompts, examples, datasets, benchmarks and papers. Phase 14C did not change application behavior, model inference, retrieval, persistence, incremental indexing, default configurations or historical benchmark artifacts.
+Phase 14C reconciled the tutorial landing page, root README, prompt index, white-paper status, configuration/API references, architecture links, benchmark register and [reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md). Phase 15A added the minimal hybrid, directory and context examples, clarified identifier boundaries and the local frontend security boundary, repaired the Phase 12/14 command instructions, and recorded [the Phase 15A dispositions](audit/PHASE-15A-FINDING-DISPOSITIONS.md), [verification](audit/PHASE-15A-VERIFICATION-RESULTS.md) and [closeout](audit/PHASE-15A-REMEDIATION-CLOSEOUT.md). The [learning-path matrix](LEARNING-PATH-MATRIX.md) links chapters, phases, prompts, examples, datasets, benchmarks and papers. Phase 14C did not change application behavior, model inference, retrieval, persistence, incremental indexing, default configurations or historical benchmark artifacts.
 
 ## Remaining work and future work
 
-- Independent Phase 15 architecture, research and educational audit.
+- Independent Phase 15B verification of the Phase 15A remediation. The Phase 15 audit and Phase 15A implementation are complete.
 - A committed numbered Paper 01 (the preliminary paraphrase study is currently unnumbered). Paper 05 (Phase 14A) is committed.
 - Broader labeled evaluation and independent relevance judgments.
 - Additional supported models with explicit compatibility/re-embedding policy.
@@ -35,7 +35,7 @@ Phase 14C reconciled the tutorial landing page, root README, prompt index, white
 - Process-level incremental timing and broader hardware coverage.
 - External publication/deployment review.
 
-These are not hidden implemented features. The [root README](../README.md), [tutorial index](../tutorial/README.md) and [Phase 14C report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) describe the current scope and gaps. Paper 05 is the Phase 14A incremental-indexing study.
+These are not hidden implemented features. The [root README](../README.md), [tutorial index](../tutorial/README.md) and [Phase 14C report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) describe the current scope and gaps. Paper 05 is the Phase 14A incremental-indexing study. The current audit and remediation records are in [docs/audit](audit/README.md).
 
 ## Chapter workflow (historical operating rule)
 
@@ -51,4 +51,4 @@ The core single-model tutorial and its documented Phase 09–14 implementations 
 
 ## Audit boundary
 
-This roadmap is a documentation record. It does not itself perform the independent Phase 15 audit. The audit handoff is in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Phase 15 work or audit is claimed here.
+This roadmap is a documentation record. The independent Phase 15 audit concluded and Phase 15A remediation is recorded separately in [docs/audit](audit/README.md); Phase 15B verification is pending. The historical Phase 14C handoff remains in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff).

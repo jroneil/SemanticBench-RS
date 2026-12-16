@@ -162,7 +162,7 @@ The 12 incremental tests cover reuse/equivalence, no-change loading, determinist
 - Old cache entries are retained; no automatic eviction/quota/reader lease.
 - Source revalidation is a final reread, not snapshot isolation.
 - One CPU model and small public workload; the crossover is an observation, not a policy.
-- Paper 05 (Phase 14A) is the research study; no Phase 15 audit is complete.
+- Paper 05 (Phase 14A) is the research study. The independent Phase 15 audit has concluded; Phase 15A remediation is complete and Phase 15B independent verification is pending.
 
 ## Reader exercises
 
@@ -189,7 +189,7 @@ Incremental indexing reuses compatible document work and reconstructs the global
 
 ## Next
 
-The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Chapter 15 is planned; the independent Phase 15 audit is a separate review.
+The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Chapter 15 is planned. The independent Phase 15 audit and Phase 15A remediation are recorded in [docs/audit](../docs/audit/README.md); Phase 15B independent verification is pending, and the historical [Phase 14C handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available.
 
 ## Chapter navigation
 

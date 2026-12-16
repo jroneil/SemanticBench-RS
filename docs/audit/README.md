@@ -1,6 +1,6 @@
 # Phase 15 independent audit
 
-The audit concerns committed revision `b16060d` and does not authorize remediation or publication. The product-owner-modified Phase 09 prompt in the working tree was preserved and excluded from the audit commit.
+The original audit concerns committed revision `b16060d` and did not itself authorize remediation or publication. The product owner subsequently authorized Phase 15A. The product-owner-modified Phase 09 prompt in the working tree was preserved and excluded from the audit commit; it is now part of the Phase 15A record as restored content. The original findings and severities remain unchanged.
 
 - [Independent audit](PHASE-15-INDEPENDENT-AUDIT.md): scope, architecture, correctness, security, research and release assessment.
 - [Findings register](AUDIT-FINDINGS-REGISTER.md): severity, evidence, reproduction and proposed acceptance criteria.
@@ -12,3 +12,13 @@ The audit concerns committed revision `b16060d` and does not authorize remediati
 - [Lifecycle test](lifecycle-check.py), [cache adversarial test](persistence-adversarial.py), [identifier/BM25 example](identifier-bm25-check.rs) and [research recalculation](recalculate-research.py): sanitized independent experiments.
 
 Historical evidence and newly executed checks are distinguished throughout. Checks have limited input and environment coverage; absence of a finding is not proof of security or universal correctness.
+
+## Phase 15A remediation (separate from the independent audit)
+
+The product owner approved remediation of the six findings after the audit. The independent audit concluded; Phase 15B verification has not started. The Phase 15A records are separate from and do not replace the original audit:
+
+- [Phase 15A finding dispositions](PHASE-15A-FINDING-DISPOSITIONS.md): status `Remediated — pending independent verification`; original and product-owner severities, changed files, evidence and Phase 15B checks.
+- [Phase 15A verification results](PHASE-15A-VERIFICATION-RESULTS.md): commands, actual counts, listener evidence, clean-shell instructions and limitations.
+- [Phase 15A remediation closeout](PHASE-15A-REMEDIATION-CLOSEOUT.md): approved scope, product-owner decisions, educational improvements, historical preservation and Phase 15B handoff.
+
+SB-AUD-003 remains **High** in the original audit; the product owner separately classifies it **Medium** for the intended local educational/experimental environment, with the rationale recorded in the dispositions. SB-AUD-002 distinguishes prompt availability from historical provenance. DeepSeek's implementation verification is not independent audit closure.

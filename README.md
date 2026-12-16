@@ -2,7 +2,7 @@
 
 **A local, reproducible tutorial and reference implementation for Hugging Face embeddings, Rust Candle inference, semantic search, BM25, hybrid retrieval and practical AI architecture.**
 
-> **Status:** Chapters 01–14 are complete, including the Phase 09–14 guided implementation studies. Phase 14C reconciled the tutorial, README and documentation. The independent Phase 15 architecture, research and educational audit has not been performed. The application remains an educational and experimental reference implementation, not a certified production search platform.
+> **Status:** Chapters 01–14 are complete, including the Phase 09–14 guided implementation studies. The independent Phase 15 architecture, research and educational audit (Codex) has concluded. Phase 15A approved remediation (DeepSeek) is complete; the independent Phase 15B verification is pending. The application is intended for local educational and experimental use; public network deployment is outside the current scope. It remains a reference implementation, not a certified production search platform.
 
 SemanticBench-RS is an educational and experimental local AI information-retrieval application. It combines a pretrained neural embedding model with conventional software engineering: deterministic chunking, source provenance, lexical BM25, reciprocal-rank fusion, validated persistent indexes and incremental indexing. It runs on CPU with one pinned model and no paid inference service. The project exists to teach the technology, prove the results and keep the system small enough to understand.
 
@@ -231,7 +231,7 @@ npm run lint
 npm run build
 ```
 
-Browser fixture/integration tests need the documented servers and Chrome setup. The complete commands, test port pairs, expected output and troubleshooting are in [RUN-AND-TEST.md](docs/RUN-AND-TEST.md). The latest Phase 14C reconciliation verified the complete Rust suite, representative examples, the normal application and links; see the [reconciliation report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md). Test counts and availability can change with dependencies and environment; use the current run, not an old count, as the evidence.
+Browser fixture/integration tests need the documented servers and Chrome setup. The complete commands, test port pairs, expected output and troubleshooting are in [RUN-AND-TEST.md](docs/RUN-AND-TEST.md). The latest Phase 15A verification exercised the complete Rust suite, the new examples, the frontend fixture/integration suites, the Chapter 12 two-shell workflow, loopback listeners and the normal application; see the [Phase 15A verification results](docs/audit/PHASE-15A-VERIFICATION-RESULTS.md). Test counts and availability can change with dependencies and environment; use the current run, not an old count, as the evidence.
 
 Benchmark protocols and the experiment register are in [BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md). Public datasets have individual READMEs under [datasets/](datasets/). Some examples write the committed artifact path; run them on an isolated checkout or restore the artifact afterward. The historical benchmark files are not changed by this documentation reconciliation.
 
@@ -251,9 +251,9 @@ This is **not** the runtime AI. The finished application's runtime model is the 
 - Persistent/incremental indexes have storage and compatibility costs. Legacy source-identity entries remain without an automatic eviction policy; source revalidation is not filesystem snapshot isolation.
 - Local inference reduces hosted data movement but does not automatically make source directories, indexes, logs or backups secure. The default frontend and backend are unauthenticated loopback services; explicit network exposure is outside the supported configuration.
 - Timings are hardware-, cache- and configuration-specific. Process startup, library stages and pure embedding time are different measurements.
-- No numbered Paper 01 is committed, and the independent Phase 15 audit is not complete. Paper 05 (Phase 14A) is committed.
+- No numbered Paper 01 is committed. Paper 05 (Phase 14A) is committed; the independent Phase 15 audit is complete and Phase 15B verification of Phase 15A is pending.
 
-The [Phase 14C report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining documentation and audit gaps.
+The [Phase 15 audit](docs/audit/README.md) and [Phase 15A closeout](docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md) record the findings, approved remediation and Phase 15B handoff; the historical [Phase 14C report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the earlier reconciliation.
 
 ## License and attribution
 
@@ -271,7 +271,7 @@ This is not legal advice. Verify model, dataset and dependency terms for your in
 Potential future work, not required functionality of the completed application:
 
 - A committed Paper 01 (the unnumbered paraphrase study needs an editorial decision). Paper 05 (Phase 14A) is already committed.
-- Independent Phase 15 architecture, research and educational audit.
+- Independent Phase 15B verification of the Phase 15A remediation. The Phase 15 audit and Phase 15A implementation are complete.
 - Broad public collections and independent relevance judgments.
 - Additional models with explicit compatibility and re-embedding policies.
 - Finer-grained passage reuse and a justified adaptive rebuild policy.
@@ -279,4 +279,4 @@ Potential future work, not required functionality of the completed application:
 - Process-level incremental timing, query-latency benchmarks and more hardware coverage.
 - Security/data-protection guidance for local caches and operator logs.
 
-The completed application scope remains the implemented, documented and tested system. The [Phase 15 audit handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) lists what remains to review.
+The completed application scope remains the implemented, documented and tested system. The [Phase 15 independent audit](docs/audit/README.md) and [Phase 15A closeout](docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md) record the findings, approved remediation and Phase 15B handoff. The historical [Phase 14C handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available as the earlier record.

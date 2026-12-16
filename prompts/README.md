@@ -43,8 +43,11 @@ The preserved files mix several kinds of work:
 - **Documentation reconciliation prompts** bring the tutorial, README and
   supporting documentation into agreement with the implemented application
   (`14c`).
-- **Independent audit prompts** belong to the separate Phase 15 review. No
-  Phase 15 audit prompt is executed by Phase 14C.
+- **Independent audit prompts** created the Phase 15 review, executed by Codex.
+  The two continuation prompts resumed that incomplete audit without changing
+  its scope. **Phase 15A remediation** was performed by DeepSeek under a
+  product-owner-approved prompt after the audit; **Phase 15B** is the subsequent
+  independent verification and has not started.
 
 ## Execution order
 
@@ -65,7 +68,7 @@ numeric filename order. The key exceptions are called out explicitly:
 | 10 | [`07-axum-rest-api.md`](07-axum-rest-api.md) | Chapter 7 | Implementation | Axum API |
 | 11 | [`08-nextjs-search-interface.md`](08-nextjs-search-interface.md) | Chapter 8 | Implementation | Next.js frontend |
 | 12 | [`08a-run-and-test-documentation.md`](08a-run-and-test-documentation.md) | Startup/testing documentation | Documentation follow-up | Expands installation and testing instructions |
-| 13 | [`09-identifier-aware-hybrid-retrieval.md`](09-identifier-aware-hybrid-retrieval.md) | Phase 09 | Implementation | **The preserved file is empty**; the Phase 09 guide and code are the available record |
+| 13 | [`09-identifier-aware-hybrid-retrieval.md`](09-identifier-aware-hybrid-retrieval.md) | Phase 09 | Implementation | **Restored content supplied by the product owner**; historical provenance not independently verified. The independent audit at `b16060d` found the committed file empty (SB-AUD-002) |
 | 14 | [`10-configurable-document-directory.md`](10-configurable-document-directory.md) | Phase 10 | Implementation | Directory source |
 | 15 | [`11-heading-aware-chunking.md`](11-heading-aware-chunking.md) | Phase 11 | Implementation | Heading-aware chunking |
 | 16 | [`11a-chunking-strategy-whitepaper.md`](11a-chunking-strategy-whitepaper.md) | Phase 11A | Research | Paper 02 |
@@ -77,6 +80,10 @@ numeric filename order. The key exceptions are called out explicitly:
 | 22 | [`14b-introductory-ai-architecture-whitepaper.md`](14b-introductory-ai-architecture-whitepaper.md) | Paper 00 | Retrospective research | **Paper 00 is reading order 00, not execution order.** This is the prompt that created it, executed after Phase 14 |
 | 23 | [`14c-tutorial-and-readme-reconciliation.md`](14c-tutorial-and-readme-reconciliation.md) | Phase 14C | Documentation reconciliation | Tutorial/README/documentation alignment and Phase 15 handoff; not an application feature phase |
 | 24 | [`14a-incremental-indexing-whitepaper.md`](14a-incremental-indexing-whitepaper.md) | Phase 14A | Research | Paper 05, written after Phase 14C; retrospective research, not application behavior |
+| 25 | [`15-independent-architecture-research-and-educational-audit.md`](15-independent-architecture-research-and-educational-audit.md) | Phase 15 | Independent audit | Executed by **Codex**; audit findings and verification evidence, no remediation |
+| 26 | [`15-continuation-01.md`](15-continuation-01.md) | Phase 15 continuation | Audit continuation | Resumed incomplete audit work; did not change the original audit scope or remediate findings |
+| 27 | [`15-continuation-02.md`](15-continuation-02.md) | Phase 15 continuation | Audit continuation | Continued the same audit; preserved findings and verification; did not change scope |
+| 28 | [`15a-audit-remediation.md`](15a-audit-remediation.md) | Phase 15A | Approved remediation | Executed by **DeepSeek** after product-owner approval; Phase 15B independent verification pending |
 
 The numeric prefixes are a preservation convention, not a guarantee of
 chronology. Git history, completion reports and the white-paper register are
@@ -98,12 +105,30 @@ versus execution-order distinction. The historical prompt itself still refers
 to the `00a` filename it requested; that instruction is preserved rather than
 rewritten.
 
+## Phase 15 audit and Phase 15A remediation
+
+The independent Phase 15 audit was performed by **Codex** and recorded in
+[docs/audit/](../docs/audit/README.md). Its findings and original severity
+classifications are preserved. The two continuation prompts resumed incomplete
+audit work; they preserved completed verification, did not change the original
+audit scope and did not remediate findings.
+
+The **product owner** reviewed the audit, approved the six remediation findings,
+and set the operating scope and risk decisions. **DeepSeek** implemented Phase
+15A under [15a-audit-remediation.md](15a-audit-remediation.md). The original
+audit record and the Phase 15A disposition/closeout records are separate. Phase
+15B is the subsequent independent verification of the remediation; it has not
+started. No Phase 15B prompt is committed.
+
 ## Missing or incomplete prompt records
 
-- **Phase 09:** `09-identifier-aware-hybrid-retrieval.md` is empty in this
-  checkout. The Phase 09 guide, benchmark and chapter 09 are available, but the
-  original prompt text is not. Do not reconstruct it from memory and present it
-  as original.
+- **Phase 09:** the prompt file is present in the current tree as restored
+  content supplied by the product owner. The independent Phase 15 audit at
+  `b16060d` found the committed file empty (SB-AUD-002). The restored text
+  addresses Phase 09; its historical provenance is not independently verified.
+  It is not labeled as an authenticated original. The audit finding and the
+  restored state are distinguishable in [docs/audit/README.md](../docs/audit/README.md)
+  and the Phase 15A dispositions.
 - **Phase 14A:** the prompt is preserved at
   [`14a-incremental-indexing-whitepaper.md`](14a-incremental-indexing-whitepaper.md);
   Paper 05 is committed. The Phase 14 guide and benchmark remain the
@@ -112,8 +137,10 @@ rewritten.
   [preliminary paraphrase study](../docs/whitepapers/semantic-search-paraphrase-sensitivity.md)
   is an unnumbered companion; it is not promoted to Paper 01. Paper 05 is
   committed.
-- **Independent audit:** no Phase 15 prompt has been executed. Phase 14C
-  prepares the handoff; the separate audit belongs to Phase 15.
+- **Phase 15B:** the subsequent independent verification has not started and no
+  Phase 15B prompt is committed. The Phase 15 audit and its continuation prompts
+  concluded; Phase 15A remediation is documented separately. DeepSeek's
+  implementation verification does not constitute independent audit closure.
 
 These are documentation/education gaps, not evidence that the missing work was
 completed. See the [Phase 14C report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md)
@@ -165,7 +192,9 @@ independent productivity measurement.
   Phase 14.
 - The **development prompt sequence** is chronological as listed above. Prompt
   14b created Paper 00, prompt 14c reconciled the documentation, and prompt 14a
-  created Paper 05 after that reconciliation.
+  created Paper 05 after that reconciliation. Phase 15 was the independent Codex
+  audit with two continuations; Phase 15A is the product-owner-approved
+  remediation by DeepSeek; Phase 15B is the pending independent verification.
 - The **white-paper reading order** is Paper 00, then Paper 02, Paper 03,
   Paper 04 and Paper 05; Paper 01 is not a committed numbered paper. The
   [white-paper register](../docs/whitepapers/README.md) records the actual
@@ -180,3 +209,5 @@ independent productivity measurement.
 - [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md)
 - [Run-and-test guide](../docs/RUN-AND-TEST.md)
 - [Architecture](../docs/ARCHITECTURE.md)
+- [Phase 15 audit](../docs/audit/README.md)
+- [Phase 15A remediation closeout](../docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md)

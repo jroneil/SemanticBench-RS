@@ -109,14 +109,17 @@ The tutorial uses the real examples in [`backend/examples`](../backend/examples)
 - `semantic_search` — semantic index/search example.
 - `bm25_search` — BM25 index/search example.
 - `benchmark_hybrid` — synthetic hybrid comparison.
+- `simple_hybrid` — minimal hand-checkable RRF and exact-identifier illustration (no model).
+- `simple_directory` — minimal public directory loading, provenance and exclusion example (no model).
 - `chunking_demo` and `chunking_whitepaper` — token-window and heading-boundary examples.
 - `persistence_demo` — cross-process cache demonstration.
 - `evaluate_persistence` — persistence/startup benchmark.
+- `simple_contextual_enrichment` — minimal deterministic context and source-evidence example.
 - `evaluate_contextual_enrichment` — controlled A–F context evaluation.
 - `simple_incremental_index` — simplified change-planning example.
 - `evaluate_incremental_indexing` — controlled incremental benchmark.
 
-Chapter 09 and Chapter 10 record the absence of dedicated minimal hybrid/directory examples as educational gaps. The linked example files and Phase guides are the authoritative descriptions. Do not invent example names.
+Chapters 09, 10 and 13 use the minimal examples as teaching aids and distinguish them from the complete benchmark or integrated application. The linked example files and Phase guides are the authoritative descriptions. Do not invent example names.
 
 ## AI-assisted and research companions
 
@@ -130,9 +133,9 @@ The [learning-path matrix](../docs/LEARNING-PATH-MATRIX.md) links each chapter t
 
 ## Verification and next steps
 
-The chapter tests are documented in each chapter and aggregated in [RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The current suite includes focused and full Rust tests and frontend fixture/integration tests. Counts and exact commands should be checked against the latest verification record in the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md); do not treat an old count as a guarantee for a future dependency environment.
+The chapter tests are documented in each chapter and aggregated in [RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The current suite includes focused and full Rust tests and frontend fixture/integration tests. Counts and exact commands should be checked against the latest [Phase 15A verification record](../docs/audit/PHASE-15A-VERIFICATION-RESULTS.md); do not treat an old count as a guarantee for a future dependency environment.
 
-After Chapter 14, the learning sequence is complete. The independent Phase 15 audit is a separate review; no Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining educational gaps, including the empty Phase 09 prompt, the untagged chapters, the unnumbered Paper 01 and the absence of minimal standalone hybrid/directory examples. Paper 05 (Phase 14A) is committed.
+After Chapter 14, the learning sequence is complete. The independent Phase 15 audit is complete, and Phase 15A remediation is recorded in [docs/audit/README.md](../docs/audit/README.md); Phase 15B independent verification is pending. No Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining historical gaps, including the untagged chapters and the unnumbered Paper 01. The Phase 09 prompt is present as product-owner-restored content with historical provenance not independently verified; minimal hybrid, directory and context examples are now available. Paper 05 (Phase 14A) is committed.
 
 ## Navigation
 

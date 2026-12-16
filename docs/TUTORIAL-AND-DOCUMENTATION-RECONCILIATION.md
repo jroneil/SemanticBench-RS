@@ -176,3 +176,9 @@ This addendum records a later research phase; it does not revise the Phase 14C v
 - the Paper 05 register entry and current links in the root README, tutorial, Phase 14 guide, benchmark methodology and run-and-test guide.
 
 The Phase 14C statements that Paper 05/Phase 14A was absent, and that prompt `14a` was missing, are preserved above as the point-in-time record. They are not current status after Phase 14A. Paper 01 remains uncommitted. The independent Phase 15 audit has not been performed, and Phase 14A did not change application behavior, model inference, retrieval, persistence, incremental indexing, defaults, labels or historical benchmark artifacts.
+
+## Post-Phase 14A addendum (Phase 15A)
+
+The independent Phase 15 architecture, research and educational audit (Codex) subsequently concluded. It identified SB-AUD-001 through SB-AUD-006; its original observations and severities remain in [docs/audit](audit/README.md). The product owner approved Phase 15A remediation; DeepSeek implemented it under the preserved prompt. The Phase 15A records are [dispositions](audit/PHASE-15A-FINDING-DISPOSITIONS.md), [verification results](audit/PHASE-15A-VERIFICATION-RESULTS.md) and [closeout](audit/PHASE-15A-REMEDIATION-CLOSEOUT.md).
+
+The Phase 14C statements that Phase 15 had not been performed, that the Phase 09 prompt was empty and that no Phase 15 audit prompt existed are preserved above as the Phase 14C point-in-time record. They are not current after Phase 15A. The Phase 09 prompt is present as product-owner-restored content with historical provenance not independently verified. Minimal hybrid, directory and context examples were added. The normal application's documented frontend binding is now explicit loopback. Phase 15B independent verification has not started. No historical benchmark artifact, relevance label, retrieval algorithm, model identity or original audit finding was changed by Phase 15A.
