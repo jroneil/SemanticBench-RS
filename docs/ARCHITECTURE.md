@@ -4,6 +4,8 @@ Status: Chapters 1–8 and the Phase 09 identifier-aware hybrid retrieval, Phase
 
 For a conceptual introduction to how the neural component, deterministic retrieval and the surrounding application fit together, start with [Paper 00 — AI Where It Matters](whitepapers/00-ai-where-it-matters.md). It is a retrospective introduction written after Phase 14; it does not replace the architecture contract below.
 
+Companion references: [configuration](CONFIGURATION.md), [API](API.md), [run-and-test](RUN-AND-TEST.md), [learning-path matrix](LEARNING-PATH-MATRIX.md) and the [Phase 14C reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md). This is the current implementation contract; the historical Phase guides remain evidence records.
+
 ## Components
 ```mermaid
 flowchart TD
@@ -32,6 +34,42 @@ flowchart TD
   Python[Python sentence-transformers] --> Fixtures[Reference fixtures]
   Fixtures --> Tests[Rust parity tests]
 ```
+
+## Pipelines and lifecycles
+
+**Neural inference boundary.** Input text → tokenizer (token IDs + attention mask) → Candle transformer forward pass → token states → mean pooling → L2 normalization → 384-dimensional vector. Only the transformer forward pass executes learned weights. Tokenization, masking, pooling and normalization are deterministic. The same pinned model serves document and query calls; see [Paper 00](whitepapers/00-ai-where-it-matters.md) and [Chapter 03](../tutorial/03-rust-candle-inference.md).
+
+**Document preparation.** Source discovery and normalization → inclusion/exclusion → source fingerprint → fixed/heading-aware passage construction → optional tail balancing and per-channel context → semantic and BM25 inputs → document embeddings → BM25 index → validated persistent generation. Source text and provenance are retained.
+
+**Semantic retrieval.** Query text → query embedding → cosine comparison against stored passage vectors → top-k semantic passages. The comparison does not execute the model again.
+
+**BM25 retrieval.** Query text → lexical tokenization → BM25 over the same passage collection → top-k lexical passages. The lexical index is rebuilt from the collection when the source changes.
+
+**Hybrid retrieval.** Semantic ranks and BM25 ranks → reciprocal rank fusion (`k = 60`) → exact identifier constraint over the source-only map → ranked hybrid passages. Exact identifier state remains visible even when semantic results remain.
+
+**Persistent publication.** Source identity + compatibility → cache lookup → validation (pointer, manifest, checksums, formats, passages, provenance, embeddings, BM25) → candidate generation → integrity validation → live source reread → atomic current-pointer replacement. A failed replacement leaves the previous valid generation active. A build lock and temporary cleanup prevent concurrent construction.
+
+**Incremental lifecycle.**
+
+```mermaid
+flowchart TD
+  A[Current source] --> B[Fingerprints and schema-3 catalog]
+  B --> C[Deterministic change plan]
+  C --> D[Reuse unchanged passages and compatible embeddings]
+  C --> E[Regenerate changed or added documents]
+  C --> F[Remove deleted documents]
+  D --> G[Current passage collection]
+  E --> G
+  G --> H[Reconstruct complete BM25]
+  H --> I[Validate candidate]
+  I --> J[Re-read live source snapshot]
+  J -->|pass| K[Publish atomic current pointer]
+  J -->|fail| L[Reject candidate; preserve previous valid pointer]
+```
+
+The exact visual comparison is in [Figure 00-5](whitepapers/charts/fig-00-5-reuse-and-incremental.svg). The source-only identifier map and the eligibility rules are unchanged; contextual identifiers are not exact matches. The current schema is 3; schema-2 indexes load but are not incremental reuse candidates.
+
+**API and frontend.** The browser talks to the Next.js same-origin proxy, which calls the Axum API. The [API reference](API.md) lists health, info, search, comparison and document endpoints. The frontend separates the current index lifecycle from the last persisted operation and preserves source/context inspection.
 
 ## Design
 Use hf-hub for pinned downloads, tokenizers for model input, Candle for CPU inference, and safetensors weights. Read the model card and configuration before selecting pooling, truncation and normalization. Load once at startup; perform blocking inference outside async executor threads. Keep the corpus and indexes immutable during a benchmark. Python is a development reference only, not a runtime dependency. Ollama is not required.

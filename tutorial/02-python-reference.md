@@ -1,5 +1,7 @@
 # Chapter 2: Python reference embeddings
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-02`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 In Chapter 1 we inspected the MiniLM model and learned about tokenization, masked mean pooling and cosine similarity. Here we run its pretrained weights on the CPU, inspect actual vectors and save reference data for later Rust validation. You need Python 3.14 with virtual environment and pip support, an internet connection for package and model downloads, and the Chapter 1 concepts. The commands below were tested on Ubuntu 26.04.1 with Python 3.14.4. Other platforms and Python versions are not yet verified. No GPU or Hugging Face account is required for this public model.
@@ -155,3 +157,7 @@ Four tests check dimensions, finiteness, unit norms and identical-input similari
 - If numbers differ, check model revision, dependencies, tokenizer settings, batching, float precision, device and thread settings before changing tolerances.
 
 You ran a pretrained model, interpreted embeddings and cosine scores, and saved token-level and numerical reference data. Chapter 3 will use the same model and preprocessing to explore native Rust Candle inference; no Rust parity or benchmark result is claimed yet.
+
+## Chapter navigation
+
+**Previous:** [Chapter 1 — Understanding Hugging Face](01-hugging-face.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 3 — Rust and Candle inference](03-rust-candle-inference.md)

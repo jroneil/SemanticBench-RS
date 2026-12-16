@@ -1,5 +1,7 @@
 # Chapter 8: Next.js search interface
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-08`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Build a local interface for the Chapter 7 Axum API: submit queries, compare ranked passages, open source documents and inspect application information. Complete Chapters 1–7, install Node.js/npm and Rust, and cache the model and dependencies. The existing App Router project lives in `frontend/semanticbench-ui/`. Its lockfile records Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4.3.3, ESLint and Playwright 1.66.0. The interface retrieves existing synthetic documents; it does not use a generative model or remote inference.
@@ -486,3 +488,7 @@ On the recorded environment the full Rust suite passed 12 tests, the fixture/uni
 The 48-document synthetic corpus is small, relevance labels are preliminary, and overlap is not quality. Semantic and BM25 scores have different scales. Some Unicode normalization, relevance thresholds, authorization and production deployment concerns remain outside this tutorial. Chapter 9 will evaluate retrieval and timing systematically rather than treating these demonstrations as a benchmark.
 
 Phase 09 extends this interface with **Hybrid** and **Compare all three** modes, exact identifier indicators and an initial measured comparison; see [the Phase 09 guide](../docs/09-identifier-aware-hybrid-retrieval.md). Phase 10 adds configurable document sources, active-collection metadata, relative source paths and safe Markdown source viewing; see [the Phase 10 guide](../docs/10-configurable-document-directory.md). Phase 11 adds directory passage context (section breadcrumb and source line range) and an active chunking configuration row in **About this lab**; see [the Phase 11 guide](../docs/11-heading-aware-chunking.md). The semantic and BM25 ranking behavior described in this chapter is unchanged.
+
+## Chapter navigation
+
+**Previous:** [Chapter 7 — Axum REST API](07-axum-rest-api.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 9 — Identifier-aware hybrid retrieval](09-identifier-aware-hybrid-retrieval.md)

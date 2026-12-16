@@ -1,5 +1,7 @@
 # Chapter 1: Understanding Hugging Face
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-01`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## What you will learn
 
 You will navigate a model repository, identify the files needed for an embedding model, and explain how text becomes a vector for similarity search. You need a browser and an internet connection, basic programming familiarity, and no machine learning background. This chapter is an inspection exercise: no packages, model weights, or code need to be installed or run.
@@ -88,3 +90,7 @@ You learned how Hub repositories document models, how tokenization and pooling p
 ## Prepare for Chapter 2
 
 Review Python virtual environments and the pinned model revision. Chapter 2 will establish a reproducible Python reference, including dependencies and preprocessing. Wait until that chapter is available before running embedding code or downloading weights.
+
+## Chapter navigation
+
+**Previous:** [Paper 00 — AI Where It Matters](../docs/whitepapers/00-ai-where-it-matters.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 2 — Python reference embeddings](02-python-reference.md)

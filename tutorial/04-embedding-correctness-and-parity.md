@@ -1,5 +1,7 @@
 # Chapter 4: Embedding correctness and numerical parity
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-04`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Verify that the Chapter 3 CPU Candle implementation follows the same preprocessing and produces numerically close results to the Chapter 2 Python reference. You need the pinned model cached, the Rust toolchain and dependencies from Chapter 3, and the committed [Python fixture](../reference-python/fixtures/minilm.json). Python is needed only to regenerate the Python fixture or run its tests; the Rust parity example itself does not invoke Python.
@@ -125,3 +127,7 @@ The existing Python and Rust tests check individual and batched inference, dupli
 - Numeric failure: verify the model revision, pooling, normalization, precision and software versions. Compare the per-sentence report and investigate before changing tolerances.
 
 Agreement covers these inputs and this environment; it does not prove semantic retrieval quality or correctness for every input or platform. Chapter 5 will use sentence embeddings to rank a small corpus; no retrieval implementation is introduced here.
+
+## Chapter navigation
+
+**Previous:** [Chapter 3 — Rust and Candle inference](03-rust-candle-inference.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 5 — Local semantic search](05-semantic-document-search.md)

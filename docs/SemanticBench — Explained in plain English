@@ -1,5 +1,7 @@
 ## **SemanticBench — Explained in plain English**
 
+> **Current scope note (Phase 14C).** This plain-English introduction was written early in the project. Hybrid search is now implemented, as are configurable local directories, heading-aware chunking, validated persistent indexes, optional deterministic context/tail balancing and incremental indexing. The current entry point is [README.md](../README.md); the detailed learning sequence is [tutorial/README.md](../tutorial/README.md). The text below is preserved as an early explanation, not as the complete feature list.
+
 Imagine you work in a factory with hundreds of documents containing procedures, inspection instructions, equipment specifications and quality requirements.
 
 You need to find information, but you don't necessarily know the correct technical terminology or which document contains it.
@@ -36,7 +38,7 @@ This could be dangerous in a manufacturing environment where following the wrong
 
 ### **4. Combining the best of both worlds**
 
-The next enhancement, hybrid search, combines both approaches.
+Hybrid search, now implemented, combines both approaches.
 
 | What you're looking for          | Best approach             |
 | -------------------------------- | ------------------------- |

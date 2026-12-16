@@ -1,5 +1,7 @@
 # Chapter 5: Local semantic document search
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-05`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Turn the verified CPU embedding model into a small local search tool. You will index synthetic manufacturing documents, split long content into token-aware passages, save a local index and rank passages by meaning. Complete Chapters 1–4 and cache the pinned model and Rust dependencies first. This is retrieval of existing text: no generative language model, hosted inference or paid service is involved. All example procedures are fictional and must not be used operationally.
@@ -771,3 +773,7 @@ cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets
 The [tests](../backend/tests/search.rs) cover validation, deterministic ties and top-K using hand-built vectors, Unicode, overlap and long-document coverage, index round trips, and stale or malformed files. Existing embedding and numerical parity tests also run. If a cache file is missing, populate the pinned model online as described in Chapter 3 before retrying offline. If the corpus changes, explicitly rebuild the index. Scores and timings may vary by platform.
 
 This pattern can help locate relevant maintenance or quality records in an educational collection. Chapter 6 will introduce a keyword baseline over the same documents; no BM25 or hybrid search has been implemented here.
+
+## Chapter navigation
+
+**Previous:** [Chapter 4 — Embedding correctness and parity](04-embedding-correctness-and-parity.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 6 — BM25 keyword search](06-bm25-keyword-search.md)

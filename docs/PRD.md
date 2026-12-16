@@ -1,5 +1,7 @@
 # SemanticBench-RS — Project requirements
 
+> **Historical planning note (Phase 14C).** This is the original project-requirements document. The completed implementation is Chapters 01–14 and Phases 09–14. Current status, authoritative navigation and remaining work are in [README.md](../README.md), [tutorial/README.md](../tutorial/README.md) and [docs/IMPLEMENTATION.md](IMPLEMENTATION.md). The requirements below are preserved as the initial project scope; external publication, broader evaluation and the independent Phase 15 audit remain future work.
+
 Status: Chapters 1–8 complete; local inference, retrieval, API and search interface are implemented. Formal evaluation remains planned.
 
 ## Purpose

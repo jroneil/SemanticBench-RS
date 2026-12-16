@@ -483,7 +483,7 @@ def figure_7() -> None:
         base.text(500, 166, "Learn with AI", size=16, weight="700", anchor="middle", fill=NEURAL),
         base.text(500, 194, "Preserved prompts, sequential", size=10.5, anchor="middle"),
         base.text(500, 214, "phases and verification criteria.", size=10.5, anchor="middle"),
-        base.text(500, 244, "Prompts 00a, 09–14", size=10.2, anchor="middle", fill=base.MUTED),
+        base.text(500, 244, "Prompts 14b, 09–14", size=10.2, anchor="middle", fill=base.MUTED),
         base.rect(670, 130, 300, 170, fill="#f3f6fb", stroke=CONVENTIONAL, radius=10, stroke_width=1.3),
         base.text(820, 166, "Learn through research", size=16, weight="700", anchor="middle", fill=CONVENTIONAL),
         base.text(820, 194, "White papers, datasets, metrics,", size=10.5, anchor="middle"),

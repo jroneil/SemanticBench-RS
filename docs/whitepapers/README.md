@@ -20,7 +20,17 @@ architecture should start with Paper 00.
 
 No committed Markdown white paper numbered `01` is present in this repository.
 The earlier preliminary paper and the two Word overviews are listed below as
-unnumbered documents rather than retroactively assigned numbers.
+unnumbered documents rather than retroactively assigned numbers. Paper 01 is
+therefore **not** marked complete. The planned title “Semantic retrieval and
+paraphrase sensitivity” corresponds most closely to the unnumbered preliminary
+study; Phase 14C does not retroactively promote it to a numbered paper.
+
+No committed Markdown white paper numbered `05` is present either. The planned
+Phase 14A/Paper 05 incremental-indexing paper has not been published. The
+[Phase 14 guide](../14-incremental-document-indexing.md) and
+[chapter-14 benchmark](../../benchmarks/chapter-14-incremental-indexing.json)
+are the current implementation evidence, and Paper 00 provides the conceptual
+architecture discussion. This is a research gap, not an implemented deliverable.
 
 The numeric order of the numbered papers is not publication order. Paper 04
 (Phase 13A) was published first. Paper 03 (Phase 12A) is a retrospective
@@ -112,7 +122,7 @@ application behavior.
 - [Paper 00 figure source data](charts/paper00-sources.json)
 - [Phase 14 benchmark artifact](../../benchmarks/chapter-14-incremental-indexing.json)
 - [Phase 14 guide](../14-incremental-document-indexing.md)
-- [Phase 14 prompt](../../prompts/00a-ai-architecture-whitepaper.md)
+- [Paper 00 prompt](../../prompts/14b-introductory-ai-architecture-whitepaper.md)
 - [White paper register](README.md)
 
 ### Reproducibility

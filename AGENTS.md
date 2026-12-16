@@ -66,6 +66,8 @@ Additional models (BGE-small and E5-small), public benchmark datasets, hybrid se
 
 ## 5. Tutorial roadmap
 
+> **Current status (Phase 14C).** This table is the original mission plan, not the current completed chapter sequence. Chapters 01–14 are complete; Chapters 09–14 are guided implementation studies of Phases 09–14. The original Chapter 10 “Publishing” goal was not implemented as a numbered tutorial chapter; external publication remains future. See [tutorial/README.md](tutorial/README.md), [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and [docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 | Chapter | Topic | Completion evidence |
 |---|---|---|
 | 01 | Hugging Face fundamentals | Explain Hub, model cards, revisions, licenses, tokenizers, weights, and embeddings |

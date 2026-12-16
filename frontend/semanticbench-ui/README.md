@@ -7,4 +7,4 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For production mode run `npm run build` and `npm run start`. Set the server-side `BACKEND_URL` when the backend is not on `http://127.0.0.1:8080`. This is a synthetic-data educational application.
+Open http://localhost:3000. For production mode run `npm run build` and `npm run start`. Set the server-side `BACKEND_URL` when the backend is not on `http://127.0.0.1:8080`. The default demonstration is synthetic data; directory collections, persistent/incremental indexes, contextual metadata and retrieval-input inspection are also supported. See the [root README](../../README.md), [configuration reference](../../docs/CONFIGURATION.md) and [API reference](../../docs/API.md). This is an educational application, not a production search service.

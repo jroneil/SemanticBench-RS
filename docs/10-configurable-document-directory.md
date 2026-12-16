@@ -2,7 +2,7 @@
 
 Status: Implemented and verified on 2026-12-14. Starting revision: `10144c9`.
 
-This phase extends SemanticBench from a fixed synthetic manufacturing dataset into a local retrieval application that can index a configured directory of Markdown and plain-text files. The original demonstration collection remains the default. The design, commands and verification results are recorded here; this work is outside the numbered tutorial chapters.
+This phase extends SemanticBench from a fixed synthetic manufacturing dataset into a local retrieval application that can index a configured directory of Markdown and plain-text files. The original demonstration collection remains the default. The design, commands and verification results are recorded here. The tutorial chapter [Chapter 10](../tutorial/10-configurable-document-directory.md) now teaches the directory contract; this guide remains the detailed historical reference.
 
 > Phase 11 update: directory chunking is now configurable. Heading-aware 128-token/zero-overlap chunking became the directory default after the Phase 11 evaluation; fixed-token 128/0 remains the Phase 10 comparison baseline. The Phase 10 measurements and transcript below remain the historical record. See [Phase 11](11-heading-aware-chunking.md) for the chunking configuration and benchmark.
 

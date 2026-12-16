@@ -1,5 +1,7 @@
 # Chapter 3: Native Rust inference with Candle
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-03`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Run the same pretrained MiniLM model as Chapter 2 directly in Rust on a CPU. You will follow the path from text to normalized vectors, compare sentences using cosine similarity, and use a small reusable embedder. Complete Chapters 1 and 2 first. You need Rust and Cargo, a C/C++ build toolchain, an internet connection for the initial crate and model downloads, and the repository checkout. This chapter was run on Ubuntu 26.04.1 with Rust and Cargo 1.100.0. No GPU, Python subprocess, or hosted inference API is needed.
@@ -305,3 +307,7 @@ The first and sixth inputs are identical, so their similarity is approximately o
 - CPU debug builds can be slow for a padded batch containing a 256-token input. The model is loaded from local weights and inference stays on your machine.
 
 You have seen each step that turns text into comparable embeddings and built a small reusable CPU component. Chapter 4 will compare tokenization and numerical output against the pinned Python fixtures; no formal parity result is claimed here.
+
+## Chapter navigation
+
+**Previous:** [Chapter 2 — Python reference embeddings](02-python-reference.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 4 — Embedding correctness and parity](04-embedding-correctness-and-parity.md)

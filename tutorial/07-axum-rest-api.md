@@ -1,5 +1,7 @@
 # Chapter 7: Axum REST API
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. No `chapter-07` tag exists in this checkout; use the historical revision recorded in the chapter and Git history. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Expose the existing local semantic and BM25 searches through HTTP without loading the model or rebuilding indexes on every request. Complete Chapters 1–6, have Rust/Cargo and `curl`, and cache the pinned model and Cargo dependencies. [Axum](https://docs.rs/axum/0.8.9/axum/) routes HTTP requests to handlers; [Tokio](https://docs.rs/tokio/1.54.2/tokio/) supplies the asynchronous runtime and TCP listener. The manifest pins Axum 0.8.9 and Tokio 1.54.2; Tower 0.5.3 and http-body-util 0.1.3 support tests. `Cargo.lock` records the complete dependency set.
@@ -295,3 +297,7 @@ On Ubuntu 26.04.1 x86_64 with Rust 1.100.0 and a release build, one startup reco
 If startup reports a missing or stale index, build or rebuild it with the matching corpus and cache. If a port is occupied, set `PORT` to an available one. If a semantic request gets 503, capacity is busy; retry after the current inference finishes. Relevance remains limited by the synthetic corpus and retrieval methods. Chapter 8 will build a small interface; no frontend changes are made here.
 
 Phase 09 later adds `/api/search/hybrid`, `/api/search/compare-all` and additional identifier fields in hybrid results; see [the Phase 09 guide](../docs/09-identifier-aware-hybrid-retrieval.md). Phase 10 adds collection/source fields to `/api/info`, optional source metadata to directory documents and `relative_path` to document/search responses; see [the Phase 10 guide](../docs/10-configurable-document-directory.md). The semantic and BM25 endpoint behavior described here is unchanged.
+
+## Chapter navigation
+
+**Previous:** [Chapter 6 — BM25 keyword search](06-bm25-keyword-search.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 8 — Next.js search interface](08-nextjs-search-interface.md)

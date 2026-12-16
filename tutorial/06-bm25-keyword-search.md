@@ -1,5 +1,7 @@
 # Chapter 6: BM25 keyword search
 
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. Existing Git checkpoint: `chapter-06`. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+
 ## Objectives and prerequisites
 
 Build a lexical search engine in Rust, understand its scoring formula, persist an inverted index, and compare its rankings with the Chapter 5 semantic index. Complete Chapters 1–5 and have Rust/Cargo installed. BM25 itself uses no model, neural inference, GPU or network service. The semantic comparison additionally needs Chapter 5's cached model and index. The documents are synthetic educational material, not operating instructions.
@@ -490,3 +492,7 @@ cargo clippy --manifest-path backend/Cargo.toml --locked --offline --all-targets
 ```
 
 [BM25 tests](../backend/tests/bm25.rs) cover tokenization, hand-calculated scores, frequencies, saturation, length, ties, K, invalid inputs and index round trips. Altered postings, stale fingerprints, invalid parameters and malformed files are rejected. The simple tokenizer is intentionally smaller than the reusable tokenizer. Unicode combining marks, domain synonyms and stemming are not handled; no-match results and no-answer cases need explicit interpretation. The synthetic corpus and exploratory labels are too small to establish general retrieval quality. Chapter 7 will expose retrieval through a minimal API; no API or hybrid search is introduced here.
+
+## Chapter navigation
+
+**Previous:** [Chapter 5 — Semantic document search](05-semantic-document-search.md) · **Tutorial index:** [tutorial/README.md](README.md) · **Next:** [Chapter 7 — Axum REST API](07-axum-rest-api.md)

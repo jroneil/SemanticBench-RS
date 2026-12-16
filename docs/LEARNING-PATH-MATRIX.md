@@ -1,0 +1,51 @@
+# Learning-path cross-reference matrix
+
+SemanticBench-RS has three complementary paths: **build** through the tutorial, **AI-assisted development** through the preserved prompts, and **research** through white papers and experiments. This matrix lets a reader move between them without searching the whole repository.
+
+Use it with the [root README](../README.md), [tutorial index](../tutorial/README.md), [prompt index](../prompts/README.md) and [white-paper register](whitepapers/README.md).
+
+## Chapter, phase, prompt and evidence matrix
+
+| Chapter | Implementation phase | Development prompt | Standalone example(s) | Implementation guide | Dataset | Benchmark artifact | White paper |
+|---|---|---|---|---|---|---|---|
+| [01](../tutorial/01-hugging-face.md) | Model distribution and chapter foundation | [01](../prompts/01-project-foundation.md) | none (browser/model-card exercise) | the chapter | model card | none | [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [02](../tutorial/02-python-reference.md) | Python reference | [02](../prompts/02-python-reference.md), [02A](../prompts/02A-python-reference-simple.md) | [simple.py](../reference-python/simple.py), [reference.py](../reference-python/reference.py) | the chapter | [reference fixture](../reference-python/fixtures/minilm.json) | none dedicated; fixture evidence | [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [03](../tutorial/03-rust-candle-inference.md) | Rust Candle inference | [03](../prompts/03-rust-candle-inference.m), [03A](../prompts/03A-rust-candle-inference-simple.md) | [`simple`](../backend/examples/simple.rs), [`reference`](../backend/examples/reference.rs) | the chapter | model cache; reference fixture | none | [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [04](../tutorial/04-embedding-correctness-and-parity.md) | Numerical parity | [04](../prompts/04-numerical-parity.md) | [`parity`](../backend/examples/parity.rs) | the chapter | [reference fixture](../reference-python/fixtures/minilm.json) | [parity report](../benchmarks/parity-report.json), [release report](../benchmarks/parity-report-release.json) | [preliminary paraphrase study](whitepapers/semantic-search-paraphrase-sensitivity.md) (unnumbered), [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [05](../tutorial/05-semantic-document-search.md) | Semantic document search | [05](../prompts/05-semantic-search.md), [05A](../prompts/05A-semantic-search-explain) | [`simple_search`](../backend/examples/simple_search.rs), [`semantic_search`](../backend/examples/semantic_search.rs) | the chapter | [synthetic manufacturing](../datasets/manufacturing/README.md) | [chapter-05 observations](../benchmarks/chapter-05-observations.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md), [preliminary study](whitepapers/semantic-search-paraphrase-sensitivity.md) |
+| [06](../tutorial/06-bm25-keyword-search.md) | BM25 keyword search | [06](../prompts/06-bm25-keyword-search.md) | [`simple_bm25`](../backend/examples/simple_bm25.rs), [`bm25_search`](../backend/examples/bm25_search.rs) | the chapter | [synthetic manufacturing](../datasets/manufacturing/README.md) | [chapter-06 observations](../benchmarks/chapter-06-observations.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md), [Paper 02](whitepapers/02-document-structure-and-chunking-strategy.md) |
+| [07](../tutorial/07-axum-rest-api.md) | Axum REST API | [07](../prompts/07-axum-rest-api.md) | [`simple_api`](../backend/examples/simple_api.rs) | the chapter | [synthetic manufacturing](../datasets/manufacturing/README.md) | [chapter-07 observations](../benchmarks/chapter-07-observations.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [08](../tutorial/08-nextjs-search-interface.md) | Next.js interface | [08](../prompts/08-nextjs-search-interface.md), [08a](../prompts/08a-run-and-test-documentation.md) | none dedicated (integration browser tests) | the chapter | [synthetic manufacturing](../datasets/manufacturing/README.md) | [chapter-08 observations](../benchmarks/chapter-08-observations.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [09](../tutorial/09-identifier-aware-hybrid-retrieval.md) | Phase 09 hybrid retrieval | [09](../prompts/09-identifier-aware-hybrid-retrieval.md) — **empty in this checkout** | [`benchmark_hybrid`](../backend/examples/benchmark_hybrid.rs) | [Phase 09 guide](09-identifier-aware-hybrid-retrieval.md) | [synthetic manufacturing](../datasets/manufacturing/README.md) | [chapter-09 comparison](../benchmarks/chapter-09-comparison.json) | [Paper 02](whitepapers/02-document-structure-and-chunking-strategy.md), [Paper 00](whitepapers/00-ai-where-it-matters.md) |
+| [10](../tutorial/10-configurable-document-directory.md) | Phase 10 directory source | [10](../prompts/10-configurable-document-directory.md) | none minimal (integrated app; **gap**) | [Phase 10 guide](10-configurable-document-directory.md) | [chunking directory](../datasets/chunking/README.md) | no dedicated Phase 10 artifact; Phase 11/12 artifacts cover the pipeline | [Paper 00](whitepapers/00-ai-where-it-matters.md); no dedicated Phase 10 paper |
+| [11](../tutorial/11-heading-aware-chunking.md) | Phase 11 chunking | [11](../prompts/11-heading-aware-chunking.md), [11a](../prompts/11a-chunking-strategy-whitepaper.md) | [`chunking_demo`](../backend/examples/chunking_demo.rs), [`chunking_whitepaper`](../backend/examples/chunking_whitepaper.rs), [`evaluate_chunking`](../backend/examples/evaluate_chunking.rs), [`profile_chunking`](../backend/examples/profile_chunking.rs) | [Phase 11 guide](11-heading-aware-chunking.md) | [chunking collection](../datasets/chunking/README.md) | [chapter-11 chunking](../benchmarks/chapter-11-chunking.json) | [Paper 02](whitepapers/02-document-structure-and-chunking-strategy.md) |
+| [12](../tutorial/12-persistent-directory-indexes-and-performance.md) | Phase 12 persistence | [12](../prompts/12-persistent-directory-indexes-and-performance.md), [12a](../prompts/12a-index-persistence-and-performance-whitepaper.md) | [`persistence_demo`](../backend/examples/persistence_demo.rs), [`evaluate_persistence`](../backend/examples/evaluate_persistence.rs) | [Phase 12 guide](12-persistent-directory-indexes-and-performance.md) | [chunking collection](../datasets/chunking/README.md); sanitized private evidence | [chapter-12 persistence](../benchmarks/chapter-12-persistence.json), [raw evidence](../benchmarks/chapter-12-raw/README.md) | [Paper 03](whitepapers/03-index-persistence-and-performance.md) |
+| [13](../tutorial/13-contextual-passage-enrichment.md) | Phase 13 enrichment | [13](../prompts/13-contextual-passage-enrichment.md), [13a](../prompts/13a-contextual-passage-enrichment-whitepaper.md) | [`evaluate_contextual_enrichment`](../backend/examples/evaluate_contextual_enrichment.rs) | [Phase 13 guide](13-contextual-passage-enrichment.md) | [contextual collection](../datasets/contextual-enrichment/README.md); sanitized private acceptance | [chapter-13 enrichment](../benchmarks/chapter-13-contextual-enrichment.json), [raw acceptance](../benchmarks/chapter-13-raw/README.md) | [Paper 04](whitepapers/04-contextual-passage-enrichment.md) |
+| [14](../tutorial/14-incremental-document-indexing.md) | Phase 14 incremental indexing | [14](../prompts/14-incremental-document-indexing.md) | [`simple_incremental_index`](../backend/examples/simple_incremental_index.rs), [`evaluate_incremental_indexing`](../backend/examples/evaluate_incremental_indexing.rs) | [Phase 14 guide](14-incremental-document-indexing.md) | [incremental collection](../datasets/incremental-indexing/README.md) | [chapter-14 incremental](../benchmarks/chapter-14-incremental-indexing.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md); **Paper 05 not committed** |
+
+## Research-only and reconciliation rows
+
+| Artifact | Execution prompt | Reading relationship | Evidence | Status |
+|---|---|---|---|---|
+| [Paper 00 — AI Where It Matters](whitepapers/00-ai-where-it-matters.md) | [14b](../prompts/14b-introductory-ai-architecture-whitepaper.md) | **Reading order 00**, written after Phase 14 | This paper is conceptual; it cites the committed phases and benchmarks | Committed |
+| [Preliminary paraphrase study](whitepapers/semantic-search-paraphrase-sensitivity.md) | no dedicated prompt identified in the preserved list | Unnumbered companion for Chapters 04/05 | Reference fixture and retrieval observations | Committed; **not assigned Paper 01** |
+| Phase 14A — incremental white paper | no `14a` prompt | Planned research follow-up | Phase 14 guide and benchmark exist | **Not committed**; Paper 05 is a gap |
+| Phase 14C — documentation reconciliation | [14c](../prompts/14c-tutorial-and-readme-reconciliation.md) | After Paper 00 | [Reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) | Current task |
+| Phase 15 — independent audit | no audit prompt executed | After Phase 14C | Handoff in the reconciliation report | **Not started** |
+
+## Reading-order versus execution-order quick reference
+
+- **Tutorial build order:** Chapters 01 → 08, then guided Chapters 09 → 14.
+- **Development prompt order:** as listed in [prompts/README.md](../prompts/README.md); `12a` is retrospective after Phase 13A, and `14b` created Paper 00 after Phase 14.
+- **White-paper reading order:** Paper 00 → Paper 02 → Paper 03 → Paper 04. Paper 01 and Paper 05 are not committed numbered papers. The register records the actual publication chronology.
+- **Paper 00 reading order** is 00; its execution prompt is 14b. The former `00a` filename is a historical alias, not the current execution-order path.
+
+## Known navigation and educational gaps
+
+- The preserved Phase 09 prompt is empty.
+- No `chapter-07`, `chapter-09`–`chapter-14` Git tags exist. Chapter 01–06 and 08 have tags.
+- No minimal standalone hybrid example; `benchmark_hybrid` is the executable example.
+- No minimal standalone directory example; use the integrated application and [documented Phase 15 gap](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+- No Paper 01, no Paper 05/Phase 14A.
+- The tutorial chapters 09–14 are guided implementation studies, not from-scratch build chapters.
+- The Phase 15 independent audit has not been performed.
