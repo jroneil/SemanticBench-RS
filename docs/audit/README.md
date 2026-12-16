@@ -15,10 +15,17 @@ Historical evidence and newly executed checks are distinguished throughout. Chec
 
 ## Phase 15A remediation (separate from the independent audit)
 
-The product owner approved remediation of the six findings after the audit. The independent audit concluded; Phase 15B verification has not started. The Phase 15A records are separate from and do not replace the original audit:
+The product owner approved remediation of the six findings after the audit. The independent audit concluded; Phase 15B independently verified the remediation. The Phase 15A records are separate from and do not replace the original audit:
 
 - [Phase 15A finding dispositions](PHASE-15A-FINDING-DISPOSITIONS.md): status `Remediated — pending independent verification`; original and product-owner severities, changed files, evidence and Phase 15B checks.
 - [Phase 15A verification results](PHASE-15A-VERIFICATION-RESULTS.md): commands, actual counts, listener evidence, clean-shell instructions and limitations.
 - [Phase 15A remediation closeout](PHASE-15A-REMEDIATION-CLOSEOUT.md): approved scope, product-owner decisions, educational improvements, historical preservation and Phase 15B handoff.
 
 SB-AUD-003 remains **High** in the original audit; the product owner separately classifies it **Medium** for the intended local educational/experimental environment, with the rationale recorded in the dispositions. SB-AUD-002 distinguishes prompt availability from historical provenance. DeepSeek's implementation verification is not independent audit closure.
+
+## Phase 15B independent verification
+
+- [Independent verification](PHASE-15B-INDEPENDENT-VERIFICATION.md)
+- [Finding closure](PHASE-15B-FINDING-CLOSURE.md)
+- [Verification results](PHASE-15B-VERIFICATION-RESULTS.md)
+- [Publication readiness](PHASE-15B-PUBLICATION-READINESS.md)
