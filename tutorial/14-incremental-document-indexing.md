@@ -1,6 +1,6 @@
 # Chapter 14: Incremental document indexing and computational reuse
 
-**Chapter type:** guided implementation study. The completed Phase 14 implementation is in this checkout. The detailed design, validation, benchmark and limitations are in the [Phase 14 guide](../docs/14-incremental-document-indexing.md). No dedicated Phase 14A/Paper 05 white paper is committed yet; the guide and [Paper 00](../docs/whitepapers/00-ai-where-it-matters.md) are the current conceptual and implementation references.
+**Chapter type:** guided implementation study. The completed Phase 14 implementation is in this checkout. The detailed design, validation, benchmark and limitations are in the [Phase 14 guide](../docs/14-incremental-document-indexing.md). The Phase 14A white paper is [Paper 05: Beyond Full Rebuilds](../docs/whitepapers/05-incremental-indexing.md); the guide and [Paper 00](../docs/whitepapers/00-ai-where-it-matters.md) remain the conceptual and implementation references.
 
 ## Learning objectives
 
@@ -162,7 +162,7 @@ The 12 incremental tests cover reuse/equivalence, no-change loading, determinist
 - Old cache entries are retained; no automatic eviction/quota/reader lease.
 - Source revalidation is a final reread, not snapshot isolation.
 - One CPU model and small public workload; the crossover is an observation, not a policy.
-- No Phase 14A/Paper 05 white paper is committed.
+- Paper 05 (Phase 14A) is the research study; no Phase 15 audit is complete.
 
 ## Reader exercises
 
@@ -181,7 +181,7 @@ The 12 incremental tests cover reuse/equivalence, no-change loading, determinist
 ## Related white papers
 
 - [Paper 00 — AI Where It Matters](../docs/whitepapers/00-ai-where-it-matters.md)
-- No Paper 05 is committed. The Phase 14 guide and benchmark are the current evidence; a Phase 14A/Paper 05 is a documented research gap, not an implemented deliverable.
+- [Paper 05](../docs/whitepapers/05-incremental-indexing.md) is the Phase 14A analysis. The Phase 14 guide and benchmark remain the implementation evidence.
 
 ## Summary
 

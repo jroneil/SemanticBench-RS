@@ -36,7 +36,7 @@ The default application does not require a conversational LLM, a generative mode
 
 1. **Learn by building.** The [traditional tutorial](tutorial/README.md) starts at [Chapter 01](tutorial/01-hugging-face.md). Chapters 01–08 are the progressive build sequence; Chapters 09–14 are guided implementation studies of the completed Phase 09–14 code. The detailed Phase guides remain the reference.
 2. **Learn with AI.** The [prompt index](prompts/README.md) documents the preserved objectives, scope, acceptance criteria, execution order, human review points and historical caveats. It is not a live instruction manual.
-3. **Learn through research.** The [white-paper register](docs/whitepapers/README.md) lists the committed papers, publication chronology, reading order and limitations. Paper 00 is the recommended conceptual starting point; Paper 02, Paper 03 and Paper 04 are the technical studies. Paper 01 is not a committed numbered paper, and Paper 05 is not committed.
+3. **Learn through research.** The [white-paper register](docs/whitepapers/README.md) lists the committed papers, publication chronology, reading order and limitations. Paper 00 is the recommended conceptual starting point; Paper 02, Paper 03, Paper 04 and Paper 05 are the technical studies. Paper 01 is not a committed numbered paper; Paper 05 is committed as the Phase 14A incremental-indexing study.
 
 Readers can follow the tutorial without an AI assistant. The prompt and research paths are companions, not runtime dependencies.
 
@@ -180,7 +180,7 @@ The detailed components, data contracts, API and lifecycle are in [ARCHITECTURE.
 | Contextual enrichment trade-offs | [Chapter 13](tutorial/13-contextual-passage-enrichment.md), [Paper 04](docs/whitepapers/04-contextual-passage-enrichment.md) | 8 documents, 33 queries; configuration F raised semantic/BM25/hybrid passage MRR but increased tokens, storage and duplicates; C/E had higher semantic MRR; small authored collection |
 | Heading chunking optimization | [Paper 03](docs/whitepapers/03-index-persistence-and-performance.md) | Private 1,126-document chunking-only measurement; identical passage digests; full public pipeline remained embedding-dominated; not a general speedup |
 | Cold versus warm process readiness | [Paper 03](docs/whitepapers/03-index-persistence-and-performance.md) | Public 3,818.99 ms cold to 152.79 ms warm; sanitized private 896,630 ms to 2,280 ms; includes model/source validation and is not pure embedding time |
-| Incremental indexing | [Chapter 14](tutorial/14-incremental-document-indexing.md), [Phase 14 guide](docs/14-incremental-document-indexing.md) | S6: 1 of 100 documents modified, 99/101 embeddings reused (98.02%), 1,578.13 ms complete versus 211.91 ms incremental; at S11 100% modified, complete rebuild was slightly faster; small generated workload and one run |
+| Incremental indexing | [Chapter 14](tutorial/14-incremental-document-indexing.md), [Phase 14 guide](docs/14-incremental-document-indexing.md), [Paper 05](docs/whitepapers/05-incremental-indexing.md) | S6: 1 of 100 documents modified, 99/101 embeddings reused (98.02%), 1,578.13 ms complete versus 211.91 ms incremental; at S11 100% modified, the committed clean run had complete rebuild slightly faster; the Phase 14A verification rerun was near parity with the ordering reversed; small generated workload and one run |
 | Full-rebuild equivalence | [chapter-14 incremental artifact](benchmarks/chapter-14-incremental-indexing.json) | All 15 scenarios had identical incremental/complete retrieval; max observed embedding difference about `1.13 × 10⁻⁷`; a measured result, not a universal proof |
 
 These are selected observations, not universal performance claims. The papers preserve negative findings and measurement limitations. The project does not claim a known universal incremental crossover threshold.
@@ -249,7 +249,7 @@ This is **not** the runtime AI. The finished application's runtime model is the 
 - Persistent/incremental indexes have storage and compatibility costs. Legacy source-identity entries remain without an automatic eviction policy; source revalidation is not filesystem snapshot isolation.
 - Local inference reduces hosted data movement but does not automatically make source directories, indexes, logs or backups secure.
 - Timings are hardware-, cache- and configuration-specific. Process startup, library stages and pure embedding time are different measurements.
-- No Paper 01 numbered paper, no Paper 05/Phase 14A white paper and no Phase 15 audit are committed or complete.
+- No numbered Paper 01 is committed, and the independent Phase 15 audit is not complete. Paper 05 (Phase 14A) is committed.
 
 The [Phase 14C report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining documentation and audit gaps.
 
@@ -268,7 +268,7 @@ This is not legal advice. Verify model, dataset and dependency terms for your in
 
 Potential future work, not required functionality of the completed application:
 
-- A committed Paper 01 (the unnumbered paraphrase study needs an editorial decision) and a Paper 05/Phase 14A incremental-indexing white paper.
+- A committed Paper 01 (the unnumbered paraphrase study needs an editorial decision). Paper 05 (Phase 14A) is already committed.
 - Independent Phase 15 architecture, research and educational audit.
 - Broad public collections and independent relevance judgments.
 - Additional models with explicit compatibility and re-embedding policies.

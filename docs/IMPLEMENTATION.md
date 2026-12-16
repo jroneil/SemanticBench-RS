@@ -28,14 +28,14 @@ Phase 14C reconciled the tutorial landing page, root README, prompt index, white
 ## Remaining work and future work
 
 - Independent Phase 15 architecture, research and educational audit.
-- A committed numbered Paper 01 (the preliminary paraphrase study is currently unnumbered) and a Paper 05/Phase 14A incremental-indexing white paper.
+- A committed numbered Paper 01 (the preliminary paraphrase study is currently unnumbered). Paper 05 (Phase 14A) is committed.
 - Broader labeled evaluation and independent relevance judgments.
 - Additional supported models with explicit compatibility/re-embedding policy.
 - Cache eviction, quotas, reader leases and more cross-platform publication guarantees.
 - Process-level incremental timing and broader hardware coverage.
 - External publication/deployment review.
 
-These are not hidden implemented features. The [root README](../README.md), [tutorial index](../tutorial/README.md) and [Phase 14C report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) describe the current scope and gaps.
+These are not hidden implemented features. The [root README](../README.md), [tutorial index](../tutorial/README.md) and [Phase 14C report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) describe the current scope and gaps. Paper 05 is the Phase 14A incremental-indexing study.
 
 ## Chapter workflow (historical operating rule)
 

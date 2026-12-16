@@ -21,7 +21,7 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 | [11](../tutorial/11-heading-aware-chunking.md) | Phase 11 chunking | [11](../prompts/11-heading-aware-chunking.md), [11a](../prompts/11a-chunking-strategy-whitepaper.md) | [`chunking_demo`](../backend/examples/chunking_demo.rs), [`chunking_whitepaper`](../backend/examples/chunking_whitepaper.rs), [`evaluate_chunking`](../backend/examples/evaluate_chunking.rs), [`profile_chunking`](../backend/examples/profile_chunking.rs) | [Phase 11 guide](11-heading-aware-chunking.md) | [chunking collection](../datasets/chunking/README.md) | [chapter-11 chunking](../benchmarks/chapter-11-chunking.json) | [Paper 02](whitepapers/02-document-structure-and-chunking-strategy.md) |
 | [12](../tutorial/12-persistent-directory-indexes-and-performance.md) | Phase 12 persistence | [12](../prompts/12-persistent-directory-indexes-and-performance.md), [12a](../prompts/12a-index-persistence-and-performance-whitepaper.md) | [`persistence_demo`](../backend/examples/persistence_demo.rs), [`evaluate_persistence`](../backend/examples/evaluate_persistence.rs) | [Phase 12 guide](12-persistent-directory-indexes-and-performance.md) | [chunking collection](../datasets/chunking/README.md); sanitized private evidence | [chapter-12 persistence](../benchmarks/chapter-12-persistence.json), [raw evidence](../benchmarks/chapter-12-raw/README.md) | [Paper 03](whitepapers/03-index-persistence-and-performance.md) |
 | [13](../tutorial/13-contextual-passage-enrichment.md) | Phase 13 enrichment | [13](../prompts/13-contextual-passage-enrichment.md), [13a](../prompts/13a-contextual-passage-enrichment-whitepaper.md) | [`evaluate_contextual_enrichment`](../backend/examples/evaluate_contextual_enrichment.rs) | [Phase 13 guide](13-contextual-passage-enrichment.md) | [contextual collection](../datasets/contextual-enrichment/README.md); sanitized private acceptance | [chapter-13 enrichment](../benchmarks/chapter-13-contextual-enrichment.json), [raw acceptance](../benchmarks/chapter-13-raw/README.md) | [Paper 04](whitepapers/04-contextual-passage-enrichment.md) |
-| [14](../tutorial/14-incremental-document-indexing.md) | Phase 14 incremental indexing | [14](../prompts/14-incremental-document-indexing.md) | [`simple_incremental_index`](../backend/examples/simple_incremental_index.rs), [`evaluate_incremental_indexing`](../backend/examples/evaluate_incremental_indexing.rs) | [Phase 14 guide](14-incremental-document-indexing.md) | [incremental collection](../datasets/incremental-indexing/README.md) | [chapter-14 incremental](../benchmarks/chapter-14-incremental-indexing.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md); **Paper 05 not committed** |
+| [14](../tutorial/14-incremental-document-indexing.md) | Phase 14 incremental indexing | [14](../prompts/14-incremental-document-indexing.md) | [`simple_incremental_index`](../backend/examples/simple_incremental_index.rs), [`evaluate_incremental_indexing`](../backend/examples/evaluate_incremental_indexing.rs) | [Phase 14 guide](14-incremental-document-indexing.md) | [incremental collection](../datasets/incremental-indexing/README.md) | [chapter-14 incremental](../benchmarks/chapter-14-incremental-indexing.json) | [Paper 00](whitepapers/00-ai-where-it-matters.md); [Paper 05](whitepapers/05-incremental-indexing.md) |
 
 ## Research-only and reconciliation rows
 
@@ -29,7 +29,7 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 |---|---|---|---|---|
 | [Paper 00 — AI Where It Matters](whitepapers/00-ai-where-it-matters.md) | [14b](../prompts/14b-introductory-ai-architecture-whitepaper.md) | **Reading order 00**, written after Phase 14 | This paper is conceptual; it cites the committed phases and benchmarks | Committed |
 | [Preliminary paraphrase study](whitepapers/semantic-search-paraphrase-sensitivity.md) | no dedicated prompt identified in the preserved list | Unnumbered companion for Chapters 04/05 | Reference fixture and retrieval observations | Committed; **not assigned Paper 01** |
-| Phase 14A — incremental white paper | no `14a` prompt | Planned research follow-up | Phase 14 guide and benchmark exist | **Not committed**; Paper 05 is a gap |
+| Phase 14A — incremental white paper | [14a](../prompts/14a-incremental-indexing-whitepaper.md) | Research follow-up after Phase 14/14C | Phase 14 guide and benchmark exist | **[Paper 05](whitepapers/05-incremental-indexing.md) committed** |
 | Phase 14C — documentation reconciliation | [14c](../prompts/14c-tutorial-and-readme-reconciliation.md) | After Paper 00 | [Reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) | Current task |
 | Phase 15 — independent audit | no audit prompt executed | After Phase 14C | Handoff in the reconciliation report | **Not started** |
 
@@ -37,7 +37,7 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 
 - **Tutorial build order:** Chapters 01 → 08, then guided Chapters 09 → 14.
 - **Development prompt order:** as listed in [prompts/README.md](../prompts/README.md); `12a` is retrospective after Phase 13A, and `14b` created Paper 00 after Phase 14.
-- **White-paper reading order:** Paper 00 → Paper 02 → Paper 03 → Paper 04. Paper 01 and Paper 05 are not committed numbered papers. The register records the actual publication chronology.
+- **White-paper reading order:** Paper 00 → Paper 02 → Paper 03 → Paper 04 → Paper 05. Paper 01 is not a committed numbered paper. The register records the actual publication chronology.
 - **Paper 00 reading order** is 00; its execution prompt is 14b. The former `00a` filename is a historical alias, not the current execution-order path.
 
 ## Known navigation and educational gaps
@@ -46,6 +46,6 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 - No `chapter-07`, `chapter-09`–`chapter-14` Git tags exist. Chapter 01–06 and 08 have tags.
 - No minimal standalone hybrid example; `benchmark_hybrid` is the executable example.
 - No minimal standalone directory example; use the integrated application and [documented Phase 15 gap](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
-- No Paper 01, no Paper 05/Phase 14A.
+- No committed numbered Paper 01. Paper 05 (Phase 14A) is committed.
 - The tutorial chapters 09–14 are guided implementation studies, not from-scratch build chapters.
 - The Phase 15 independent audit has not been performed.

@@ -4,8 +4,8 @@ Status: Implemented, measured and verified on 2026-12-15. Starting revision:
 `45be81b7ab572656371116843d3e798c8c8df472`. Implementation and clean benchmark
 tested revision: `400dd96a938a706e64b30d5742788acdba23451f`. This guide is the
 Phase 14 implementation, correctness, benchmark and reproducibility record.
-Phase 14 is the final planned major implementation phase. No Phase 14A white
-paper and no Phase 15 work were started.
+Phase 14 is the final planned major implementation phase. Its Phase 14A white
+paper is [Paper 05](whitepapers/05-incremental-indexing.md). No Phase 15 work was started.
 
 Phase 12 made a complete directory index persistent. Phase 13 added deterministic
 heading context and pair-local tail balancing. Phase 14 adds document-level
@@ -390,8 +390,11 @@ comparison, identifier, document and Markdown safety behavior.
 The public fixture is `datasets/incremental-indexing`, with 20 frozen documents,
 63 baseline heading-128/0 passages, explicit mutations S0–S5, duplicate content
 under distinct identities, eight labeled queries and expected catalogs/passages.
-The percentage scenarios use a deterministic generated 100-document collection,
-one passage per document, created by the harness (and by `generate_100.py`).
+The percentage scenarios use a deterministic generated 100-document collection
+with one baseline passage per document, created by the harness (and by
+`generate_100.py`). Each modification adds a second passage to the modified
+document, which is why the S6-S11 totals are 101, 105, 110, 125, 150 and 200
+rather than remaining at 100.
 
 The benchmark uses:
 
@@ -450,11 +453,15 @@ compatible load, not a new update.
 | C1 | 20→20 | 5% context | 897.97 | 196.78 | 4.56× | 60/64 (93.75%) |
 
 For the 20-document fixture, S0–S4 are small-change workloads; S5 is a mixed
-20% change. For the 100-document generated collection, the measured crossover is
-at S11 (100% modified): the complete rebuild is faster than the incremental
-update. The crossover is specific to this small generated collection, this CPU,
-this model, the cache state and these runs; no adaptive threshold is implemented.
-The artifact reports no crossover at lower percentages. S12/S13 are fallback
+20% change. For the 100-document generated collection, the first tested
+complete-faster point in the committed clean artifact is S11 (100% modified).
+That point is near parity: the Phase 14A verification rerun at `f96a7ba` found
+the ordering reversed (incremental slightly faster). The committed clean
+artifact remains authoritative, and neither run establishes a general exact
+crossover. The observed point is specific to this small generated collection,
+this CPU, this model, the cache state and these runs; no adaptive threshold is
+implemented. The artifact reports no complete-faster point at lower percentages.
+S12/S13 are fallback
 workloads and are slower than a direct complete rebuild because the incremental
 request first probes/loads persistence state, discovers the unsafe previous
 state and then rebuilds.
@@ -609,6 +616,7 @@ acceptance later.
 - [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md)
 - [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md)
 - [Phase 14 prompt](../prompts/14-incremental-document-indexing.md)
+- [Paper 05 — Beyond Full Rebuilds](whitepapers/05-incremental-indexing.md)
 - [Run and test guide](RUN-AND-TEST.md)
 
-Phase 14 stops here. No Phase 14A white paper and no Phase 15 work were started.
+Phase 14 stops here. Its Phase 14A research paper is [Paper 05](whitepapers/05-incremental-indexing.md). No Phase 15 work was started.

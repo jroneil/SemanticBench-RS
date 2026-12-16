@@ -76,6 +76,7 @@ numeric filename order. The key exceptions are called out explicitly:
 | 21 | [`14-incremental-document-indexing.md`](14-incremental-document-indexing.md) | Phase 14 | Implementation | Schema 3 and incremental indexing |
 | 22 | [`14b-introductory-ai-architecture-whitepaper.md`](14b-introductory-ai-architecture-whitepaper.md) | Paper 00 | Retrospective research | **Paper 00 is reading order 00, not execution order.** This is the prompt that created it, executed after Phase 14 |
 | 23 | [`14c-tutorial-and-readme-reconciliation.md`](14c-tutorial-and-readme-reconciliation.md) | Phase 14C | Documentation reconciliation | Tutorial/README/documentation alignment and Phase 15 handoff; not an application feature phase |
+| 24 | [`14a-incremental-indexing-whitepaper.md`](14a-incremental-indexing-whitepaper.md) | Phase 14A | Research | Paper 05, written after Phase 14C; retrospective research, not application behavior |
 
 The numeric prefixes are a preservation convention, not a guarantee of
 chronology. Git history, completion reports and the white-paper register are
@@ -103,13 +104,14 @@ rewritten.
   checkout. The Phase 09 guide, benchmark and chapter 09 are available, but the
   original prompt text is not. Do not reconstruct it from memory and present it
   as original.
-- **Phase 14A:** no `14a` prompt and no Phase 14A white paper are present. Paper
-  05 is not committed. The Phase 14 guide and benchmark are the implementation
-  evidence.
+- **Phase 14A:** the prompt is preserved at
+  [`14a-incremental-indexing-whitepaper.md`](14a-incremental-indexing-whitepaper.md);
+  Paper 05 is committed. The Phase 14 guide and benchmark remain the
+  implementation evidence.
 - **Paper 01:** no numbered Markdown Paper 01 is committed. The
   [preliminary paraphrase study](../docs/whitepapers/semantic-search-paraphrase-sensitivity.md)
-  is an unnumbered companion; it is not promoted to Paper 01 by this
-  reconciliation.
+  is an unnumbered companion; it is not promoted to Paper 01. Paper 05 is
+  committed.
 - **Independent audit:** no Phase 15 prompt has been executed. Phase 14C
   prepares the handoff; the separate audit belongs to Phase 15.
 
@@ -162,9 +164,10 @@ independent productivity measurement.
 - **Paper 00** is the conceptual research starting point. It was written after
   Phase 14.
 - The **development prompt sequence** is chronological as listed above. Prompt
-  14b created Paper 00, and prompt 14c reconciled the documentation.
+  14b created Paper 00, prompt 14c reconciled the documentation, and prompt 14a
+  created Paper 05 after that reconciliation.
 - The **white-paper reading order** is Paper 00, then Paper 02, Paper 03,
-  Paper 04; Paper 01 and Paper 05 are not committed numbered papers. The
+  Paper 04 and Paper 05; Paper 01 is not a committed numbered paper. The
   [white-paper register](../docs/whitepapers/README.md) records the actual
   publication chronology and the unnumbered companion.
 

@@ -17,6 +17,7 @@ architecture should start with Paper 00.
 | 02 | The Impact of Document Structure and Chunking Strategy on Semantic, Lexical and Hybrid Information Retrieval | Phase 11A | December 15, 2026 | [02-document-structure-and-chunking-strategy.md](02-document-structure-and-chunking-strategy.md) |
 | 03 | The Computational Cost of Local Semantic Search: Index Persistence, Startup Performance and Retrieval Correctness | Phase 12A | December 15, 2026 (retrospective; published after Paper 04) | [03-index-persistence-and-performance.md](03-index-persistence-and-performance.md) |
 | 04 | Beyond Token Boundaries: The Effects of Contextual Enrichment and Passage Balancing on Information Retrieval | Phase 13A | December 15, 2026 | [04-contextual-passage-enrichment.md](04-contextual-passage-enrichment.md) |
+| 05 | Beyond Full Rebuilds: Incremental Indexing, Computational Reuse and Retrieval Correctness in Local Information Retrieval | Phase 14A | December 16, 2026 | [05-incremental-indexing.md](05-incremental-indexing.md) |
 
 No committed Markdown white paper numbered `01` is present in this repository.
 The earlier preliminary paper and the two Word overviews are listed below as
@@ -25,12 +26,12 @@ therefore **not** marked complete. The planned title “Semantic retrieval and
 paraphrase sensitivity” corresponds most closely to the unnumbered preliminary
 study; Phase 14C does not retroactively promote it to a numbered paper.
 
-No committed Markdown white paper numbered `05` is present either. The planned
-Phase 14A/Paper 05 incremental-indexing paper has not been published. The
-[Phase 14 guide](../14-incremental-document-indexing.md) and
-[chapter-14 benchmark](../../benchmarks/chapter-14-incremental-indexing.json)
-are the current implementation evidence, and Paper 00 provides the conceptual
-architecture discussion. This is a research gap, not an implemented deliverable.
+Paper 05 is now committed as the Phase 14A incremental-indexing study. It uses
+the [Phase 14 guide](../14-incremental-document-indexing.md),
+[chapter-14 benchmark](../../benchmarks/chapter-14-incremental-indexing.json) and
+public dataset as its evidence. It was written after Phase 14C reconciled the
+tutorial and documentation; it does not change the application or close the
+separate Paper 01 gap.
 
 The numeric order of the numbered papers is not publication order. Paper 04
 (Phase 13A) was published first. Paper 03 (Phase 12A) is a retrospective
@@ -38,7 +39,10 @@ publication released after Paper 04; it fills the missing Phase 12 position
 without changing Paper 04's publication-time record. Paper 04's own text noted
 that no Markdown paper numbered `03` was committed when it was published; that
 statement is preserved as part of Paper 04's history, and Paper 03 is the later
-retrospective paper.
+retrospective paper. Paper 05 (Phase 14A) follows the Phase 14 implementation and the Phase 14C
+documentation reconciliation; it is a later research write-up, not a Phase 14
+implementation change. It is the fifth committed numbered paper (00, 02, 03, 04,
+05), while Paper 01 remains uncommitted.
 
 Paper 00 is a retrospective conceptual introduction written after Phase 14. It
 is numbered 00 for reading order, not chronology; it does not alter the
@@ -56,7 +60,8 @@ technical research papers:
 2. [Paper 02 — Document Structure and Chunking Strategy](02-document-structure-and-chunking-strategy.md).
 3. [Paper 03 — The Computational Cost of Local Semantic Search](03-index-persistence-and-performance.md).
 4. [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md).
-5. The implementation guides for [Phase 09](../09-identifier-aware-hybrid-retrieval.md), [Phase 10](../10-configurable-document-directory.md), [Phase 11](../11-heading-aware-chunking.md), [Phase 12](../12-persistent-directory-indexes-and-performance.md), [Phase 13](../13-contextual-passage-enrichment.md) and [Phase 14](../14-incremental-document-indexing.md).
+5. [Paper 05 — Beyond Full Rebuilds](05-incremental-indexing.md).
+6. The implementation guides for [Phase 09](../09-identifier-aware-hybrid-retrieval.md), [Phase 10](../10-configurable-document-directory.md), [Phase 11](../11-heading-aware-chunking.md), [Phase 12](../12-persistent-directory-indexes-and-performance.md), [Phase 13](../13-contextual-passage-enrichment.md) and [Phase 14](../14-incremental-document-indexing.md).
 
 This is reading order, not publication order. The chronology above records the
 earlier publication relationships; Paper 00 was written after Phase 14.
@@ -113,6 +118,7 @@ application behavior.
 - [Paper 02 — Document Structure and Chunking Strategy](02-document-structure-and-chunking-strategy.md)
 - [Paper 03 — The Computational Cost of Local Semantic Search](03-index-persistence-and-performance.md)
 - [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md)
+- [Paper 05 — Beyond Full Rebuilds](05-incremental-indexing.md)
 - [Preliminary paraphrase study](semantic-search-paraphrase-sensitivity.md) (unnumbered)
 
 ### Supporting artifacts
@@ -160,7 +166,7 @@ or historical benchmark artifact is changed.
 **Phase 12 evidence/documentation revision:** `e1a8fc6`  
 **Phase 12 starting revision:** `e3b546f0452452107f6122e5c40c5cd076ecfadb`  
 **Phase 11A preparatory paper:** `f2cd69e1a4e6a0d82fd394149031cd0237d97561`  
-**Related later paper:** [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md), published before this retrospective paper  
+**Related later papers:** [Paper 04 — Beyond Token Boundaries](04-contextual-passage-enrichment.md), published before this retrospective paper; [Paper 05 — Beyond Full Rebuilds](05-incremental-indexing.md), Phase 14A  
 **Paper file:** [03-index-persistence-and-performance.md](03-index-persistence-and-performance.md)
 
 ### Abstract
@@ -243,7 +249,8 @@ suite. The chart generator and historical data are in
 **Tested implementation revision:** `9b014aaeb2c88875a4650f3dcfe1e1549b5f8d36` (benchmark artifact; `git_worktree_dirty: false`)  
 **Phase 13 starting revision:** `e1a8fc6`  
 **Phase 13 final documentation revision:** `037e6c8`  
-**Paper file:** [04-contextual-passage-enrichment.md](04-contextual-passage-enrichment.md)
+**Paper file:** [04-contextual-passage-enrichment.md](04-contextual-passage-enrichment.md)  
+**Related later paper:** [Paper 05 — Beyond Full Rebuilds](05-incremental-indexing.md), Phase 14A
 
 ### Abstract
 
@@ -301,6 +308,86 @@ authorized access to a read-only external tree; it is not a public reproduction
 target. The chart generator and boundary data are in
 [docs/whitepapers/charts/](charts/).
 
+## Paper 05 — Beyond Full Rebuilds
+
+**Paper number:** 05  
+**Title:** Beyond Full Rebuilds: Incremental Indexing, Computational Reuse and Retrieval Correctness in Local Information Retrieval  
+**Subtitle:** A Reproducible Experimental Study Using Rust, Hugging Face and Candle  
+**Author:** Joe ONeil  
+**Project:** SemanticBench-RS  
+**Publication date:** December 16, 2026  
+**Paper version:** 1.0  
+**Status:** Technical white paper — Phase 14A  
+**Implementation revision:** `400dd96a938a706e64b30d5742788acdba23451f`  
+**Benchmark tested revision:** `400dd96a938a706e64b30d5742788acdba23451f` (`git_worktree_dirty: false`)  
+**Phase 14 starting revision:** `45be81b7ab572656371116843d3e798c8c8df472`  
+**Phase 14 final documentation revision:** `7f44f29e22a5e07efaadd594618a2113e09e01fa`  
+**Phase 14A starting revision:** `f96a7baa120fca62756ef5ab80dc626c6700ed95`  
+**Paper file:** [05-incremental-indexing.md](05-incremental-indexing.md)
+
+### Abstract
+
+A local semantic index can avoid repeated embedding inference when a source
+collection changes. Phase 14 implements document-level incremental indexing over
+a validated schema-3 directory index: path-derived document identity, SHA-256
+content fingerprints, conservative unique-content rename handling, full
+processing compatibility checks, validated passage and embedding reuse, complete
+BM25 reconstruction, final source revalidation and atomic publication. The
+committed 15-scenario benchmark over a 20-document public fixture and a
+100-document generated collection found measured speedups from 3.63× to 7.71×
+for small-change workloads (7.86× for the no-change compatible load and 7.45× at
+1% generated modification), falling to 1.41× at 50% modified and 0.96× at 100%
+modified in the committed clean run; the Phase 14A verification rerun found the
+100% ordering reversed near parity (1.08×). All scenarios reported equal retrieval results; the maximum embedding
+difference was about 1.13 × 10⁻⁷ against a 10⁻⁵ tolerance. Incompatible and
+corrupt fallbacks were slower than direct complete rebuilds, cache storage grew
+because prior source-identity entries remain, and no adaptive rebuild policy,
+eviction, watcher or filesystem snapshot isolation was implemented. The study
+supports tested retrieval parity and measured reuse for these workloads; it does
+not establish universal speedups, a general crossover or better search
+relevance. See the paper for the full abstract, tables, negative findings and
+limitations.
+
+### Related tutorial and phase chapters
+
+- [Chapter 11 — Heading-aware chunking](../../tutorial/11-heading-aware-chunking.md)
+- [Chapter 12 — Persistent directory indexes and performance](../../tutorial/12-persistent-directory-indexes-and-performance.md)
+- [Chapter 13 — Contextual passage enrichment](../../tutorial/13-contextual-passage-enrichment.md)
+- [Chapter 14 — Incremental document indexing](../../tutorial/14-incremental-document-indexing.md)
+- [Phase 14 implementation guide](../14-incremental-document-indexing.md)
+- [Paper 03 — Index persistence and startup performance](03-index-persistence-and-performance.md)
+- [Paper 04 — Contextual passage enrichment](04-contextual-passage-enrichment.md)
+
+### Supporting benchmark and reproducibility artifacts
+
+- [Phase 14 benchmark artifact](../../benchmarks/chapter-14-incremental-indexing.json)
+- [Phase 14 benchmark harness](../../backend/examples/evaluate_incremental_indexing.rs)
+- [Standalone incremental example](../../backend/examples/simple_incremental_index.rs)
+- [Incremental tests](../../backend/tests/incremental.rs)
+- [Public incremental dataset](../../datasets/incremental-indexing/README.md)
+- [Phase 14A chart generator](charts/generate_incremental_indexing_charts.py)
+- [Phase 14A research prompt](../../prompts/14a-incremental-indexing-whitepaper.md)
+
+The complete commands are [Section 24 of the paper](05-incremental-indexing.md#24-reproducibility)
+and [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md). The public reproduction uses
+the pinned model cache, the public dataset and temporary source/cache paths. The
+private ForgeLogicWorks acceptance was not rerun and is not a public reproduction
+target. Timing values vary; structural and retrieval correctness should be
+compared by the benchmark rules. The chart generator reads the committed
+benchmark directly.
+
+### Research limitations
+
+The evidence is limited to one pinned model/tokenizer, one x86_64 CPU baseline,
+15 scenarios, a 20-document authored fixture and a deterministic 100-document
+generated collection. S0 and S2 use three timing samples; most other scenarios
+use one. Measurements are in-process library times, not process startup; the OS
+page cache was not dropped. There is no Phase 14 private acceptance, no adaptive
+rebuild threshold, no passage-level reuse inside modified documents, no
+watcher/eviction/reader lease, no filesystem snapshot isolation and no
+production-scale certification. The correctness target is equivalence to an
+independent complete rebuild, not relevance or user-task success.
+
 ## Unnumbered papers and companion documents
 
 - [*Numerical Parity Does Not Guarantee Retrieval Accuracy*](semantic-search-paraphrase-sensitivity.md) — preliminary white paper for Chapters 4–5; it covers native-Rust/Python embedding parity and paraphrase sensitivity. It is not number-prefixed in the repository.
@@ -334,3 +421,5 @@ Phase 12 evidence, the isolated reproduction, the +47-byte representation
 difference, the negative public full-pipeline result and the unimplemented
 scope. The preserved Phase 12A research prompt is
 [prompts/12a-index-persistence-and-performance-whitepaper.md](../../prompts/12a-index-persistence-and-performance-whitepaper.md).
+
+The Phase 14A paper is a research documentation phase. It was written after the Phase 14C documentation reconciliation and does not change the Phase 14 application, model, retrieval, persistence, incremental behavior, labels or benchmarks. It records the public 15-scenario evidence, the storage overhead, the S11 100%-modified point, the incompatible/corrupt fallbacks and the Paper 01/Paper 05 chronology. The preserved Phase 14A research prompt is [prompts/14a-incremental-indexing-whitepaper.md](../../prompts/14a-incremental-indexing-whitepaper.md).

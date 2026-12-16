@@ -28,7 +28,7 @@ The [Phase 14C reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.
 | [README](../README.md) | Entry point; overview, three paths, quick start, findings, limitations, license | Current; Phase 14C updated | All implementation and research artifacts | Check every claim if dependencies or environment change |
 | [AGENTS](../AGENTS.md) | Agent operating rules and original mission plan | Current operating rules; historical roadmap note | Tutorial and implementation status | The table retains the original mission plan; the current chapter sequence is in tutorial/README |
 | [LICENSE](../LICENSE) | MIT license and author | Current | Root README, package metadata | Model/dependency licenses are separate; verify for use |
-| [prompts/README](../prompts/README.md) | Prompt chronology, types, review and gaps | Current; Phase 14C created | Prompt files, Phase guides, papers | Phase 09 prompt empty; no 14a; alias 00a/14b explained |
+| [prompts/README](../prompts/README.md) | Prompt chronology, types, review and gaps | Current; Phase 14C created | Prompt files, Phase guides, papers | Phase 09 prompt empty; 14a is committed; alias 00a/14b explained |
 | [tutorial/README](../tutorial/README.md) | Tutorial landing page, sequence, prerequisites, historical reproduction | Current; Phase 14C updated | Chapters, examples, guides, matrix | Chapters 09–14 are guided studies; tags are incomplete |
 | [PRD](PRD.md) | Original project requirements | Historical requirements; Phase 14C note added | README, tutorial | Not the current status document |
 | [IMPLEMENTATION](IMPLEMENTATION.md) | Current roadmap and historical delivery model | Current; Phase 14C rewritten | Tutorial, guides, reconciliation | External publication and Phase 15 remain future |
@@ -58,7 +58,7 @@ The [Phase 14C reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.
 | [11](../tutorial/11-heading-aware-chunking.md) | Chunking boundary choices | Guided study; created | [Phase 11 guide](11-heading-aware-chunking.md) | Labels are authored/small |
 | [12](../tutorial/12-persistent-directory-indexes-and-performance.md) | Persistence and performance | Guided study; created | [Phase 12 guide](12-persistent-directory-indexes-and-performance.md) | Process vs library timing distinction must be preserved |
 | [13](../tutorial/13-contextual-passage-enrichment.md) | Context/tail trade-offs | Guided study; created | [Phase 13 guide](13-contextual-passage-enrichment.md) | Small collection; private acceptance limited |
-| [14](../tutorial/14-incremental-document-indexing.md) | Incremental indexing | Guided study; created | [Phase 14 guide](14-incremental-document-indexing.md) | No Paper 05/Phase 14A white paper |
+| [14](../tutorial/14-incremental-document-indexing.md) | Incremental indexing | Guided study; created | [Phase 14 guide](14-incremental-document-indexing.md) | Paper 05 committed |
 
 The detailed guides remain authoritative for historical design and measurement detail. Chapters 09–14 are not claimed to be from-scratch build tutorials.
 
@@ -71,7 +71,7 @@ The detailed guides remain authoritative for historical design and measurement d
 | [11](11-heading-aware-chunking.md) | Phase 11 detailed design/measurement | `chunking.rs`, chunking examples | chapter-11; Paper 02 | Labels not independent |
 | [12](12-persistent-directory-indexes-and-performance.md) | Phase 12 detailed design/measurement | `directory_index.rs`, `persistence_demo` | chapter-12; Paper 03 | No eviction/reader lease |
 | [13](13-contextual-passage-enrichment.md) | Phase 13 detailed design/measurement | `context.rs`, `evaluate_contextual_enrichment` | chapter-13; Paper 04 | Private acceptance limited |
-| [14](14-incremental-document-indexing.md) | Phase 14 detailed design/measurement | `incremental.rs`, `simple_incremental_index` | chapter-14; Paper 00 | No Paper 05/Phase 14A |
+| [14](14-incremental-document-indexing.md) | Phase 14 detailed design/measurement | `incremental.rs`, `simple_incremental_index` | chapter-14; Paper 00; Paper 05 | Paper 05 committed |
 
 ## Prompt records
 
@@ -79,9 +79,9 @@ The per-prompt type, order, status and gap table is in [prompts/README.md](../pr
 
 - Implementation: `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `10`, `11`, `12`, `13`, `14`.
 - Follow-up/corrective/educational: `02A`, `03A`, `05A`, `08a`.
-- Research: `11a`, `12a`, `13a`, `14b` (Paper 00).
+- Research: `11a`, `12a`, `13a`, `14b` (Paper 00), `14a` (Paper 05, Phase 14A).
 - Documentation reconciliation: `14c`.
-- Missing/empty: `09` is empty; no `14a` exists; no independent Phase 15 audit prompt has been executed.
+- Missing/empty: `09` is empty; no independent Phase 15 audit prompt has been executed.
 - Historical alias: the Paper 00 prompt was committed at `00a` and is now tracked as `14b`; its content is unchanged.
 
 ## White papers and registers
@@ -94,7 +94,7 @@ The per-prompt type, order, status and gap table is in [prompts/README.md](../pr
 | [Paper 04](whitepapers/04-contextual-passage-enrichment.md) | Committed | Phase 13A / prompt 13a | contextual artifacts; private sanitized evidence |
 | [Preliminary paraphrase study](whitepapers/semantic-search-paraphrase-sensitivity.md) | Committed; unnumbered | Chapters 04/05 | reference fixture and observations |
 | Paper 01 “Semantic retrieval and paraphrase sensitivity” | **Not committed** | No dedicated prompt identified | Unnumbered preliminary study is the closest record |
-| Paper 05 “Incremental indexing and computational reuse”/Phase 14A | **Not committed** | No 14a prompt | Phase 14 guide/benchmark and Paper 00 |
+| Paper 05 “Beyond Full Rebuilds”/Phase 14A | **Committed** | [14a](../prompts/14a-incremental-indexing-whitepaper.md) | Phase 14 guide/benchmark; [Paper 05](whitepapers/05-incremental-indexing.md) |
 | Two Word overviews | Historical companion documents; preserved | Early project | Not numbered papers |
 | [Paper register](whitepapers/README.md) | Current; Phase 14C status updated | All papers | Publication chronology and reading order |
 
@@ -112,7 +112,7 @@ The per-prompt type, order, status and gap table is in [prompts/README.md](../pr
 Preserved historical records include the Phase guides, `benchmarks/chapter-*-raw/`, Paper 02/03/04 and the earlier unnumbered documents. The Phase 14C work does not delete them. The remaining documented gaps are:
 
 - the empty Phase 09 prompt;
-- the absence of a dedicated Paper 01 and a Paper 05/Phase 14A;
+- the absence of a committed numbered Paper 01;
 - the absence of `chapter-07`, `chapter-09`–`chapter-14` tags;
 - no minimal standalone hybrid/directory examples;
 - no independent Phase 15 audit;

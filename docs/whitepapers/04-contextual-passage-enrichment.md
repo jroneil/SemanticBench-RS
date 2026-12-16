@@ -15,6 +15,7 @@
 **Repository:** [https://github.com/jroneil/SemanticBench-RS](https://github.com/jroneil/SemanticBench-RS)  
 **Benchmark artifact:** [benchmarks/chapter-13-contextual-enrichment.json](../../benchmarks/chapter-13-contextual-enrichment.json)  
 **Sanitized private evidence:** [benchmarks/chapter-13-raw/private-acceptance.json](../../benchmarks/chapter-13-raw/private-acceptance.json)  
+**Related later paper:** [Paper 05 — Beyond Full Rebuilds](05-incremental-indexing.md), Phase 14A  
 **Companion implementation guide:** [docs/13-contextual-passage-enrichment.md](../13-contextual-passage-enrichment.md)  
 **Related tutorial chapters:** [Chapter 04](../../tutorial/04-embedding-correctness-and-parity.md), [Chapter 05](../../tutorial/05-semantic-document-search.md), [Chapter 06](../../tutorial/06-bm25-keyword-search.md), [Chapter 07](../../tutorial/07-axum-rest-api.md), [Chapter 08](../../tutorial/08-nextjs-search-interface.md), [Phase 09](../09-identifier-aware-hybrid-retrieval.md), [Phase 10](../10-configurable-document-directory.md), [Phase 11](../11-heading-aware-chunking.md), [Phase 12](../12-persistent-directory-indexes-and-performance.md), [Phase 13](../13-contextual-passage-enrichment.md)  
 **Reproducibility:** [Section 21](#21-reproducibility-guide) and [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md)  

@@ -124,7 +124,7 @@ The tutorial is one of three paths:
 
 - **Build:** this directory.
 - **AI-assisted development:** [prompts/README.md](../prompts/README.md) explains the prompt sequence, review points and historical caveats.
-- **Research:** the [white paper register](../docs/whitepapers/README.md) lists Paper 00, Paper 02, Paper 03 and Paper 04, and records the status of the unnumbered preliminary paraphrase study and the missing Paper 05. [Paper 00](../docs/whitepapers/00-ai-where-it-matters.md) is the recommended conceptual starting point.
+- **Research:** the [white paper register](../docs/whitepapers/README.md) lists Paper 00, Paper 02, Paper 03, Paper 04 and Paper 05, and records the status of the unnumbered preliminary paraphrase study and the missing Paper 01. [Paper 00](../docs/whitepapers/00-ai-where-it-matters.md) is the recommended conceptual starting point; [Paper 05](../docs/whitepapers/05-incremental-indexing.md) is the incremental-indexing study.
 
 The [learning-path matrix](../docs/LEARNING-PATH-MATRIX.md) links each chapter to its implementation phase, prompt, example, guide, dataset, benchmark and paper. Historical findings and negative results are preserved there and in the research papers.
 
@@ -132,7 +132,7 @@ The [learning-path matrix](../docs/LEARNING-PATH-MATRIX.md) links each chapter t
 
 The chapter tests are documented in each chapter and aggregated in [RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The current suite includes focused and full Rust tests and frontend fixture/integration tests. Counts and exact commands should be checked against the latest verification record in the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md); do not treat an old count as a guarantee for a future dependency environment.
 
-After Chapter 14, the learning sequence is complete. The independent Phase 15 audit is a separate review; no Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining educational gaps, including the empty Phase 09 prompt, the untagged chapters, the unnumbered Paper 01, the missing Paper 05/Phase 14A and the absence of minimal standalone hybrid/directory examples.
+After Chapter 14, the learning sequence is complete. The independent Phase 15 audit is a separate review; no Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining educational gaps, including the empty Phase 09 prompt, the untagged chapters, the unnumbered Paper 01 and the absence of minimal standalone hybrid/directory examples. Paper 05 (Phase 14A) is committed.
 
 ## Navigation
 
