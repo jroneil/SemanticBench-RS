@@ -2,6 +2,8 @@
 
 **Chapter type:** guided implementation study. The completed Phase 09 implementation is already in this checkout. This chapter teaches that implementation; it is not a from-scratch build tutorial. The detailed design and historical measurements are in the [Phase 09 guide](../docs/09-identifier-aware-hybrid-retrieval.md).
 
+Run the commands in this chapter from the repository root unless a command says otherwise.
+
 ## Learning objectives
 
 - Explain why a semantic score and a lexical score answer different questions.

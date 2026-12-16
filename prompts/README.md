@@ -46,8 +46,9 @@ The preserved files mix several kinds of work:
 - **Independent audit prompts** created the Phase 15 review, executed by Codex.
   The two continuation prompts resumed that incomplete audit without changing
   its scope. **Phase 15A remediation** was performed by DeepSeek under a
-  product-owner-approved prompt after the audit; **Phase 15B** is the subsequent
-  independent verification, performed by Codex after the remediation.
+  product-owner-approved prompt after the audit; **Phase 15B** independently verified the remediation. **Phase 16** is the
+  product-owner-authorized publication preparation; publication itself remains
+  subject to owner approval.
 
 ## Execution order
 
@@ -85,6 +86,7 @@ numeric filename order. The key exceptions are called out explicitly:
 | 27 | [`15-continuation-02.md`](15-continuation-02.md) | Phase 15 continuation | Audit continuation | Continued the same audit; preserved findings and verification; did not change scope |
 | 28 | [`15a-audit-remediation.md`](15a-audit-remediation.md) | Phase 15A | Approved remediation | Executed by **DeepSeek** after product-owner approval; Phase 15B independently verified the remediation |
 | 29 | [`15b-independent-remediation-verification.md`](15b-independent-remediation-verification.md) | Phase 15B | Independent verification | Codex independently verified Phase 15A and recorded finding dispositions |
+| 30 | [`16-final-publication-preparation.md`](16-final-publication-preparation.md) | Phase 16 | Publication preparation | Clean-room, educational, privacy, license, dependency, documentation and release-preparation verification |
 
 The numeric prefixes are a preservation convention, not a guarantee of
 chronology. Git history, completion reports and the white-paper register are
@@ -118,8 +120,7 @@ The **product owner** reviewed the audit, approved the six remediation findings,
 and set the operating scope and risk decisions. **DeepSeek** implemented Phase
 15A under [15a-audit-remediation.md](15a-audit-remediation.md). The original
 audit record and the Phase 15A disposition/closeout records are separate. Phase
-15B is the subsequent independent Codex verification of the remediation; its
-[prompt](15b-independent-remediation-verification.md) and closure are recorded.
+Phase 15B independently verified the remediation; its [prompt](15b-independent-remediation-verification.md), closure and verification records are committed. Phase 16 is the product-owner-authorized publication preparation; its [prompt](16-final-publication-preparation.md) and readiness records are separate.
 
 ## Missing or incomplete prompt records
 
@@ -138,13 +139,10 @@ audit record and the Phase 15A disposition/closeout records are separate. Phase
   [preliminary paraphrase study](../docs/whitepapers/semantic-search-paraphrase-sensitivity.md)
   is an unnumbered companion; it is not promoted to Paper 01. Paper 05 is
   committed.
-- **Phase 15B:** the subsequent independent verification and [prompt](15b-independent-remediation-verification.md) are recorded. The Phase 15 audit and its continuation prompts
-  concluded; Phase 15A remediation is documented separately. DeepSeek's
-  implementation verification does not constitute independent audit closure.
+- **Phase 15B:** the independent verification and [prompt](15b-independent-remediation-verification.md) are committed. The Phase 15 audit and its continuation prompts concluded; Phase 15A remediation is documented separately. Phase 16 publication preparation is complete; publication remains owner-controlled.
 
 These are documentation/education gaps, not evidence that the missing work was
-completed. See the [Phase 14C report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md)
-for the current status.
+completed. The [Phase 14C report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) is the historical reconciliation record; current status is in [Phase 16 publication readiness](../docs/PHASE-16-PUBLICATION-READINESS.md).
 
 ## Starting state, deliverables and verification
 
@@ -194,7 +192,7 @@ independent productivity measurement.
   14b created Paper 00, prompt 14c reconciled the documentation, and prompt 14a
   created Paper 05 after that reconciliation. Phase 15 was the independent Codex
   audit with two continuations; Phase 15A is the product-owner-approved
-  remediation by DeepSeek; Phase 15B is the independent remediation verification.
+  remediation by DeepSeek; Phase 15B is the independent remediation verification; Phase 16 is the publication preparation.
 - The **white-paper reading order** is Paper 00, then Paper 02, Paper 03,
   Paper 04 and Paper 05; Paper 01 is not a committed numbered paper. The
   [white-paper register](../docs/whitepapers/README.md) records the actual
@@ -212,4 +210,4 @@ independent productivity measurement.
 - [Phase 15 audit](../docs/audit/README.md)
 - [Phase 15A remediation closeout](../docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md)
 
-Phase 15B outcomes are in the [independent verification](../docs/audit/PHASE-15B-INDEPENDENT-VERIFICATION.md) and [finding closure](../docs/audit/PHASE-15B-FINDING-CLOSURE.md).
+Phase 15B outcomes are in the [independent verification](../docs/audit/PHASE-15B-INDEPENDENT-VERIFICATION.md) and [finding closure](../docs/audit/PHASE-15B-FINDING-CLOSURE.md). Phase 16 records are the [publication readiness](../docs/PHASE-16-PUBLICATION-READINESS.md), [verification results](../docs/PHASE-16-VERIFICATION-RESULTS.md), [clean-install verification](../docs/PHASE-16-CLEAN-INSTALL-VERIFICATION.md), [educational acceptance](../docs/PHASE-16-EDUCATIONAL-ACCEPTANCE.md) and [privacy/license review](../docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md).

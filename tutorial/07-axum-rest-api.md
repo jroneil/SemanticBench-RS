@@ -1,6 +1,6 @@
 # Chapter 7: Axum REST API
 
-> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. No `chapter-07` tag exists in this checkout; use the historical revision recorded in the chapter and Git history. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
+> **Historical scope.** This chapter belongs to the Chapters 01–08 build sequence. The current checkout includes Phases 09–14. No `chapter-07` tag exists in this checkout. The historical Chapter 07 implementation revision is `d8d4fe402c5a44ef679a3e168a29ed69e69e9bdd` (`chapt7`); later Phase 10 directory changes in this checkout are not part of that historical state. For the current integrated application, see the [tutorial index](README.md) and the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md).
 
 ## Objectives and prerequisites
 

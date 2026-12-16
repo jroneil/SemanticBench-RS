@@ -43,7 +43,11 @@ The public dataset includes frozen documents, expected catalogs/passages, querie
 
 [`simple_incremental_index.rs`](../backend/examples/simple_incremental_index.rs) is executable without loading the model or persisting an index. It uses one simplified passage per document so identity, fingerprints and the change plan are easy to inspect.
 
+Run the following commands from the repository root. The example and benchmark load the cached model:
+
 ```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
   --example simple_incremental_index
 ```
@@ -162,7 +166,7 @@ The 12 incremental tests cover reuse/equivalence, no-change loading, determinist
 - Old cache entries are retained; no automatic eviction/quota/reader lease.
 - Source revalidation is a final reread, not snapshot isolation.
 - One CPU model and small public workload; the crossover is an observation, not a policy.
-- Paper 05 (Phase 14A) is the research study. The independent Phase 15 audit has concluded; Phase 15A remediation is complete and Phase 15B independent verification is pending.
+- Paper 05 (Phase 14A) is the research study. The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are complete; Phase 16 publication preparation is complete.
 
 ## Reader exercises
 
@@ -189,7 +193,7 @@ Incremental indexing reuses compatible document work and reconstructs the global
 
 ## Next
 
-The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Chapter 15 is planned. The independent Phase 15 audit and Phase 15A remediation are recorded in [docs/audit](../docs/audit/README.md); Phase 15B independent verification is pending, and the historical [Phase 14C handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available.
+The guided tutorial sequence ends here. Continue with the [learning-path cross-reference matrix](../docs/LEARNING-PATH-MATRIX.md), the [Phase 14C reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md), and the [Phase 15 audit handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff). No Chapter 15 is planned. The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are recorded in [docs/audit](../docs/audit/README.md); Phase 16 publication preparation is recorded in [docs/PHASE-16-PUBLICATION-READINESS.md](../docs/PHASE-16-PUBLICATION-READINESS.md), and the historical [Phase 14C handoff](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available.
 
 ## Chapter navigation
 

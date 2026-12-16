@@ -21,25 +21,30 @@ The [Phase 15A verification results](audit/PHASE-15A-VERIFICATION-RESULTS.md) an
 | Learning-path cross-reference | [docs/LEARNING-PATH-MATRIX.md](LEARNING-PATH-MATRIX.md) |
 | Phase 14C reconciliation and Phase 15 handoff (historical) | [docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) |
 | Phase 15 audit and Phase 15A remediation | [docs/audit/README.md](audit/README.md) |
+| Phase 15B verification | [docs/audit/README.md](audit/README.md) |
+| Phase 16 publication preparation | [docs/PHASE-16-PUBLICATION-READINESS.md](PHASE-16-PUBLICATION-READINESS.md) |
 
 ## Project-level documents
 
 | Document | Purpose and audience | Phase/status | Related evidence | Gap or review note |
 |---|---|---|---|---|
-| [README](../README.md) | Entry point; overview, three paths, quick start, findings, limitations, license | Current; Phase 15A updated | All implementation and research artifacts | Check every claim if dependencies or environment change |
+| [README](../README.md) | Entry point; overview, three paths, quick start, findings, limitations, license | Current; Phase 16 updated | All implementation and research artifacts | Check every claim if dependencies or environment change |
 | [AGENTS](../AGENTS.md) | Agent operating rules and original mission plan | Current operating rules; historical roadmap note | Tutorial and implementation status | The table retains the original mission plan; the current chapter sequence is in tutorial/README |
 | [LICENSE](../LICENSE) | MIT license and author | Current | Root README, package metadata | Model/dependency licenses are separate; verify for use |
-| [prompts/README](../prompts/README.md) | Prompt chronology, types, review and gaps | Current; Phase 14C created | Prompt files, Phase guides, papers | Phase 09 prompt restored (provenance unverified); Phase 15 prompt sequence recorded; 14a committed; alias 00a/14b explained |
+| [prompts/README](../prompts/README.md) | Prompt chronology, types, review and gaps | Current; Phase 14C created | Prompt files, Phase guides, papers | Phase 09 prompt restored (provenance unverified); Phase 15/15A/15B and Phase 16 prompt sequences recorded; 14a committed; alias 00a/14b explained |
 | [tutorial/README](../tutorial/README.md) | Tutorial landing page, sequence, prerequisites, historical reproduction | Current; Phase 14C updated | Chapters, examples, guides, matrix | Chapters 09–14 are guided studies; tags are incomplete |
 | [PRD](PRD.md) | Original project requirements | Historical requirements; Phase 14C note added | README, tutorial | Not the current status document |
-| [IMPLEMENTATION](IMPLEMENTATION.md) | Current roadmap and historical delivery model | Current; Phase 15A updated | Tutorial, guides, reconciliation, audit | Phase 15B verification and external publication remain future |
-| [RUN-AND-TEST](RUN-AND-TEST.md) | Installation, offline execution, startup, API, tests, integration | Current; Phase 15A reviewed | All implementation and test targets | Port-specific automated integration notes remain; Phase 15A verification recorded |
-| [ARCHITECTURE](ARCHITECTURE.md) | Components, neural/deterministic boundary, pipelines and lifecycles | Current; Phase 15A updated | Paper 00, Phase 09–14 guides, API/config, audit | Keep diagrams and cache boundaries in sync if behavior changes |
-| [CONFIGURATION](CONFIGURATION.md) | Actual environment variables, defaults, compatibility and rebuild rules | Current; Phase 15A updated | Source, directory, chunking, context, index code, frontend binding | Verify code before changing defaults |
-| [API](API.md) | Actual endpoints, request/response fields, errors and examples | Current; Phase 15A updated | `backend/src/api/mod.rs`, identifier extraction | No benchmark/upload/auth endpoints exist |
+| [IMPLEMENTATION](IMPLEMENTATION.md) | Current roadmap and historical delivery model | Current; Phase 16 updated | Tutorial, guides, reconciliation, audit, publication | Publication and privacy decisions remain owner-controlled |
+| [RUN-AND-TEST](RUN-AND-TEST.md) | Installation, offline execution, startup, API, tests, integration | Current; Phase 16 reviewed | All implementation and test targets | Port-specific automated integration notes remain; Phase 16 verification recorded |
+| [ARCHITECTURE](ARCHITECTURE.md) | Components, neural/deterministic boundary, pipelines and lifecycles | Current; Phase 16 updated | Paper 00, Phase 09–14 guides, API/config, audit, publication | Keep diagrams and cache boundaries in sync if behavior changes |
+| [CONFIGURATION](CONFIGURATION.md) | Actual environment variables, defaults, compatibility and rebuild rules | Current; Phase 16 reviewed | Source, directory, chunking, context, index code, frontend binding | Verify code before changing defaults |
+| [API](API.md) | Actual endpoints, request/response fields, errors and examples | Current; Phase 16 reviewed | `backend/src/api/mod.rs`, identifier extraction | No benchmark/upload/auth endpoints exist |
 | [BENCHMARK-METHODOLOGY](BENCHMARK-METHODOLOGY.md) | Protocols, limitations, artifact register | Current; Phase 14C added register | Benchmarks, guides, papers | Historical artifacts are not refreshed by documentation |
-| [LEARNING-PATH-MATRIX](LEARNING-PATH-MATRIX.md) | Chapter/phase/prompt/example/dataset/benchmark/paper map | Current; Phase 15A updated | All learning paths, audit and prompt history | Missing artifacts are marked, not linked as real |
-| [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) | Phase 14C record and Phase 15 handoff | Historical Phase 14C record with Phase 14A/15A addenda | Verification and inventory | Historical record; current audit and remediation are in docs/audit |
+| [LEARNING-PATH-MATRIX](LEARNING-PATH-MATRIX.md) | Chapter/phase/prompt/example/dataset/benchmark/paper map | Current; Phase 16 updated | All learning paths, audit, prompt history and publication | Missing artifacts are marked, not linked as real |
+| [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) | Phase 14C record and Phase 15 handoff | Historical Phase 14C record with Phase 14A/15A addenda | Verification and inventory | Historical record; current audit/remediation are in docs/audit; Phase 16 preparation in docs/PHASE-16-* |
+| [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md) | Third-party, model and dataset attribution summary | Current; Phase 16 | License metadata, model/dataset provenance | Owner/legal decisions remain |
+| [RELEASE-CHECKLIST](../RELEASE-CHECKLIST.md) | Product-owner remaining actions | Current; Phase 16 | Publication readiness, privacy review | P1 blocker listed |
+| [RELEASE-NOTES](../RELEASE-NOTES.md) | Draft initial release notes | Current; Phase 16 draft | README, tutorial, verification | No release version assigned |
 | [SemanticBench — Explained in plain English](SemanticBench%20%E2%80%94%20Explained%20in%20plain%20English) | Early plain-language introduction | Historical; current-scope note added | Tutorial, README | Preserved as an early explanation; not a complete feature list |
 
 ## Tutorial chapters
@@ -81,9 +86,9 @@ The per-prompt type, order, status and gap table is in [prompts/README.md](../pr
 - Implementation: `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `10`, `11`, `12`, `13`, `14`.
 - Follow-up/corrective/educational: `02A`, `03A`, `05A`, `08a`.
 - Research: `11a`, `12a`, `13a`, `14b` (Paper 00), `14a` (Paper 05, Phase 14A).
-- Audit and remediation: `15` (independent Codex audit), `15-continuation-01`, `15-continuation-02`, `15a` (Phase 15A remediation by DeepSeek).
+- Audit and remediation: `15` (independent Codex audit), `15-continuation-01`, `15-continuation-02`, `15a` (Phase 15A remediation by DeepSeek), `15b` (independent Phase 15B verification), `16` (Phase 16 publication preparation).
 - Documentation reconciliation: `14c`.
-- Historical prompt: `09` is present as product-owner-restored content; historical provenance is not independently verified. No Phase 15B prompt is committed.
+- Historical prompt: `09` is present as product-owner-restored content; historical provenance is not independently verified. The Phase 15B prompt is committed and Phase 16 preparation is recorded.
 - Historical alias: the Paper 00 prompt was committed at `00a` and is now tracked as `14b`; its content is unchanged.
 
 ## White papers and registers
@@ -116,7 +121,7 @@ Preserved historical records include the Phase guides, `benchmarks/chapter-*-raw
 - Phase 09 prompt is restored content; its historical provenance is not independently verified.
 - No committed numbered Paper 01.
 - No `chapter-07`, `chapter-09`–`chapter-14` tags.
-- The independent Phase 15 audit is complete; Phase 15A remediation is recorded; Phase 15B independent verification is pending.
+- The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are complete; Phase 16 publication preparation is complete. Publication remains subject to owner approval and the privacy review decision.
 - External publication and broader independent evaluation are still future.
 
 The [Phase 15A verification results](audit/PHASE-15A-VERIFICATION-RESULTS.md) and [closeout](audit/PHASE-15A-REMEDIATION-CLOSEOUT.md) record the current audit-remediation evidence; the [reconciliation report](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) remains the historical Phase 14C record.

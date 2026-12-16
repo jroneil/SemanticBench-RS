@@ -914,7 +914,7 @@ export DIRECTORY_INDEX_MODE=auto
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Use `/api/health`, `/api/info`, `index inspect`, the six acceptance queries, `RR-P0-01` and `CAL-002`. The collection's document text, filenames, relative paths, query observations and complete cache are not published. The benchmark artifact records only counts, identity hashes, aggregate signatures, timings, memory, footprint and pass/fail checks. A second process with `cache-only` repeats the startup and query comparison after the first process has exited.
+Use `/api/health`, `/api/info`, `index inspect`, the six acceptance queries, `RR-P0-01` and `CAL-002`. The collection's complete cache and document text are not published. Historical Phase 10/11 records and prompts retain some source paths, query text and collection metadata; they are not approved for redistribution without owner review (see Phase 16 privacy review). The benchmark artifact records only counts, identity hashes, aggregate signatures, timings, memory, footprint and pass/fail checks. A second process with `cache-only` repeats the startup and query comparison after the first process has exited.
 
 ## 13. Automated test coverage
 

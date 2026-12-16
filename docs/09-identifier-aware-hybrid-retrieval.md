@@ -2,6 +2,10 @@
 
 Status: implemented and measured on 2026-12-14. Original semantic search, BM25 ranking and the frozen corpus labels are preserved. This document describes the third strategy, the API and interface changes, the benchmark scenarios, the measured comparison and the remaining limitations.
 
+## Revisions
+
+The Phase 09 implementation and benchmark evidence were committed at `974843679600ddddf67e344d8bd08cdfde5fa145`. The current checkout includes later Phase 10–14 changes; Phase 15A documentation/tests are later still.
+
 ## Objectives and scope
 
 Phase 09 adds a retrieval strategy that combines semantic similarity, BM25 lexical evidence and exact identifier recognition. It is deliberately small and local:
@@ -376,7 +380,7 @@ cargo test --release --manifest-path backend/Cargo.toml --locked --offline --tes
 
 `tests/hybrid.rs` checks identifier extraction, case normalization, non-identifier hyphenated words, query modes, document-ID matching, title/text matching, compound identifiers, multiple constraints and negative/partial identifiers. `tests/api.rs` checks the real hybrid and compare-all endpoints through the Axum router, including the missing-identifier path where semantic results remain available.
 
-At the Phase 09 verification, the full suite passed 16 tests (4 API, 4 BM25, 1 embeddings, 3 hybrid, 2 parity, 2 search). Phase 10 later added source/config, directory-loader, directory-API, startup and BM25 coverage, and Phase 11 added chunking, dataset and heading-API coverage; the current suite has 42 tests, documented in [RUN-AND-TEST](RUN-AND-TEST.md), [Phase 10](10-configurable-document-directory.md) and [Phase 11](11-heading-aware-chunking.md). Formatting and Clippy passed:
+At the Phase 09 verification, the full suite passed 16 tests (4 API, 4 BM25, 1 embeddings, 3 hybrid, 2 parity, 2 search). Phase 10 later added source/config, directory-loader, directory-API, startup and BM25 coverage, and Phase 11 added chunking, dataset and heading-API coverage; the Phase 11 suite had 42 tests; the Phase 15B/16 suite has 85. See [RUN-AND-TEST](RUN-AND-TEST.md). Formatting and Clippy passed:
 
 ```sh
 cargo fmt --manifest-path backend/Cargo.toml --check

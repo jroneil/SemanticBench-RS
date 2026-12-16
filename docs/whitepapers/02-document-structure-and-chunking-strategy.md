@@ -804,7 +804,7 @@ Each query was issued through the compare-all endpoint with top K = 5, and the r
 | How do I restore the database? | Deployment-foundation implementation slice with a recovery procedure | Same implementation slice, now section-labeled **Backup and restore** | Top source preserved; section provenance improved. The backup/restore runbook remained in the top five at rank 3. |
 | What work remains before production deployment? | Manufacturing UI summary | Release-readiness executive summary, section **What must be completed before shipment?** | Improvement: the candidate top passage directly listed production-readiness blockers; the earlier top summary moved to rank 3. |
 
-*Table 16. Sanitized descriptions of the six real-world hybrid top-result observations. The full private paths and document text are not reproduced.*
+*Table 16. Descriptions of six real-world hybrid top-result observations. Historical Phase 10/11 records and prompts retain some private source paths and query text; full private document text is not reproduced. The private-collection material requires owner review before redistribution (see Phase 16 privacy review).*
 
 The candidate's top five contained relevant material for all six queries under manual inspection. The more important nuance is at rank 1. Heading-aware chunking improved explanatory context for authentication and production readiness, and it preserved the restore source with better provenance. It also produced three unfavorable top-rank outcomes: a very short receipt-reversal tail ranked above the complete UAT procedure, an authorization audit finding ranked above the stock-count procedure, and the inspection query lost the historical direct implementation source from the hybrid top five.
 
@@ -1276,4 +1276,4 @@ The empirical claims in this paper are based on the following repository materia
 - Chart and diagram generator: [docs/whitepapers/charts/generate_chunking_charts.py](charts/generate_chunking_charts.py)
 - Worked-example chunk data: [chunks-receiving.json](charts/chunks-receiving.json) and [chunks-inspection.json](charts/chunks-inspection.json)
 - Operational run, test and environment guide: [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md)
-The private ForgeLogicWorks documentation tree used for the Section 10 acceptance is not redistributed. Its relative source documents, identifiers and file contents are not part of the public evidence bundle.
+The private ForgeLogicWorks documentation tree used for the Section 10 acceptance is not distributed as a source tree. Historical records and prompts retain some private source descriptors, identifiers and query text; they are not approved for redistribution without owner review. The Phase 16 privacy review records this as a blocker.

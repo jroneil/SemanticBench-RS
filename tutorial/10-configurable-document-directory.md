@@ -2,6 +2,8 @@
 
 **Chapter type:** guided implementation study. The completed Phase 10 implementation is in this checkout. This chapter teaches the directory contract; it is not a from-scratch build tutorial. The detailed design and acceptance results are in the [Phase 10 guide](../docs/10-configurable-document-directory.md).
 
+Run the commands in this chapter from the repository root unless a command says otherwise.
+
 ## Learning objectives
 
 - Explain how a local Markdown/plain-text collection replaces the synthetic collection.

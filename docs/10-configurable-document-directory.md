@@ -1,5 +1,8 @@
 # Phase 10 — Configurable Document Directory
 
+> **Privacy limitation (Phase 16).** This historical acceptance record retains private-collection query text, source paths and identifiers. The [Phase 16 privacy review](PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) records it as a publication blocker pending product-owner authorization or an explicit history-remediation decision. It is not approved for redistribution as-is.
+
+
 Status: Implemented and verified on 2026-12-14. Starting revision: `10144c9`.
 
 This phase extends SemanticBench from a fixed synthetic manufacturing dataset into a local retrieval application that can index a configured directory of Markdown and plain-text files. The original demonstration collection remains the default. The design, commands and verification results are recorded here. The tutorial chapter [Chapter 10](../tutorial/10-configurable-document-directory.md) now teaches the directory contract; this guide remains the detailed historical reference.
@@ -298,11 +301,11 @@ Writing to `/tmp` avoids overwriting the committed benchmark when inspecting a r
 
 ## 9. Automated test coverage
 
-At the Phase 10 verification, the Rust suite contained 33 tests: 6 source-configuration unit tests, 4 API tests, 5 BM25 tests, 5 directory-loader tests, 1 directory API test, 1 embedding test, 3 hybrid tests, 2 parity tests, 3 search tests and 3 startup tests. Phase 11 adds chunking, dataset and heading-API coverage; the current 42-test suite is documented in [RUN-AND-TEST](RUN-AND-TEST.md) and [Phase 11](11-heading-aware-chunking.md).
+At the Phase 10 verification, the Rust suite contained 33 tests: 6 source-configuration unit tests, 4 API tests, 5 BM25 tests, 5 directory-loader tests, 1 directory API test, 1 embedding test, 3 hybrid tests, 2 parity tests, 3 search tests and 3 startup tests. Phase 11 adds chunking, dataset and heading-API coverage; the Phase 11 suite had 42 tests; the Phase 15B/16 suite has 85. See [RUN-AND-TEST](RUN-AND-TEST.md).
 
 Directory coverage includes recursive discovery, nested Markdown and text files, duplicate filenames, stable identifiers, unsupported files, empty files, missing and non-directory roots, unreadable files, invalid UTF-8, long unbroken text, symbolic links, source-document retrieval, semantic/BM25/hybrid retrieval, collection isolation and the default demonstration startup. The directory API test builds a temporary in-memory collection and asserts that synthetic identifiers such as `CAL-002` are not found.
 
-The frontend fixture/unit suite contains 11 tests, including a directory-collection test that verifies hidden synthetic examples, active collection information, search result source paths, document metadata and safe Markdown rendering. The two real-backend integration tests remain in `tests/integrated.spec.ts`.
+At Phase 11 the frontend fixture/unit suite had 11 tests; the current Phase 15B/16 suite has 12, including a directory-collection test that verifies hidden synthetic examples, active collection information, search result source paths, document metadata and safe Markdown rendering. The two real-backend integration tests remain in `tests/integrated.spec.ts`.
 
 ## 10. Real-world acceptance
 

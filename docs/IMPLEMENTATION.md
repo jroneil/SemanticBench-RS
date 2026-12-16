@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: Chapters 01–14 and Phases 09–14 are implemented. The independent Phase 15 architecture, research and educational audit (Codex) concluded; Phase 15A approved remediation (DeepSeek) is complete; independent Phase 15B verification is pending. Broader evaluation and external publication remain future work; no external publication or certification is claimed.
+Status: Chapters 01–14 and Phases 09–14 are implemented. The independent Phase 15 audit (Codex), Phase 15A approved remediation (DeepSeek) and independent Phase 15B verification concluded; all six findings are closed. Phase 16 publication preparation is complete; publication remains subject to product-owner approval. Broader evaluation and external publication remain future work; no external publication or certification is claimed. The Phase 16 privacy review records a High publication blocker pending product-owner/legal decisions. Publication itself is not authorized by this preparation.
 
 | Chapter | Work | Verification |
 |---|---|---|
@@ -27,7 +27,7 @@ Phase 14C reconciled the tutorial landing page, root README, prompt index, white
 
 ## Remaining work and future work
 
-- Independent Phase 15B verification of the Phase 15A remediation. The Phase 15 audit and Phase 15A implementation are complete.
+- Product-owner-approved public source publication and any external release. Phase 16 preparation is complete; publication itself is still an owner decision.
 - A committed numbered Paper 01 (the preliminary paraphrase study is currently unnumbered). Paper 05 (Phase 14A) is committed.
 - Broader labeled evaluation and independent relevance judgments.
 - Additional supported models with explicit compatibility/re-embedding policy.
@@ -51,4 +51,4 @@ The core single-model tutorial and its documented Phase 09–14 implementations 
 
 ## Audit boundary
 
-This roadmap is a documentation record. The independent Phase 15 audit concluded and Phase 15A remediation is recorded separately in [docs/audit](audit/README.md); Phase 15B verification is pending. The historical Phase 14C handoff remains in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff).
+This roadmap is a documentation record. The independent Phase 15 audit, Phase 15B verification and Phase 16 publication preparation are recorded in [docs/audit](audit/README.md) and [Phase 16 publication readiness](PHASE-16-PUBLICATION-READINESS.md). The historical Phase 14C handoff remains in [TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md](TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff).

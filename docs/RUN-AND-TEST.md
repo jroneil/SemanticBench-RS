@@ -1,6 +1,6 @@
 # Running and testing SemanticBench-RS
 
-This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The current configuration and endpoint references are in [docs/CONFIGURATION.md](CONFIGURATION.md) and [docs/API.md](API.md); the learning-path map is [docs/LEARNING-PATH-MATRIX.md](LEARNING-PATH-MATRIX.md). The Phase 15A remediation verification is at the end; earlier Phase 14C and Phase 14A records remain historical. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md), the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md), the [Phase 14 incremental indexing guide](14-incremental-document-indexing.md) and [Paper 05](whitepapers/05-incremental-indexing.md); this guide concentrates on commands and observable behavior.
+This is the standalone operational guide for the repository. It covers prerequisites, first-time setup, running the Rust API and Next.js interface, manual acceptance testing, direct API requests, automated tests, integration testing, troubleshooting and shutdown. The current configuration and endpoint references are in [docs/CONFIGURATION.md](CONFIGURATION.md) and [docs/API.md](API.md); the learning-path map is [docs/LEARNING-PATH-MATRIX.md](LEARNING-PATH-MATRIX.md). The Phase 16 publication-preparation verification is at the end; earlier Phase 15A, Phase 14C and Phase 14A records remain historical. The conceptual implementation is described in [Chapter 7](../tutorial/07-axum-rest-api.md), [Chapter 8](../tutorial/08-nextjs-search-interface.md), the [Phase 09 hybrid guide](09-identifier-aware-hybrid-retrieval.md), the [Phase 10 directory guide](10-configurable-document-directory.md), the [Phase 11 chunking guide](11-heading-aware-chunking.md), the [Phase 12 persistence guide](12-persistent-directory-indexes-and-performance.md), the [Phase 13 contextual enrichment guide](13-contextual-passage-enrichment.md), the [Phase 14 incremental indexing guide](14-incremental-document-indexing.md) and [Paper 05](whitepapers/05-incremental-indexing.md); this guide concentrates on commands and observable behavior.
 
 The application has two processes. The Rust backend serves the API on `127.0.0.1:8080` by default. The Next.js server serves the browser interface on `127.0.0.1:3000` (shown as `localhost`) and proxies browser requests to the backend. The documented `npm run dev` and `npm run start` scripts bind Next.js to `127.0.0.1` with `-H 127.0.0.1`; Next.js itself otherwise defaults to `0.0.0.0`. The browser never calls the Rust port directly. The Rust server has no page at its root: opening `http://127.0.0.1:8080/` in a browser returns `{"error":"endpoint not found"}`. Open `http://localhost:3000` for the interface, and use `/api/health` on the backend port for its readiness check.
 
@@ -70,7 +70,7 @@ The Playwright configuration always launches an explicit executable: `CHROME_PAT
 | `DOCUMENT_BM25_CONTEXT` | Rust backend (directory mode) | `none` | BM25 prefix policy, independent of semantic context. |
 | `DOCUMENT_BM25_CONTEXT_TOKENS` | Rust backend (directory mode) | `48` | BM25 heading-prefix budget. Between 1 and 254. |
 | `DIRECTORY_INDEX_DIR` | Rust backend (directory mode) | `<backend>/indexes/directory` | Cache root for persisted directory indexes. Relative paths resolve against the backend process working directory. Ignored by Git. |
-| `DIRECTORY_INDEX_MODE` | Rust backend (directory mode) | `auto` | `auto` reuses a compatible valid cache or builds; `cache-only` refuses to build; `rebuild` ignores a compatible cache and builds a replacement. |
+| `DIRECTORY_INDEX_MODE` | Rust backend (directory mode) | `auto` | `auto` reuses a compatible valid cache or builds; `incremental` reuses compatible document work; `cache-only` refuses to build; `rebuild` ignores a compatible cache and builds a replacement. |
 | `BACKEND_URL` | Next.js server route handler | `http://127.0.0.1:8080` | Set when the Rust backend is not on port 8080. It is a server-side variable and is not sent to the browser. The optional `frontend/semanticbench-ui/.env.local` file can supply it. |
 | `TEST_BASE_URL` | Playwright configuration | `http://127.0.0.1:13000` | Set to the Next.js address used by fixture or integration tests. |
 | `CHROME_PATH` | Playwright configuration | `/usr/bin/google-chrome` | Set to the Chrome/Chromium executable to launch. |
@@ -268,7 +268,7 @@ python3 -m venv --without-pip reference-python/.venv
 python3 -m pip --python reference-python/.venv/bin/python install --extra-index-url https://download.pytorch.org/whl/cpu -r reference-python/requirements-lock.txt
 ```
 
-Expected: dependencies such as `sentence-transformers==6.3.0`, `torch==2.15.0+cpu` and `transformers==5.27.1` install and the command exits 0. The environment takes about 1.4 GB. The model can be shared with the Rust commands through the `HF_HOME` setting above.
+Expected: dependencies such as `sentence-transformers==6.3.0`, `torch==2.15.0+cpu` and `transformers==5.27.1` install and the command exits 0. The environment takes about 1.4 GB. The model can be shared with the Rust commands through the `HF_HOME` setting above, but the Rust loader downloads only the files it needs. The Python Sentence Transformers pipeline requires additional model metadata; run the Python reference once online before setting `HF_HUB_OFFLINE=1` for Python. The clean-room Phase 16 verification observed this distinction.
 
 ## C. Running the application
 
@@ -1349,7 +1349,7 @@ Does not require the model, generated indexes or a server. It checks identifier 
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline --test hybrid
 ```
 
-Observed: 3 tests passed. The real `/api/search/hybrid` and `/api/search/compare-all` endpoints, including the missing-identifier path, are covered by `--test api`.
+Observed: 5 tests passed. The real `/api/search/hybrid` and `/api/search/compare-all` endpoints, including the missing-identifier path, are covered by `--test api`.
 
 ### HTTP API tests
 
@@ -1369,7 +1369,7 @@ Requires the cached model, the fixture and both indexes. No server is required.
 cargo test --release --manifest-path backend/Cargo.toml --locked --offline
 ```
 
-Observed: **83 tests passed** (14 library: 8 source/config + 6 context; 4 API; 5 BM25; 7 chunking; 1 chunking dataset; 1 chunking parity; 4 contextual enrichment; 5 directory loader; 3 directory API; 1 embeddings; 4 fingerprint; 3 hybrid; 12 incremental; 2 parity; 11 persistence; 3 search; 3 startup). Tests do not skip missing model or index files; they fail instead.
+Observed: **85 tests passed** (14 library: 8 source/config + 6 context; 4 API; 5 BM25; 7 chunking; 1 chunking dataset; 1 chunking parity; 4 contextual enrichment; 5 directory loader; 3 directory API; 1 embeddings; 4 fingerprint; 5 hybrid; 12 incremental; 2 parity; 11 persistence; 3 search; 3 startup). Tests do not skip missing model or index files; they fail instead.
 
 ### Formatting and lint checks
 
@@ -2060,3 +2060,11 @@ Verified in the Phase 15A worktree on 2026-12-16:
 - **Historical preservation:** no benchmark artifact, label, model revision, chart data or original audit file was changed. The tests regenerated tracked browser screenshots and the chapter-08 observation artifact during verification; those files were restored to the committed versions and were not committed as Phase 15A changes.
 
 Remaining restrictions include the independent Phase 15B verification (not started). The application is intentionally unauthenticated and local; public network deployment remains outside scope. SB-AUD-002 historical provenance remains unverified. The original audit severity for SB-AUD-003 remains High; the product-owner Medium classification is recorded separately. No push was performed.
+
+## Phase 16 publication-preparation verification record
+
+Phase 16 verified the committed baseline `c01a450fab482a559eff96827b6fa141a2880849` from an isolated clone with no target, node_modules, venv, generated indexes or model cache. The pinned model was freshly downloaded into the clone's own `HF_HOME`; the first Python run needed one online run to complete Sentence Transformers metadata (the Rust loader had fetched only its own files). After that, the Python reference, tests, offline reruns and Rust parity passed. The documentation now states this prerequisite explicitly.
+
+Final working-tree checks after the publication corrections: Rust formatting 0; Clippy with warnings denied 0; full Rust suite **85 passed**; Python **4 passed**; full release parity **2 passed**; frontend `npm ci`, typecheck, lint and production build 0 (0 npm vulnerabilities; one peer warning); fixture/unit **12 passed**; real-backend integration **2 passed** on loopback; clean-room browser tests also passed. Preserved identifier/BM25, lifecycle, persistence-adversarial and research-calculation scripts passed. The clean-room directory workflow built 10 documents/69 passages and passed inspect/cache-only/rebuild/cleanup. Final `cargo audit` reported 0 vulnerabilities and 2 unmaintained transitive warnings after the targeted `serde_json` 1.0.157 patch; Python installed-venv `pip-audit` reported 0 across 47 packages. The normal application was restored on `127.0.0.1:8080` (backend) and `127.0.0.1:3000` (frontend), synthetic 48/48, fixed 128/16, tail/context disabled.
+
+The Phase 16 privacy review also found a **High publication blocker**: historical private-collection details remain in current public docs and existing public Git history; the repository is already public. Phase 16 did not rewrite history or delete evidence. Current sanitization claims were corrected and privacy warnings added. Publication, push, tag, release, visibility change and data/model upload were not performed. License/ownership, dataset-license, Next.js favicon/brand and dependency-exception decisions remain owner-controlled; see [Phase 16 publication readiness](PHASE-16-PUBLICATION-READINESS.md), [privacy/license review](PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) and [release checklist](../RELEASE-CHECKLIST.md).

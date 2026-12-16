@@ -29,3 +29,7 @@ SB-AUD-003 remains **High** in the original audit; the product owner separately 
 - [Finding closure](PHASE-15B-FINDING-CLOSURE.md)
 - [Verification results](PHASE-15B-VERIFICATION-RESULTS.md)
 - [Publication readiness](PHASE-15B-PUBLICATION-READINESS.md)
+
+## Phase 16 publication preparation (separate from the audit)
+
+The audit and all six finding dispositions are closed with the documented limitations. Phase 16 is the owner-authorized publication preparation phase; it is not an audit re-run. The [Phase 16 publication readiness](../PHASE-16-PUBLICATION-READINESS.md), [verification results](../PHASE-16-VERIFICATION-RESULTS.md), [clean-install verification](../PHASE-16-CLEAN-INSTALL-VERIFICATION.md), [educational acceptance](../PHASE-16-EDUCATIONAL-ACCEPTANCE.md) and [privacy/license review](../PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) are separate records. It records a High publication privacy blocker pending owner/legal decisions. Publication itself remains subject to product-owner approval.

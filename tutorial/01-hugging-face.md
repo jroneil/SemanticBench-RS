@@ -55,11 +55,11 @@ Browse the [pinned file list](https://huggingface.co/sentence-transformers/all-M
 
 ## Candle, Ollama and the reference
 
-[Hugging Face Candle](https://github.com/huggingface/candle) is a Rust machine-learning framework providing tensors, operations, model components and support for loading formats including Safetensors. We plan to use it directly in a Rust CPU application, along with the model's tokenizer and configuration. This exposes the steps needed to understand inference and compare results; it is not a claim that Rust will be faster.
+[Hugging Face Candle](https://github.com/huggingface/candle) is a Rust machine-learning framework providing tensors, operations, model components and support for loading formats including Safetensors. The project uses it directly in a Rust CPU application, along with the model's tokenizer and configuration. This exposes the steps needed to understand inference and compare results; it is not a claim that Rust will be faster.
 
 [Ollama](https://docs.ollama.com/) is a tool for running and serving models with an application-facing API, including embedding models. It operates at a different level of abstraction from Candle, a library embedded in Rust programs. Ollama is not required by this project.
 
-Python and Sentence Transformers provide an established reference pipeline. In Chapter 2 we plan to pin the model and dependencies and generate reference vectors; later we will compare Rust tokenization, pooling, normalization and numerical results against those vectors. A reference helps find mistakes but is not an absolute guarantee of correctness. No Python embedding code has been implemented yet.
+Python and Sentence Transformers provide an established reference pipeline. Chapter 2 pins the model and dependencies and generates reference vectors; later parity tests compare Rust tokenization, pooling, normalization and numerical results against those vectors. A reference helps find mistakes but is not an absolute guarantee of correctness.
 
 ## Exercise: inspect a model repository
 
@@ -89,7 +89,7 @@ You learned how Hub repositories document models, how tokenization and pooling p
 
 ## Prepare for Chapter 2
 
-Review Python virtual environments and the pinned model revision. Chapter 2 will establish a reproducible Python reference, including dependencies and preprocessing. Wait until that chapter is available before running embedding code or downloading weights.
+Review Python virtual environments and the pinned model revision. Chapter 2 will establish a reproducible Python reference, including dependencies and preprocessing. Use [Chapter 2](02-python-reference.md) to run the Python reference and download the pinned weights.
 
 ## Chapter navigation
 

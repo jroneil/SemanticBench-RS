@@ -1,5 +1,8 @@
 # Phase 11 — Heading-Aware Document Chunking and Retrieval Evaluation
 
+> **Privacy limitation (Phase 16).** This historical acceptance record retains private-collection query text, source paths and identifiers. The [Phase 16 privacy review](PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) records it as a publication blocker pending product-owner authorization or an explicit history-remediation decision. It is not approved for redistribution as-is.
+
+
 Status: Implemented and measured on 2026-12-15. Starting revision: `298077225cd0521357c43a51715dc601c09d16d4`.
 
 Phase 11 makes directory document chunking configurable, adds a structure-aware Markdown strategy, preserves passage context in the API and UI, and records a controlled comparison of chunking configurations. The bundled synthetic demonstration mode remains unchanged.
@@ -494,14 +497,14 @@ For the Phase 10 comparison, run the same checklist against a separate `DOCUMENT
 
 ## 12. Automated test coverage
 
-The Rust suite contains 42 tests. Phase 11 added:
+At the Phase 11 verification the Rust suite contained 42 tests; the Phase 15B/16 suite has 85. Phase 11 added:
 
 - Six chunking tests covering nested headings, heading hierarchy, oversized sections, long paragraphs, lists, tables, fenced code blocks, plain-text fallback, token limits, source locations, deterministic overlap, Unicode, exact identifiers, invalid configuration, semantic/BM25 alignment, stable passage identifiers and hybrid compatibility.
 - A dataset-integrity test for query IDs, categories, document references, heading-path labels and identifier expectations.
 - An API-level heading-strategy test verifying `chunking` info and `passage_metadata` for semantic and hybrid results.
 - Source-configuration tests for valid and invalid chunking variables and synthetic-mode isolation.
 
-Existing Phase 10 tests, synthetic ranking tests, startup acceptance tests, directory loader tests and hybrid tests remain. The frontend fixture/unit suite contains 11 tests, including passage-context display and active-chunking information.
+Existing Phase 10 tests, synthetic ranking tests, startup acceptance tests, directory loader tests and hybrid tests remain. At Phase 11 the frontend fixture/unit suite had 11 tests; the current Phase 15B/16 suite has 12, including passage-context display and active-chunking information.
 
 ## 13. Limitations and Phase 12 scope
 

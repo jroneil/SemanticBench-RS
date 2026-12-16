@@ -10,7 +10,7 @@ The synthetic demonstration is the default. Directory mode is an explicit, read-
 |---|---|---|---|
 | `LISTEN_ADDRESS` | `127.0.0.1` | IP address | Bind address for the Axum server |
 | `PORT` | `8080` | TCP port | Backend listen port |
-| `SEMANTIC_CONCURRENCY` | `1` | positive integer | Concurrent semantic inference permits; excess semantic work is rejected with 503 |
+| `SEMANTIC_CONCURRENCY` | `1` | `1`–`64` | Concurrent semantic inference permits; excess semantic work is rejected with 503 |
 | `HF_HOME` | environment/standard cache | directory path | Hugging Face model cache location |
 | `HF_HUB_OFFLINE` | unset | `1` enables offline; other values do not | Model lookup/cache behavior |
 | `DOCUMENT_SOURCE` | `synthetic` | `synthetic`, `directory` | Select the active source for the process |

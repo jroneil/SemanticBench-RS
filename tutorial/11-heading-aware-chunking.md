@@ -43,7 +43,12 @@ The dataset and labels are [`datasets/chunking/README.md`](../datasets/chunking/
 
 Two executable examples are useful here.
 
-**Fixed-window mechanics.** [`chunking_demo.rs`](../backend/examples/chunking_demo.rs) demonstrates token-window splitting and overlap. It does not load the model or persist an index.
+**Fixed-window mechanics.** [`chunking_demo.rs`](../backend/examples/chunking_demo.rs) demonstrates token-window splitting and overlap. It loads the cached model to obtain the tokenizer; it does not embed the fixture or persist an index. Run these commands from the repository root, and set the model cache before any command that loads the tokenizer:
+
+```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
+```
 
 ```sh
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline \

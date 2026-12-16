@@ -2,6 +2,8 @@
 
 **Chapter type:** guided implementation study. The completed Phase 13 implementation is in this checkout. The detailed configuration, experiment, costs and negative findings are in the [Phase 13 guide](../docs/13-contextual-passage-enrichment.md) and [Paper 04](../docs/whitepapers/04-contextual-passage-enrichment.md).
 
+Run the commands in this chapter from the repository root unless a command says otherwise.
+
 ## Learning objectives
 
 - Explain deterministic heading context and why semantic and BM25 inputs are separate.

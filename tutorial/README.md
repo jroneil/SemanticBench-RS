@@ -10,7 +10,7 @@ Readers who want the conceptual architecture first should start with [Paper 00: 
 
 You should be comfortable with a terminal, Git, Rust and Cargo, basic Python, HTTP APIs, and JavaScript/TypeScript for the frontend chapter. No prior machine-learning experience is assumed. A browser is needed for Chapter 1 and the interface chapters.
 
-Chapter 1 needs internet access and a browser. Later chapters need internet access for the first Rust/npm dependency and model download; after those are cached, the documented commands can run offline. Python is optional except for Chapters 02 and 04 and for reference verification. Docker is optional. No GPU, paid API, Ollama account or hosted inference service is required.
+Chapter 1 needs internet access and a browser. Later chapters need internet access for the first Rust/npm dependency and model download; after those are cached, the documented commands can run offline. Python is needed to regenerate or test the Python reference in Chapters 02 and 04 and for reference verification; the Rust core and parity example can use the committed fixture without Python. Docker is optional. No GPU, paid API, Ollama account or hosted inference service is required.
 
 ## Learning objectives
 
@@ -89,7 +89,7 @@ chapter-06
 chapter-08
 ```
 
-There is no `chapter-07` tag and there are no `chapter-09`–`chapter-14` tags. For a historical chapter with a tag, check out that tag in a separate worktree/checkout, read its prerequisites and follow its commands. For Chapter 07, use the historical revision recorded in the chapter/guide and the Git history; do not assume a tag exists. For the current integrated application, use the default branch and the [run-and-test guide](../docs/RUN-AND-TEST.md).
+There is no `chapter-07` tag and there are no `chapter-09`–`chapter-14` tags. For a historical chapter with a tag, check out that tag in a separate worktree/checkout, read its prerequisites and follow its commands. For Chapter 07, use commit `d8d4fe402c5a44ef679a3e168a29ed69e69e9bdd` (`chapt7`), recorded in the chapter; do not assume a tag exists. For the current integrated application, use the default branch and the [run-and-test guide](../docs/RUN-AND-TEST.md).
 
 The tutorial chapters 09–14 study the current integrated implementation. They state where a historical Phase implementation differs and link to the detailed Phase guide. They do not claim that the current checkout is the historical Phase state.
 
@@ -133,9 +133,9 @@ The [learning-path matrix](../docs/LEARNING-PATH-MATRIX.md) links each chapter t
 
 ## Verification and next steps
 
-The chapter tests are documented in each chapter and aggregated in [RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The current suite includes focused and full Rust tests and frontend fixture/integration tests. Counts and exact commands should be checked against the latest [Phase 15A verification record](../docs/audit/PHASE-15A-VERIFICATION-RESULTS.md); do not treat an old count as a guarantee for a future dependency environment.
+The chapter tests are documented in each chapter and aggregated in [RUN-AND-TEST.md](../docs/RUN-AND-TEST.md). The current suite includes focused and full Rust tests and frontend fixture/integration tests. Counts and exact commands should be checked against the latest [Phase 16 verification record](../docs/PHASE-16-VERIFICATION-RESULTS.md); do not treat an old count as a guarantee for a future dependency environment.
 
-After Chapter 14, the learning sequence is complete. The independent Phase 15 audit is complete, and Phase 15A remediation is recorded in [docs/audit/README.md](../docs/audit/README.md); Phase 15B independent verification is pending. No Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining historical gaps, including the untagged chapters and the unnumbered Paper 01. The Phase 09 prompt is present as product-owner-restored content with historical provenance not independently verified; minimal hybrid, directory and context examples are now available. Paper 05 (Phase 14A) is committed.
+After Chapter 14, the learning sequence is complete. The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are complete; all six findings are closed with documented limitations. Phase 16 publication preparation is complete and publication remains subject to product-owner approval. No Chapter 15 is planned. The [reconciliation report](../docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the remaining historical gaps, including the untagged chapters and the unnumbered Paper 01. The Phase 09 prompt is present as product-owner-restored content with historical provenance not independently verified; minimal hybrid, directory and context examples are now available. Paper 05 (Phase 14A) is committed.
 
 ## Navigation
 

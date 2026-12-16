@@ -23,6 +23,28 @@
 **/*.pem
 **/*.key
 **/*credentials*
+**/*.env
+!**/*.example.env
+.npmrc
+.netrc
+.pypirc
+**/.docker/config.json
+**/.ssh/
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.log
+**/coverage/
+**/.DS_Store
+**/Thumbs.db
+**/.vscode/
+**/.idea/
+**/*.swp
+**/blob-report/
+**/.turbo/
+**/*.tflite
+**/*.mlmodel
+**/*.safetensors.index.json
 
 # Model downloads and caches
 **/.cache/

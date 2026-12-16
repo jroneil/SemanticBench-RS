@@ -30,7 +30,7 @@ python3 -m venv --without-pip reference-python/.venv
 python3 -m pip --python reference-python/.venv/bin/python install --extra-index-url https://download.pytorch.org/whl/cpu -r reference-python/requirements-lock.txt
 ```
 
-Alternatively, install your distribution's Python venv support using its instructions. The first run needs network access; the public model requires no token. Once cached, set `HF_HUB_OFFLINE=1` to prevent network access.
+Alternatively, install your distribution's Python venv support using its instructions. The first run needs network access; the public model requires no token. The Rust example can populate only the files the Rust loader needs; this Python pipeline needs additional Sentence Transformers model metadata. If you previously populated the cache through Rust, run the Python reference once online before setting `HF_HUB_OFFLINE=1`; otherwise it may report missing files or use incomplete model defaults. Once cached, set `HF_HUB_OFFLINE=1` to prevent network access.
 
 ## Your First Local Hugging Face Model
 
@@ -147,7 +147,7 @@ HF_HUB_OFFLINE=1 reference-python/.venv/bin/python reference-python/reference.py
 
 On the recorded machine, a second independent run produced identical token IDs and a maximum absolute difference of `0.0` for both vectors and similarities.
 
-Four tests check dimensions, finiteness, unit norms and identical-input similarity (absolute tolerance `1e-5`), symmetry (`1e-6`), individual versus batched vectors (`1e-5`), padding and truncation, JSON serialization, and repeat inference (`1e-6`). The tokenizer emits a warning when the test intentionally tokenizes the 902-token long input without truncation to demonstrate that truncation is necessary; that untruncated input is not passed to the model. Compare the regenerated JSON's numeric arrays with the committed fixture using these tolerances, not byte equality across platforms. The Chapter 4 proposed Rust parity gates are separate and have not been tested.
+Four tests check dimensions, finiteness, unit norms and identical-input similarity (absolute tolerance `1e-5`), symmetry (`1e-6`), individual versus batched vectors (`1e-5`), padding and truncation, JSON serialization, and repeat inference (`1e-6`). The tokenizer emits a warning when the test intentionally tokenizes the 902-token long input without truncation to demonstrate that truncation is necessary; that untruncated input is not passed to the model. Compare the regenerated JSON's numeric arrays with the committed fixture using these tolerances, not byte equality across platforms. The Chapter 4 Rust parity tests are separate; see [Chapter 4](04-embedding-correctness-and-parity.md).
 
 ## Troubleshooting and recap
 
