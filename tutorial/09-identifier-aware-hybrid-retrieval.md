@@ -26,6 +26,8 @@ SemanticBench-RS uses reciprocal rank fusion with `k = 60`. For a passage at ran
 
 A second mechanism handles exact references. The in-memory identifier map is built from document IDs, titles and original passage text. When a query contains recognized identifiers, the hybrid layer treats an exact source match as a hard eligibility constraint. An identifier-only query either finds exact matches or reports that the reference is absent. A query that contains an identifier and other words keeps the constraint while ranking the eligible passages.
 
+Identifier recognition is intentionally narrow: ASCII alphanumeric segments, hyphen-separated, starting with an ASCII letter and containing a digit. `SPEC-482`, `spec-482` and `(SPEC-482)` are recognized; `SPEC-4820` and `SPEC-48` are different identifiers, not partial matches for `SPEC-482`; `éSPEC-482` and `SPEC-482é` are not recognized because adjacent Unicode alphanumeric characters form one invalid candidate. Ordinary lexical queries such as `vendor sent us bad parts` and conceptual queries such as `equipment giving incorrect readings` contain no identifier. Identifier-like text without a digit, such as `Out-of-Tolerance`, is ordinary text. A reference that exists only in heading context is visible to semantic/BM25 inputs but is not exact source evidence.
+
 The distinction between a source identifier and a context-inherited identifier matters. A heading such as `RCV-204` can make a passage visible to BM25 or semantic search through enriched context, but the exact map reads source evidence. Contextual identifiers are not silently promoted to exact matches.
 
 ## Architecture and files
@@ -44,7 +46,37 @@ The Phase 09 evidence and evaluation live in:
 - [Hybrid benchmark example](../backend/examples/benchmark_hybrid.rs)
 - [Synthetic dataset](../datasets/manufacturing/README.md)
 
-## Standalone example
+## Minimal example
+
+[`simple_hybrid.rs`](../backend/examples/simple_hybrid.rs) is a small, hand-checkable illustration that requires no model or benchmark. It supplies two ranked lists, computes the application's RRF formula (`RRF_K = 60`), and builds the real source-only `HybridIndex` over three tiny passages to distinguish fusion from exact-identifier eligibility.
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example simple_hybrid
+```
+
+Representative output:
+
+```text
+RRF k = 60
+semantic order: A > B > C
+lexical order:  B > A > D
+item  semantic_rank  lexical_rank  RRF score
+A                 1             2  0.032522475
+B                 2             1  0.032522475
+C                 3          none  0.015873016
+D              none             3  0.015873016
+fusion order: A > B > C > D
+...
+recognized identifiers: SPEC-482
+query mode: identifier_only
+exact identifier matches: A, B
+missing identifier query SPEC-452 found: false
+```
+
+The source is short enough to check by hand: A and B each receive two contributions because they appear in both lists; C and D receive one each. A sorts before B and C before D by the deterministic rank tie-break. The example uses `RRF_K` and the real `HybridIndex`; the full application's `hybrid::search` computes the semantic and BM25 input ranks with the model and BM25 and applies the same source-only identifier map. The example supplies its lists and does not run the model, BM25 or the benchmark. The identifier filter is separate from the RRF score: fusion never creates a match, and context-only text is not source evidence.
+
+## Complete benchmark
 
 The complete standalone hybrid evaluation is [`backend/examples/benchmark_hybrid.rs`](../backend/examples/benchmark_hybrid.rs). It builds the synthetic semantic and BM25 indexes, runs the fixed query set and writes `benchmarks/chapter-09-comparison.json`.
 
@@ -57,7 +89,7 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
   --example benchmark_hybrid
 ```
 
-The example is a benchmark, not a minimal API client. There is no separate `simple_hybrid` example in the repository; the integrated application and this harness are the current executable examples. Record that as an educational example gap for Phase 15 rather than inventing a new binary.
+The benchmark is the larger evidence harness. It exercises the full model, semantic search, BM25, hybrid retrieval, labels, timings and the 18-query comparison; it is not the minimal hand-checkable example.
 
 ## Explanation of the example
 
@@ -128,7 +160,9 @@ The hybrid unit tests cover identifier extraction and ranking behavior. The API 
 
 - **No exact match for a visible reference.** Check whether the reference is in the original source passage or only in heading context. The exact map is source-only.
 - **Semantic results disappear in the hybrid column.** They are still present in the separate semantic response; the hybrid constraint is intentionally hard.
-- **The example does not run offline.** Ensure `HF_HOME` points at the cached model and `HF_HUB_OFFLINE=1` is set. The first model download requires network access.
+- **The benchmark example does not run offline.** Ensure `HF_HOME` points at the cached model and `HF_HUB_OFFLINE=1` is set. The first model download requires network access. `simple_hybrid` needs no model or network.
+- **A Unicode-adjacent reference is not recognized.** `éSPEC-482` and `SPEC-482é` are one invalid candidate under the preserved ASCII identifier policy; use an ASCII boundary or an ordinary lexical query. This is documented behavior, not a hidden normalization rule.
+- **A context-only reference is not an exact match.** The exact map reads document IDs, titles and original passage text. Heading context is not source evidence.
 - **A query is rejected.** Check that `top_k` is 1–50, the query is not empty, and the request contains only allowed fields.
 
 ## Experimental observations
@@ -141,7 +175,7 @@ The Phase 09 comparison changed the identification of exact evidence, not the un
 - The identifier extractor recognizes configured patterns; it is not a general-purpose entity recognizer.
 - The identifier map is source-only; a reference that appears only in generated context is not an exact match.
 - Hybrid does not guarantee better results for every query or collection.
-- There is no dedicated minimal hybrid API example in the repository.
+- The minimal example supplies its own ranked lists; it is a teaching aid, not the full model/BM25 application path or the benchmark harness.
 
 ## Reader exercises
 
@@ -153,7 +187,7 @@ The Phase 09 comparison changed the identification of exact evidence, not the un
 
 ## Related AI development prompt
 
-[Phase 09 prompt](../prompts/09-identifier-aware-hybrid-retrieval.md) — the preserved file in this checkout is empty. The prompt's content and the historical run are a documentation gap; this chapter does not invent them.
+[Phase 09 prompt](../prompts/09-identifier-aware-hybrid-retrieval.md) — present as restored content supplied by the product owner. The independent Phase 15 audit at `b16060d` found the committed file empty (SB-AUD-002). Historical provenance of the restored text is not independently verified; this chapter does not claim it is an authenticated original.
 
 ## Related white papers
 

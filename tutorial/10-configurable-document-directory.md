@@ -42,7 +42,38 @@ The public fixture is [`datasets/chunking/README.md`](../datasets/chunking/READM
 
 ## Standalone example
 
-There is no dedicated minimal directory-loader binary in `backend/examples`. The repository records this as an educational example gap for Phase 15. The executable example is the integrated application with the configuration below. Do not invent a separate example file for the chapter.
+### Minimal directory-loading example
+
+[`simple_directory.rs`](../backend/examples/simple_directory.rs) loads the committed public chunking fixture with the existing public source loader. It requires no model, no index and no HTTP server.
+
+```sh
+cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
+  --example simple_directory
+```
+
+Representative output:
+
+```text
+public source root: datasets/chunking/docs
+dataset: simple-directory-example
+supported extensions: md, txt
+normalization: utf8-preserve-v1
+inclusion flags: hidden_paths_included=false follow_symlinks=false
+without exclusions: 10 documents
+with exclusion ["operations/returns-and-credits.md"]: 9 documents
+...
+deterministic document order (relative path, document id, title, size):
+  configuration/work-centers.md  |  doc-configuration-work-centers-md-...  |  Work Center Configuration  |  2209 bytes
+...
+source fingerprints differ when inclusion rules change:
+...
+```
+
+The example demonstrates supported `.md`/`.txt` loading, relative paths, path-derived document identities, source provenance (filename, extension, byte size, title), deterministic path order and the effect of an exclusion on the collection and fingerprint. It reads only the public fixture. The full integrated example below adds chunking, embeddings, retrieval and persistence; it is not replaced by this loader-only demonstration.
+
+### Integrated application example
+
+The executable integrated example uses the configuration below. Do not confuse its built cache or serving process with the loader-only example.
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -125,7 +156,7 @@ The Phase 10 acceptance was a read-only, qualitative directory run and a small p
 - Symlinks and hidden paths are deliberately skipped.
 - One collection per process.
 - No multiple active indexes.
-- No minimal dedicated directory-loader example in `backend/examples` (recorded Phase 15 educational gap).
+- The loader-only example does not chunk, embed or persist; those are demonstrated by the integrated application and the later chapters. The loader skips hidden paths and symlinks as documented.
 
 ## Reader exercises
 

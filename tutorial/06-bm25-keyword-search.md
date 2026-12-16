@@ -481,6 +481,14 @@ The two saved indexes were checked for identical `(document_id, passage_id, text
 
 One release build indexed 48 passages with 415 terms into 53,040 bytes; index construction took 0.69 ms excluding source loading and saving. Separate process runs reported index load plus validation of 0.89–3.07 ms and search of 0.00–0.04 ms. These are single-run preliminary observations, not cold-start or controlled performance benchmarks; process startup and corpus loading are outside those timings. Semantic search additionally performs model loading and query embedding. Formal quality and latency evaluation belongs to Chapter 9.
 
+## Troubleshooting
+
+- **The BM25 index is missing or `-- build` says it exists.** Run the documented `bm25_search -- build` on a fresh checkout; use `-- rebuild` for an existing synthetic index. The BM25 example does not need the embedding model, but the integrated comparison does need the cached model.
+- **An offline run fails.** Set `HF_HOME` to the cached model and use `HF_HUB_OFFLINE=1` only after the model is cached; see [RUN-AND-TEST](../docs/RUN-AND-TEST.md#b-first-time-setup).
+- **A query returns no BM25 results.** Check the lexical terms, the active corpus and the index. BM25 uses exact token matching after its documented normalization; a semantic query can return passages that share no surface term.
+- **Scores look small or incomparable.** BM25 scores are not cosine similarities, not probabilities and not directly comparable with semantic similarity. Compare ranks and read the score labels.
+- **A relative path fails.** Run from the repository root with the documented manifest path; the complete commands and troubleshooting are in [RUN-AND-TEST](../docs/RUN-AND-TEST.md#j-troubleshooting).
+
 ## Tests, limitations and next chapter
 
 ```sh

@@ -139,6 +139,14 @@ On the 10-document, 29-query public collection, heading-aware 128/0 raised passa
 
 The labels are aligned with section headings, which may favor heading-aware chunking. The result supports measuring boundaries and provenance, not treating heading-aware chunking as universally superior. The Phase 11 paper records the real-world acceptance and regressions.
 
+## Troubleshooting
+
+- **The model or tokenizer does not load.** Set `HF_HOME` to the cached pinned model and use `HF_HUB_OFFLINE=1` only with a populated cache. The first model download needs network access; see [RUN-AND-TEST](../docs/RUN-AND-TEST.md#b-first-time-setup).
+- **Directory startup fails or reads the wrong source.** Set `DOCUMENT_SOURCE=directory`, `DOCUMENT_ROOT` and `DATASET_NAME` in the shell that runs the command. Relative roots resolve against the backend process working directory. A missing root is an error, not a synthetic fallback.
+- **Changing chunking does not reuse the old cache.** `DOCUMENT_CHUNK_STRATEGY`, `DOCUMENT_CHUNK_TOKENS`, `DOCUMENT_CHUNK_OVERLAP` and the algorithm version are part of compatibility. Use a new temporary cache or let `auto` build a new entry; `cache-only` refuses an incompatible entry.
+- **Heading-aware output looks different from fixed output.** That is the comparison: heading boundaries preserve section identity and provenance, while fixed windows can cross headings. The labels align with section structure and are not a universal quality claim.
+- **The commands need a different port.** Use an unused port consistently; the normal 8080/3000 application is described in [RUN-AND-TEST](../docs/RUN-AND-TEST.md#c-running-the-application).
+
 ## Known limitations
 
 - The public collection is small and its labels are not independently cross-annotated.

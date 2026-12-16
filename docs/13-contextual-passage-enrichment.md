@@ -641,6 +641,8 @@ not used to change the primary labels or the default configuration.
 
 ### 8.9 Reproducing the public experiment
 
+A minimal context-only illustration is [`backend/examples/simple_contextual_enrichment.rs`](../backend/examples/simple_contextual_enrichment.rs). It prints the original passage, heading path, semantic input, BM25 input, token-budget diagnostics and source-grounded identifier evidence, and shows that a parent-heading identifier is visible in context but not in the exact source-only hybrid map. It loads the tokenizer but does not embed passages or queries.
+
 From the repository root with the pinned model cached:
 
 ```sh

@@ -748,6 +748,14 @@ HF_HUB_OFFLINE=1 cargo run --release --manifest-path backend/Cargo.toml --locked
 
 `build` is the first-time operation; use `rebuild` after corpus changes or when an index already exists. Search reloads the saved index and embeds only the query. Both build and search were verified offline with cached model files. The index lives at `backend/indexes/manufacturing-v1.json`; it is regenerated locally, not committed.
 
+## Troubleshooting
+
+- **The model cannot load.** Point `HF_HOME` at the cached model and set `HF_HUB_OFFLINE=1` only when the files are already cached; the first fetch needs network access. The complete environment and model setup is in [RUN-AND-TEST](../docs/RUN-AND-TEST.md#b-first-time-setup).
+- **The index is missing or the example says it already exists.** Run the documented `semantic_search -- build` on a fresh checkout; on an existing synthetic index use `-- rebuild` or skip the build. The application's default synthetic indexes live under the ignored `backend/indexes/` directory.
+- **A relative path fails.** Run from the repository root and use the documented `--manifest-path`; do not assume another working directory.
+- **A semantic result has no query word.** That is expected: cosine similarity uses the learned vector and is not lexical matching. Use BM25 and the comparison view to see the difference; neither score is a probability.
+- **The browser cannot reach the API.** Start the backend on `127.0.0.1:8080`, then check `BACKEND_URL` in the Next.js process. The authoritative startup and port troubleshooting is in [RUN-AND-TEST](../docs/RUN-AND-TEST.md#j-troubleshooting).
+
 ## Observed results and limitations
 
 On Ubuntu 26.04.1 x86_64, Rust 1.100.0, a CPU release build and cached model, one build loaded the model in 112.18 ms and created an index in 646.07 ms: 48 documents, 48 passages, 384 dimensions and 237,293 bytes. Separate concurrent search processes reported query embedding from 42.45–108.51 ms and ranking about 0.03 ms. These are isolated preliminary observations, not a controlled benchmark; scheduling, warm-up and hardware affect them. Full recorded examples are in [chapter-05-observations.json](../benchmarks/chapter-05-observations.json).

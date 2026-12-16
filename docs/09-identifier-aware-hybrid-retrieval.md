@@ -34,7 +34,7 @@ The implementation lives in [backend/src/hybrid.rs](../backend/src/hybrid.rs). A
 - contains at least one ASCII digit;
 - uses only ASCII alphanumeric characters and hyphens.
 
-Extraction is case-insensitive and normalized to uppercase. It returns unique identifiers in first-occurrence order. Token boundaries are preserved: matching compares complete tokens, never substrings.
+Extraction is case-insensitive and normalized to uppercase. It returns unique identifiers in first-occurrence order. Token boundaries are preserved: matching compares complete tokens, never substrings. Segments must be ASCII alphanumeric. The scanner accumulates Unicode alphanumeric characters before validation, so directly adjacent Unicode alphanumeric characters join the candidate and make it invalid. `éSPEC-482` and `SPEC-482é` are therefore not recognized; the ASCII-looking substring is not extracted from the larger candidate.
 
 Examples:
 
@@ -48,6 +48,12 @@ Examples:
 | `CAL-SPEC-17` | `CAL-SPEC-17` |
 | `Out-of-Tolerance role-specific as-found` | none (no digit) |
 | `SPEC-48 SPEC-482 SPEC-4820 XSPEC-482` | four distinct tokens; each is matched exactly |
+| `éSPEC-482` | none (Unicode adjacency makes the candidate invalid) |
+| `SPEC-482é` | none (Unicode adjacency makes the candidate invalid) |
+| `(SPEC-482), [PX-777]; G-204.` | `SPEC-482`, `PX-777`, `G-204` (punctuation boundaries) |
+| `SPEC-482--PART-99` | `SPEC-482`, `PART-99` (double separator splits) |
+| `vendor sent us bad parts` | none (ordinary lexical/conceptual query) |
+| `Out-of-Tolerance` | none (identifier-like hyphenated text without a digit) |
 
 The identifier index is built once at application startup from each passage's document ID, title and passage text. That means a document ID such as `CAL-002` can be found even though document IDs are metadata and are not part of BM25's indexed text. The existing BM25 index remains unchanged. A title or document ID is not added to semantic embeddings or BM25 terms; only the hybrid identifier map uses those fields.
 
@@ -238,7 +244,7 @@ Representative observed rankings (top five, from the final benchmark):
 
 ## Benchmark methodology
 
-The reproducible comparison is implemented by [backend/examples/benchmark_hybrid.rs](../backend/examples/benchmark_hybrid.rs) and runs against the same cached model and indexes as the application. It uses 18 scenario queries: 11 answerable, 6 missing/boundary identifier queries and 1 unrelated query. Each method runs 10 iterations per query after a warm-up query; the JSON contains the last complete ranking plus median, p95, minimum and maximum latency. Result metrics use unique document IDs in ranked order. So that no-answer rows do not distort retrieval averages:
+The minimal hand-checkable illustration is [`backend/examples/simple_hybrid.rs`](../backend/examples/simple_hybrid.rs); it supplies two ranked lists, computes the application RRF formula and builds the real source-only identifier index without loading the model. The full reproducible comparison is implemented by [backend/examples/benchmark_hybrid.rs](../backend/examples/benchmark_hybrid.rs) and runs against the same cached model and indexes as the application. It uses 18 scenario queries: 11 answerable, 6 missing/boundary identifier queries and 1 unrelated query. Each method runs 10 iterations per query after a warm-up query; the JSON contains the last complete ranking plus median, p95, minimum and maximum latency. Result metrics use unique document IDs in ranked order. So that no-answer rows do not distort retrieval averages:
 
 - Recall@k is computed only for queries with non-empty relevant-document labels.
 - MRR@10 is the reciprocal rank of the first relevant document within the top 10, or zero when absent.
@@ -396,10 +402,14 @@ Both integrated tests passed against the development and production Next.js serv
 
 The benchmark command is shown above. It writes the complete per-query rankings and summary to [benchmarks/chapter-09-comparison.json](../benchmarks/chapter-09-comparison.json).
 
+## Prompt record
+
+The Phase 09 prompt is present in the current tree as [prompts/09-identifier-aware-hybrid-retrieval.md](../prompts/09-identifier-aware-hybrid-retrieval.md). The independent Phase 15 audit at `b16060d` found the committed file empty (SB-AUD-002). The restored text was supplied by the product owner and addresses Phase 09; its historical provenance is not independently verified. It is not labeled as an authenticated original. See [prompts/README](../prompts/README.md) and the [Phase 15 audit](../docs/audit/README.md).
+
 ## Remaining limitations
 
 - The corpus is small, synthetic and frozen; the 18-query set is not a statistically meaningful benchmark. The label reuse for conceptual queries and the new identifier labels are documented, not independent human relevance judgments.
-- The identifier grammar is intentionally narrow: ASCII, hyphenated, letter-starting tokens with a digit. It is not a general entity linker.
+- The identifier grammar is intentionally narrow: ASCII, hyphenated, letter-starting tokens with a digit. It is not a general entity linker. Directly adjacent Unicode alphanumeric characters can prevent an otherwise ASCII-looking substring from being recognized; this is the preserved policy, not a silent normalization rule. A reference that appears only in heading context is not exact source evidence.
 - Matching is exact at the token level. `SPEC-482` does not match `SPEC-4820`, `CAL-SPEC-17` does not match `SPEC-17`, and similar numbers are distinct.
 - Document IDs, titles and passage text are searched for identifiers. This is a hybrid-only addition; semantic and BM25 behavior remains unchanged. New passages per document would require rechecking how identifier matches are assigned.
 - RRF uses a fixed `k = 60` and equal semantic/BM25 weight. No tuned weights or thresholds are claimed; the current corpus is too small to justify them.

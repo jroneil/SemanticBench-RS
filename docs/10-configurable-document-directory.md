@@ -97,7 +97,7 @@ The Next.js server's `BACKEND_URL` is separate from these backend variables. It 
 
 ## 4. Directory discovery and safety
 
-The loader is implemented in `backend/src/source.rs`.
+The loader is implemented in `backend/src/source.rs`. A minimal loader-only demonstration is [`backend/examples/simple_directory.rs`](../backend/examples/simple_directory.rs): it uses the public chunking fixture, shows `.md`/`.txt` inclusion, relative paths, document IDs, provenance, deterministic ordering and an exclusion without loading the model. The integrated application below adds chunking, embeddings, retrieval and persistence.
 
 Discovery rules:
 

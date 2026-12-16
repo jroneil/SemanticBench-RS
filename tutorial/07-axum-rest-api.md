@@ -282,6 +282,14 @@ The first recorded semantic search response was:
 
 In the comparison, semantic ranked NCR-004 then QIN-002; BM25 ranked MNT-004 then QIN-002. The full actual JSON responses, including the separate scores and timings for three repeated calls per method, are saved in [chapter-07-observations.json](../benchmarks/chapter-07-observations.json). The same server process handled all calls; its startup log appeared once and the handlers reuse state. Stop the server with Ctrl-C; graceful shutdown completed successfully in the recorded run.
 
+## Troubleshooting
+
+- **Connection refused or `Backend unavailable`.** Confirm the Rust server is running on `127.0.0.1:8080`, check `GET /api/health`, and make sure the frontend's `BACKEND_URL` points at that port. Restart Next.js after changing it; see [RUN-AND-TEST](../docs/RUN-AND-TEST.md#c-running-the-application).
+- **A relative dataset or index path fails.** Start the backend from the repository root (or supply resolved paths); the compiled defaults are resolved from the backend manifest, while environment values are resolved from the process working directory.
+- **The backend exits because an index or model is missing.** Build the synthetic indexes with the documented examples and set the cached `HF_HOME`/offline configuration; use [RUN-AND-TEST](../docs/RUN-AND-TEST.md#b-first-time-setup).
+- **A request returns 400.** Check the JSON body, the `query` byte limit, `top_k` range and that only `query`/`top_k` are present. `SearchRequest` rejects unknown fields.
+- **A request returns 413 or 405.** The body exceeds 8192 bytes, or the HTTP method is not supported by that route. The exact [API reference](../docs/API.md) lists the routes and limits.
+
 ## Verification and preliminary observations
 
 ```sh
