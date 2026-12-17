@@ -127,6 +127,21 @@ The `18080`/`13000` ports in integration-test instructions are test ports, not t
 
 The actual HTTP contract is in the [API reference](docs/API.md). Configuration is in the [configuration reference](docs/CONFIGURATION.md).
 
+## Screenshots
+
+The local interface uses the synthetic 48-document demonstration collection. These captures are the existing Chapter 08/09 visual evidence; they do not use private data.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/chapter-08-comparison.png"><img src="docs/screenshots/chapter-08-comparison.png" alt="Semantic and BM25 comparison for the query vendor sent us bad parts" width="100%" /></a><br/><sub>Semantic and BM25 comparison, with result overlap and source passages.</sub></td>
+    <td width="50%" valign="top"><a href="docs/screenshots/chapter-09-compare-all.png"><img src="docs/screenshots/chapter-09-compare-all.png" alt="Semantic, BM25 and hybrid comparison for identifier query SPEC-482" width="100%" /></a><br/><sub>Compare-all view for identifier query SPEC-482. Exact identifier enforcement applies only to the hybrid column.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/chapter-09-missing-identifier.png"><img src="docs/screenshots/chapter-09-missing-identifier.png" alt="Missing identifier SPEC-452 keeps semantic results visible" width="100%" /></a><br/><sub>Missing identifier SPEC-452: no exact match is claimed while semantic results remain visible.</sub></td>
+    <td width="50%" valign="top"><a href="docs/screenshots/chapter-08-mobile.png"><img src="docs/screenshots/chapter-08-mobile.png" alt="Narrow-screen layout of the SemanticBench search interface" width="130" /></a><br/><sub>Narrow-screen layout (open the image for full size).</sub></td>
+  </tr>
+</table>
+
 ## Directory indexing
 
 The default `DOCUMENT_SOURCE=synthetic` remains the 48-document demonstration. To search a local collection:
