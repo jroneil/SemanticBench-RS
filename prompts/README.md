@@ -88,6 +88,7 @@ numeric filename order. The key exceptions are called out explicitly:
 | 29 | [`15b-independent-remediation-verification.md`](15b-independent-remediation-verification.md) | Phase 15B | Independent verification | Codex independently verified Phase 15A and recorded finding dispositions |
 | 30 | [`16-final-publication-preparation.md`](16-final-publication-preparation.md) | Phase 16 | Publication preparation | Clean-room, educational, privacy, license, dependency, documentation and release-preparation verification |
 | 31 | [`16a-privacy-remediation-and-release-closeout.md`](16a-privacy-remediation-and-release-closeout.md) | Phase 16A | Privacy remediation | Sanitize current-tree private project references, assess Git history, preserve research evidence and prepare release closeout |
+| 32 | [`16B-final-documentation-consistency-and-publication-review.md`](16B-final-documentation-consistency-and-publication-review.md) | Phase 16B | Documentation review | Resolve documentation inconsistencies and assess publication readiness |
 
 The numeric prefixes are a preservation convention, not a guarantee of
 chronology. Git history, completion reports and the white-paper register are

@@ -1,6 +1,6 @@
 # Phase 11 — Heading-Aware Document Chunking and Retrieval Evaluation
 
-> **Privacy limitation (Phase 16).** This historical acceptance record retains private-collection query text, source paths and identifiers. The [Phase 16 privacy review](PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) records it as a publication blocker pending product-owner authorization or an explicit history-remediation decision. It is not approved for redistribution as-is.
+> **Privacy and reproducibility (Phase 16A).** Private query text, source paths and identifiers in this historical acceptance record have been replaced with anonymous labels in the current tree. The measurements remain historical observations on an unavailable private collection, not reproducible public results. Private references remain in Git history; see the [history assessment](PHASE-16A-HISTORY-ASSESSMENT.md). For reproducible public experiments, use the [synthetic chunking collection](../datasets/chunking/README.md).
 
 
 Status: Implemented and measured on 2026-12-15. Starting revision: `298077225cd0521357c43a51715dc601c09d16d4`.
@@ -451,34 +451,28 @@ cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
 
 The harness validates labels before building indexes. Do not change the query labels after seeing rankings; if the labels need correction, record the reason and rerun every configuration.
 
-### Reproduce a read-only real-world check
+### Explore a public collection or your own documents
 
-Use any local documentation root without copying its files into this repository:
+The labels `PRIVATE-Q001`–`PRIVATE-Q006`, `PRIVATE-ID-001` and the source placeholders in Section 10 identify historical evidence; they are not query text or paths. The original private acceptance cannot be reproduced from this repository. The following separate demonstration uses the fictional [chunking collection](../datasets/chunking/README.md), and does not reproduce those historical measurements.
+
+From the repository root, with the pinned model cached, start the backend in a separate terminal:
 
 ```sh
+export HF_HOME="$PWD/reference-python/.cache/huggingface"
+export HF_HUB_OFFLINE=1
 DOCUMENT_SOURCE=directory \
-DOCUMENT_ROOT=/path/to/project/docs \
-DATASET_NAME=my-project-docs \
+DOCUMENT_ROOT="$PWD/datasets/chunking/docs" \
+DATASET_NAME=chunking-demo \
 DOCUMENT_CHUNK_STRATEGY=heading \
 DOCUMENT_CHUNK_TOKENS=128 \
 DOCUMENT_CHUNK_OVERLAP=0 \
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Run the six acceptance queries, the exact identifier check and the isolation check against the running API, then inspect the returned relative paths and passages. Keep the source tree read-only and never commit proprietary source documents.
-
-This loop issues the same compare-all queries and prints the hybrid identifier result plus each top-five source path and section heading:
+Once `/api/health` reports readiness, run these public queries (requires `python3` and `jq`):
 
 ```sh
-for q in \
-  "PRIVATE-Q001" \
-  "PRIVATE-Q002" \
-  "PRIVATE-Q003" \
-  "PRIVATE-Q004" \
-  "PRIVATE-Q005" \
-  "PRIVATE-Q006" \
-  "PRIVATE-ID-001" \
-  "CAL-002"
+for q in "receiving inspection" "CAL-880" "CAL-999"
 do
   body=$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1], "top_k": 5}))' "$q")
   curl -sS -X POST http://127.0.0.1:8080/api/search/compare-all \
@@ -493,7 +487,9 @@ do
 done
 ```
 
-For the Phase 10 comparison, run the same checklist against a separate `DOCUMENT_CHUNK_STRATEGY=fixed` backend and compare the top-five source paths. The historical Phase 10 observations are recorded in [the Phase 10 guide](10-configurable-document-directory.md); Phase 11 re-verified the fixed 16,612-passage count rather than rebuilding the full baseline for every configuration.
+`CAL-880` is present in the public collection; `CAL-999` is its labeled absent identifier. Inspect the returned passages and identifier status; rankings and timings can vary. To explore your own collection, set `DOCUMENT_ROOT` to its directory, substitute questions relevant to its contents, choose an identifier actually present in the indexed files, and check that a deliberately absent identifier does not occur anywhere in that collection. Keep private documents and results out of this repository. For a controlled public comparison, use the evaluation harness above and its fixed labels; changing queries or collections cannot reproduce the historical private acceptance.
+
+To compare chunking strategies on your chosen collection, run a separate backend with `DOCUMENT_CHUNK_STRATEGY=fixed` and compare results. The historical Phase 10 observations are in [the Phase 10 guide](10-configurable-document-directory.md).
 
 ## 12. Automated test coverage
 

@@ -1173,7 +1173,7 @@ Open `http://127.0.0.1:13000`, select **Compare all three**, and search for `RCV
 
 ### 13.10 Private real-world reproduction boundary
 
-The private development collection acceptance is not part of the public reproduction sequence. To repeat it, an operator would need read-only access to that tree and would use the same directory environment variables with `DOCUMENT_ROOT` pointing to it, heading 128/0, and the six queries plus `PRIVATE-ID-001` and `CAL-002`. The results in Section 10 are qualitative observations, not a public benchmark. The chart and table numbers in Sections 6–9 do not depend on that private collection.
+The private development collection acceptance is not part of the public reproduction sequence. To repeat it, an operator would need read-only access to that tree and would use the same directory environment variables with `DOCUMENT_ROOT` pointing to it, heading 128/0, and the original six queries and identifier checks. Anonymous `PRIVATE-Q` and `PRIVATE-ID` labels in this paper are historical labels, not runnable query text; the original inputs are unavailable in this repository. The results in Section 10 are qualitative observations, not a public benchmark. The chart and table numbers in Sections 6–9 do not depend on that private collection.
 
 ## 14. Threats to validity and limitations
 

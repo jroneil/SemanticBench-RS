@@ -1,6 +1,6 @@
 # Phase 10 — Configurable Document Directory
 
-> **Privacy limitation (Phase 16).** This historical acceptance record retains private-collection query text, source paths and identifiers. The [Phase 16 privacy review](PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) records it as a publication blocker pending product-owner authorization or an explicit history-remediation decision. It is not approved for redistribution as-is.
+> **Privacy and reproducibility (Phase 16A).** Private query text, source paths and identifiers in this historical acceptance record have been replaced with anonymous labels in the current tree. The measurements remain historical observations on an unavailable private collection, not reproducible public results. Private references remain in Git history; see the [history assessment](PHASE-16A-HISTORY-ASSESSMENT.md). For reproducible public experiments, use the [synthetic chunking collection](../datasets/chunking/README.md).
 
 
 Status: Implemented and verified on 2026-12-14. Starting revision: `10144c9`.
