@@ -17,7 +17,7 @@ This record reports commands and observations actually performed for Phase 15A. 
 
 ### Baseline environmental defect (not an application defect)
 
-The first Phase 15A baseline `cargo test --release` ran 82 of 83 tests; `startup::demonstration_mode_starts_without_document_configuration` exited early with `No such file or directory`. Investigation showed that `backend/target/release/semanticbench` had been compiled by the independent audit's isolated `/tmp/semanticbench15.sv1oVj` checkout using the shared Rust target, so its compile-time `CARGO_MANIFEST_DIR` pointed at that now-removed temporary checkout. `strings` confirmed the stale `/tmp/semanticbench15...` paths. The normal running process was old, but the target binary was contaminated.
+The first Phase 15A baseline `cargo test --release` ran 82 of 83 tests; `startup::demonstration_mode_starts_without_document_configuration` exited early with `No such file or directory`. Investigation showed that `backend/target/release/semanticbench` had been compiled by the independent audit's isolated `<temporary-checkout>` checkout using the shared Rust target, so its compile-time `CARGO_MANIFEST_DIR` pointed at that now-removed temporary checkout. `strings` confirmed the stale `/tmp/semanticbench15...` paths. The normal running process was old, but the target binary was contaminated.
 
 The target was rebuilt from the actual checkout (`touch` of source forced relinking). The startup test then passed (3/3), and the full baseline suite passed 83/83 before Phase 15A changes. Phase 15A used `cargo test` and separate temporary processes; no source code was changed to work around this.
 

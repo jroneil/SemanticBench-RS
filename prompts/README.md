@@ -87,6 +87,7 @@ numeric filename order. The key exceptions are called out explicitly:
 | 28 | [`15a-audit-remediation.md`](15a-audit-remediation.md) | Phase 15A | Approved remediation | Executed by **DeepSeek** after product-owner approval; Phase 15B independently verified the remediation |
 | 29 | [`15b-independent-remediation-verification.md`](15b-independent-remediation-verification.md) | Phase 15B | Independent verification | Codex independently verified Phase 15A and recorded finding dispositions |
 | 30 | [`16-final-publication-preparation.md`](16-final-publication-preparation.md) | Phase 16 | Publication preparation | Clean-room, educational, privacy, license, dependency, documentation and release-preparation verification |
+| 31 | [`16a-privacy-remediation-and-release-closeout.md`](16a-privacy-remediation-and-release-closeout.md) | Phase 16A | Privacy remediation | Sanitize current-tree private project references, assess Git history, preserve research evidence and prepare release closeout |
 
 The numeric prefixes are a preservation convention, not a guarantee of
 chronology. Git history, completion reports and the white-paper register are
@@ -210,4 +211,4 @@ independent productivity measurement.
 - [Phase 15 audit](../docs/audit/README.md)
 - [Phase 15A remediation closeout](../docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md)
 
-Phase 15B outcomes are in the [independent verification](../docs/audit/PHASE-15B-INDEPENDENT-VERIFICATION.md) and [finding closure](../docs/audit/PHASE-15B-FINDING-CLOSURE.md). Phase 16 records are the [publication readiness](../docs/PHASE-16-PUBLICATION-READINESS.md), [verification results](../docs/PHASE-16-VERIFICATION-RESULTS.md), [clean-install verification](../docs/PHASE-16-CLEAN-INSTALL-VERIFICATION.md), [educational acceptance](../docs/PHASE-16-EDUCATIONAL-ACCEPTANCE.md) and [privacy/license review](../docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md).
+Phase 15B outcomes are in the [independent verification](../docs/audit/PHASE-15B-INDEPENDENT-VERIFICATION.md) and [finding closure](../docs/audit/PHASE-15B-FINDING-CLOSURE.md). Phase 16 records are the [publication readiness](../docs/PHASE-16-PUBLICATION-READINESS.md), [verification results](../docs/PHASE-16-VERIFICATION-RESULTS.md), [clean-install verification](../docs/PHASE-16-CLEAN-INSTALL-VERIFICATION.md), [educational acceptance](../docs/PHASE-16-EDUCATIONAL-ACCEPTANCE.md) and [privacy/license review](../docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md). Phase 16A records are the [privacy remediation](../docs/PHASE-16A-PRIVACY-REMEDIATION.md), [history assessment](../docs/PHASE-16A-HISTORY-ASSESSMENT.md), [verification results](../docs/PHASE-16A-VERIFICATION-RESULTS.md) and [release readiness](../docs/PHASE-16A-RELEASE-READINESS.md).

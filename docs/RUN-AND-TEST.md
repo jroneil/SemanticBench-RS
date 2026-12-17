@@ -1419,14 +1419,14 @@ The output is JSON for fixed 128/0 and heading 128/0. Each configuration records
 ```sh
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
   --example profile_chunking -- --root /path/to/private/docs \
-  --dataset forgelogicworks-docs --chunk-only
+  --dataset private-docs --chunk-only
 ```
 
 The output contains no source path. `--chunk-only` omits embedding and index construction. For aggregate digest parity, the `chunking_hashes` example accepts the same `--root`, `--dataset`, `--strategy`, `--tokens` and `--overlap` options. Both examples need the model; neither needs a running backend. See [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the measured results and source-digest comparison.
 
 ### Persistence demonstration
 
-Requires the cached model and public `datasets/chunking/docs`; it does not require ForgeLogicWorks or a running server. Build the server-independent example with the release profile:
+Requires the cached model and public `datasets/chunking/docs`; it does not require private development collection or a running server. Build the server-independent example with the release profile:
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -1439,7 +1439,7 @@ The parent copies the public documents into a temporary workspace, builds and pe
 
 ### Persistence benchmark
 
-Build the server binary first because the harness starts it as a child process. The harness does not need ForgeLogicWorks or a pre-existing backend server:
+Build the server binary first because the harness starts it as a child process. The harness does not need private development collection or a pre-existing backend server:
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -1454,7 +1454,7 @@ The harness measures repeated cold and warm process readiness, stale and corrupt
 ### Contextual enrichment benchmark
 
 Requires the cached model and the two public collections; it does not require
-ForgeLogicWorks or a running server:
+private development collection or a running server:
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -1877,6 +1877,12 @@ Open `http://localhost:3000`. `npm run start` serves the prebuilt `.next/` outpu
 
 ## Verification record and remaining limitations
 
+> **Sanitization note.** Historical private-collection verification entries below use anonymous labels
+> (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths, query text,
+> section headings, document descriptions and source-tree identity metadata were removed or
+> generalized; the private collection is not distributed. All measured counts, timings and
+> conclusions are preserved.
+
 The verification on 2026-12-14 included:
 
 - Creating both indexes from an empty `backend/indexes/` directory, observing the existing-index error on `build`, replacing them with `rebuild`, and starting the backend against the reused files.
@@ -1886,7 +1892,7 @@ The verification on 2026-12-14 included:
 - Installing the frontend dependency set with `npm ci` (431 packages added, 432 audited, 0 vulnerabilities; ESLint peer warnings), then running typecheck, lint and the production build successfully.
 - Starting the Rust backend in offline mode on `127.0.0.1:18080` and exercising all API endpoints directly, including malformed, empty, oversized, long-token, unknown-document, wrong-method and unknown-endpoint requests.
 - Starting directory mode against a temporary three-document collection and verifying discovery counts/duration, in-memory indexing output, active collection identity, source metadata, all three retrieval methods, safe Markdown rendering and explicit empty/invalid-root failures.
-- Running the read-only ForgeLogicWorks documentation acceptance: 1,126 documents and 16,612 passages, 414 unsupported file entries skipped, 129.37 ms discovery and 682,763.78 ms in-memory index build; query findings and limitations are in [Phase 10](10-configurable-document-directory.md).
+- Running the read-only private development collection documentation acceptance: 1,126 documents and 16,612 passages, 414 unsupported file entries skipped, 129.37 ms discovery and 682,763.78 ms in-memory index build; query findings and limitations are in [Phase 10](10-configurable-document-directory.md).
 - Starting the normal application with the backend on `127.0.0.1:8080` and Next.js on `127.0.0.1:3000` with `BACKEND_URL` supplied by `.env.local`, then verifying the `SPEC-482` and `SPEC-452` compare-all behavior in a browser.
 - Running the Phase 09 benchmark comparison (`benchmark_hybrid`) over the 18 scenario queries and writing `benchmarks/chapter-09-comparison.json`.
 - Starting Next.js in development and production modes, verifying the same-origin proxy health endpoint, and running the fixture tests (11 passed) and the real-backend integration tests (2 passed) with the documented ports. Development integration used 18080/13000; production integration also passed on the same ports. The integrated tests regenerated the tracked screenshots and observations.
@@ -1899,9 +1905,9 @@ Phase 11 verification on 2026-12-15 included:
 - Running frontend typecheck, lint and production build; all passed. The fixture/unit suite passed 11 tests, and the real-backend integration suite passed two tests against a fresh backend on 18080 and Next.js on 13000.
 - Running `evaluate_chunking` over the labeled Larkspur Works collection, validating all labels before indexing, and writing `benchmarks/chapter-11-chunking.json`. The final clean run measured all five required configurations.
 - Starting directory mode on the labeled collection without chunking variables (69 passages, heading 128/0), with heading 128/16 (73 passages) and with fixed 128/0 (57 passages), to verify the default, strategy override, overlap and baseline configuration in the running backend.
-- Running the selected heading 128/0 candidate against the read-only ForgeLogicWorks documentation tree: 1,126 documents, 19,369 passages, discovery 138.87 ms and in-memory index build 1,132,825.14 ms. The historical Phase 10 fixed baseline was 16,612 passages and 682,763.78 ms; a Phase 11 chunking-only check still measured exactly 16,612 fixed passages and 232,810.4 ms of heading chunking versus 10,563.3 ms of fixed chunking.
-- Capturing the six acceptance queries, `RR-P0-01` and `CAL-002` through compare-all. The candidate returned relevant material in the top five for all six queries with mixed top-rank behavior; `RR-P0-01` was found and `CAL-002` was absent with no hybrid results.
-- Checking the candidate through a temporary production frontend: collection `forgelogicworks-docs`, 1,126 documents, 19,369 passages, active chunking `heading · 128 tokens · overlap 0`, hidden synthetic examples, 15 result cards with passage context and a working complete-document view.
+- Running the selected heading 128/0 candidate against the read-only private development collection documentation tree: 1,126 documents, 19,369 passages, discovery 138.87 ms and in-memory index build 1,132,825.14 ms. The historical Phase 10 fixed baseline was 16,612 passages and 682,763.78 ms; a Phase 11 chunking-only check still measured exactly 16,612 fixed passages and 232,810.4 ms of heading chunking versus 10,563.3 ms of fixed chunking.
+- Capturing the six acceptance queries, `PRIVATE-ID-001` and `CAL-002` through compare-all. The candidate returned relevant material in the top five for all six queries with mixed top-rank behavior; `PRIVATE-ID-001` was found and `CAL-002` was absent with no hybrid results.
+- Checking the candidate through a temporary production frontend: collection `private-docs`, 1,126 documents, 19,369 passages, active chunking `heading · 128 tokens · overlap 0`, hidden synthetic examples, 15 result cards with passage context and a working complete-document view.
 - Restarting the normal application after verification: backend on 8080 and Next.js on 3000, with the preserved synthetic 48-document/48-passage collection and `fixed · 128 tokens · overlap 16`.
 - Re-running the synthetic hybrid benchmark to a temporary output and comparing it with the committed Phase 09 comparison: rankings, labels, identifier outcomes and non-timing metadata were unchanged; only timing values differed. The integration suite regenerated the tracked screenshots and observations; their rankings and overlap counts stayed unchanged.
 
@@ -1913,7 +1919,7 @@ Phase 12 verification on 2026-12-15 included the following. The retrospective re
 - Running `evaluate_persistence` over the public collection: 3 cold and 5 warm server starts. The process-spawn-to-ready medians were **3,818.99 ms** cold and **152.79 ms** warm (about 25×); the stale/corrupt `cache-only` runs failed and their `auto` replacements succeeded. The public index footprint was 295,364 bytes. The harness does not drop OS page cache, so these are application-cold/index-cold and cache-warm measurements; see [the Phase 12 guide](12-persistent-directory-indexes-and-performance.md) for the filesystem-cache caveat.
 - Comparing the rerun Phase 9 synthetic benchmark with its committed artifact after removing timing fields: exact match for every non-timing field. Comparing the rerun Phase 11 chunking benchmark after removing timing fields: all fields matched except `semantic_index_json_bytes`, which increased by exactly 47 bytes per configuration because the serialized source fingerprint changed from a 24-character FNV string to a 71-character SHA-256 string. Passage counts, metrics, rankings and queries were unchanged, and historical artifacts were not overwritten.
 - Running the heading improvement measurements: private heading chunking fell from 246.29 s to 16.15 s and public heading profiling fell from 96.06 ms to 65.80 ms, with exact passage-digest parity for the five public configurations and the private heading/fixed digests.
-- Running the read-only ForgeLogicWorks acceptance: 1,126 documents, 19,369 heading-128/0 passages, source fingerprint `sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c`, index footprint 70,701,410 bytes, cold build 896,630 ms, warm start 2,280 ms, warm cache load 776.10 ms. Cold and warm query results, rankings, scores, provenance and identifier outcomes matched for all six acceptance queries; top source paths matched the Phase 11 record 6/6. `RR-P0-01` was found and `CAL-002` was absent with no hybrid results. The source tree was unchanged at `bac9970`. No private source content, filenames, relative paths or absolute filesystem paths were added to the public evidence.
+- Running the read-only private development collection acceptance: 1,126 documents, 19,369 heading-128/0 passages, index footprint 70,701,410 bytes, cold build 896,630 ms, warm start 2,280 ms, warm cache load 776.10 ms. Cold and warm query results, rankings, scores, provenance and identifier outcomes matched for all six acceptance queries; top source paths matched the Phase 11 record 6/6. `PRIVATE-ID-001` was found and `CAL-002` was absent with no hybrid results. The source content matched the Phase 11 acceptance. No private source content, filenames, relative paths or absolute filesystem paths were added to the public evidence.
 - Testing `index inspect`, `index rebuild` and `index remove` against temporary caches, including cache-only refusal, stale detection and validation of selected entries. The commands did not modify source documents.
 - Restoring the normal application after verification: backend on `127.0.0.1:8080`, production Next.js on `127.0.0.1:3000`, 48 synthetic documents, 48 synthetic passages and fixed 128/16. The frontend proxy reported healthy and a browser check showed the synthetic collection, search workspace and the lifecycle rows in **About this lab**.
 
@@ -1941,12 +1947,11 @@ Phase 13 verification on 2026-12-15 included:
   artifact records the context-only identifier audit, BM25 heading-term audit,
   procedural completeness, duplicate counts, passage/context statistics,
   costs, timings and query-level results.
-- Running the sanitized read-only ForgeLogicWorks acceptance at source
-  revision `bac997027986a01f29fbb6df451dfb25d3fb3c8a`: the source fingerprint
-  matched Phase 12, the collection had 1,126 documents and 19,369 passages,
+- Running the sanitized read-only private development collection acceptance: the source
+  identity matched Phase 12, the collection had 1,126 documents and 19,369 passages,
   and A/F cold and warm results, identifier outcomes and identities matched.
-  `RR-P0-01` was found and `CAL-002` was absent. Reverse-receipt and inspection
-  target regressions improved; the stock-count top-rank behavior did not. No
+  `PRIVATE-ID-001` was found and `CAL-002` was absent. PRIVATE-Q001 and PRIVATE-Q002
+  target regressions improved; the PRIVATE-Q004 top-rank behavior did not. No
   private query text, source text, document titles, filenames, relative paths
   or absolute paths were added to the evidence.
 - Restoring the normal synthetic application on backend `127.0.0.1:8080` and
@@ -1980,7 +1985,7 @@ Phase 14 verification on 2026-12-15 included:
   source-fingerprint representation. Historical artifacts were not modified.
 - Exercising corrupt-cache, incompatible-configuration and source-mutation
   fallback/rejection tests. Failed candidates preserve the previous valid current
-  pointer. No private ForgeLogicWorks acceptance was rerun; the public dataset and
+  pointer. No private development collection acceptance was rerun; the public dataset and
   generated benchmark are the Phase 14 evidence.
 - Restoring the normal synthetic application on `127.0.0.1:8080` and
   `127.0.0.1:3000` with 48 synthetic documents, 48 passages and fixed 128/16
@@ -1998,7 +2003,7 @@ Remaining limitations of this verification and documentation:
 - The Phase 11 labeled collection is small and its relevance labels were authored during this task without independent human cross-annotation. It is evidence for this design decision, not a general retrieval benchmark.
 - The Phase 13 supplemental collection is also small and authored during this task; its procedural line spans are not independently human-validated. The private acceptance is a six-query, single-session, unlabeled observation. Phase 13's transformations should be selected against the measured trade-offs: full context increases duplicate-document counts, BM25 length and repeated heading-term frequency, and F trades a small semantic passage-MRR loss against E for the best hybrid ranking and procedural completeness. The baseline directory default remains unchanged.
 - The selected heading candidate's full-tree build was measured while other local verification work was active, so the 1,132,825.14 ms real-world build duration is an observed acceptance cost, not a controlled speed comparison. The controlled labeled timing and the separate chunking-only measurement are the better evidence for the trade-off.
-- Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top receipt-reversal result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
+- Heading-aware chunking produced at least one very short trailing passage in the real-world sample (the top PRIVATE-Q001 result was a 13-token tail), and its top-rank how-to relevance was mixed. These are recorded in [the Phase 11 guide](11-heading-aware-chunking.md).
 - Phase 14 adds document-level incremental indexing and safe passage/embedding reuse, but there is still no filesystem watcher, continuous indexing, cross-dataset eviction/quota policy, reader lease or partial semantic-only/BM25-only component reuse. BM25 is always reconstructed from the current passage collection. Old source-identity entries remain on disk, and source snapshot isolation is not guaranteed. See the [Phase 14 guide](14-incremental-document-indexing.md#22-limitations).
 - Windows pointer replacement is weaker than Unix replacement and can require a rebuild after an interrupted replacement. The verification machine was Linux.
 - Python is optional for normal operation. The Python lock and virtual environment were verified on the recorded environment; other operating systems, Python versions and GPU configurations are not covered.

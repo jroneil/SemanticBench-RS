@@ -4,7 +4,7 @@
     "ranking_signature_sha256": "9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f",
     "score_signature_sha256": "03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5"
   },
-  "collection_name": "forgelogicworks-docs",
+  "collection_name": "private-docs",
   "document_count": 1126,
   "identifier_checks": {
     "CAL-002": {
@@ -15,7 +15,7 @@
       "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
       "semantic_returned": 5
     },
-    "RR-P0-01": {
+    "PRIVATE-ID-001": {
       "found": true,
       "hybrid_returned": 3,
       "mode": "identifier_only",
@@ -28,7 +28,7 @@
     "build_timestamp_unix_ms": 1797350431937,
     "compatibility": "missing",
     "disk_footprint_bytes": 70701410,
-    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "index_id": "PRIVATE-INDEX-ID",
     "initialization_mode": "built",
     "initialization_ms": 896327.9914600002,
     "validation": "valid"
@@ -44,7 +44,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q1",
+      "label": "PRIVATE-Q001",
       "provenance": {
         "checked": true,
         "checks": {
@@ -66,7 +66,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q2",
+      "label": "PRIVATE-Q002",
       "provenance": {
         "checked": true,
         "checks": {
@@ -88,7 +88,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q3",
+      "label": "PRIVATE-Q003",
       "provenance": {
         "checked": true,
         "checks": {
@@ -110,7 +110,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q4",
+      "label": "PRIVATE-Q004",
       "provenance": {
         "checked": true,
         "checks": {
@@ -132,7 +132,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q5",
+      "label": "PRIVATE-Q005",
       "provenance": {
         "checked": true,
         "checks": {
@@ -154,7 +154,7 @@
       "hybrid_count": 5,
       "identifier_found": null,
       "identifier_mode": "none",
-      "label": "Q6",
+      "label": "PRIVATE-Q006",
       "provenance": {
         "checked": true,
         "checks": {

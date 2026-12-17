@@ -309,7 +309,9 @@ At Phase 11 the frontend fixture/unit suite had 11 tests; the current Phase 15B/
 
 ## 10. Real-world acceptance
 
-On 2026-12-14 the directory source was tested read-only against an existing local ForgeLogicWorks documentation tree, using `DATASET_NAME=forgelogicworks-docs`. The source tree was not copied into this repository, committed, or published. The acceptance collection was started on a temporary port (18082) so the normal 8080 synthetic instance could remain available.
+On 2026-12-14 the directory source was tested read-only against an existing local private development collection documentation tree, using `DATASET_NAME=private-docs`. The source tree was not copied into this repository, committed, or published. The acceptance collection was started on a temporary port (18082) so the normal 8080 synthetic instance could remain available.
+
+> **Sanitization note.** The historical private-collection references in this section use anonymous labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths, filenames, query text and document descriptions were replaced or generalized; the private collection is not distributed. All measured counts, timings and qualitative conclusions are preserved.
 
 The final run indexed **1,126 documents** and **16,612 passages**. Discovery skipped 414 unsupported file entries and reported zero hidden, excluded, symlinked or empty files. Discovery took **129.37 ms**, model loading took **105.28 ms**, and the in-memory semantic/BM25/hybrid build took **682,763.78 ms** (about 11.4 minutes). Startup reported **682,872.32 ms** total. The HTTP port was not bound until the build completed.
 
@@ -324,24 +326,24 @@ Six prompt-derived queries were issued through `/api/search/compare-all` with `t
 
 | Query | Hybrid top-ranked source path | Assessment |
 |---|---|---|
-| How do I reverse a receipt? | `uat/UAT-03-PROCUREMENT-RECEIVING.md` | Directly relevant: the returned passage contains the reverse-receipt accepting scenario and expected stock restoration. Semantic also ranked a receipt-reversal implementation document first. |
-| What happens when an inspection fails? | `implementation/SLICE-073-inspection-receiving.md` | Relevant technical evidence: the passage covers measurement failures, fail-closed disposition and receiving gates. The more process-oriented user-guide failure explanation was not in the hybrid top five. |
-| How are user permissions assigned? | `implementation/r12/R12-OPERATIONAL-BASELINE.md` | Partially relevant at rank 1: it discusses built-in `user` role scope and open authorization decisions. The security-administration requirements document with Roles/Permissions/Assignments content was hybrid rank 3. |
-| How do I approve a stock count? | `uat/v1/V1-SCREEN-INVENTORY.md` | Directly relevant: the stock-count screen entry covers approving/posting variance; the user guide also appeared at hybrid rank 2. |
-| How do I restore the database? | `implementation/SLICE-018-full-stack-deployment-foundation.md` | Directly relevant: the passage describes the production recovery procedure. The backup/restore runbook appeared in the hybrid top five and ranked first in BM25. |
-| What work remains before production deployment? | `summary/SLICE-014-manufacturing-ui.md` | Partially relevant at rank 1: the returned summary lists remaining UI work. The V1 release-readiness executive summary with P0 blockers appeared at hybrid rank 4, and the post-070 roadmap at rank 5. |
+| PRIVATE-Q001 | `<private-collection>/PRIVATE-SOURCE-001` | Directly relevant: the returned passage contained the expected operational scenario and outcome. Semantic also ranked an implementation document first. |
+| PRIVATE-Q002 | `<private-collection>/PRIVATE-SOURCE-002` | Relevant technical evidence: the passage covered failure handling, fail-closed disposition and acceptance gates. The more process-oriented user-guide explanation was not in the hybrid top five. |
+| PRIVATE-Q003 | `<private-collection>/PRIVATE-SOURCE-003` | Partially relevant at rank 1: it discusses role scope and open access-control decisions. The access-control requirements document with role, permission and assignment content was hybrid rank 3. |
+| PRIVATE-Q004 | `<private-collection>/PRIVATE-SOURCE-004` | Directly relevant: the operational screen entry covers the approval workflow; the user guide also appeared at hybrid rank 2. |
+| PRIVATE-Q005 | `<private-collection>/PRIVATE-SOURCE-005` | Directly relevant: the passage describes the recovery procedure. The recovery runbook appeared in the hybrid top five and ranked first in BM25. |
+| PRIVATE-Q006 | `<private-collection>/PRIVATE-SOURCE-006` | Partially relevant at rank 1: the returned summary lists remaining work. The release-readiness summary with priority blockers appeared at hybrid rank 4, and the roadmap at rank 5. |
 
-The top five hybrid results contained relevant source material for all six queries. Top-ranked results were most direct for receipt reversal, stock-count approval and database restoration. For permissions and production readiness, the most explanatory documents appeared lower in the top five; the collection is useful for discovery, but ranking quality on this unlabeled documentation tree is not established.
+The top five hybrid results contained relevant source material for all six queries. Top-ranked results were most direct for PRIVATE-Q001, PRIVATE-Q004 and PRIVATE-Q005. For PRIVATE-Q003 and PRIVATE-Q006, the most explanatory documents appeared lower in the top five; the collection is useful for discovery, but ranking quality on this unlabeled documentation tree is not established.
 
 Identifier and isolation checks also ran against the same collection:
 
-- `RR-P0-01` produced `identifier.mode=identifier_only`, `found=true`, and returned passages from `release-readiness/V1-RELEASE-FINDINGS-REGISTER.md`, where that release finding is defined.
+- `PRIVATE-ID-001` produced `identifier.mode=identifier_only`, `found=true`, and returned passages from `<private-collection>/PRIVATE-SOURCE-011`, where that identifier is defined.
 - `CAL-002` produced `found=false`, no results, and the explicit message `No exact identifier match for CAL-002 in the indexed collection.` This confirms that the synthetic demonstration collection was not loaded.
 - `GET /api/documents/<returned-id>` returned the source document with `filename`, `relative_path`, `extension`, `size_bytes` and `content_hash`. No absolute filesystem path appeared in `/api/info`, `/api/documents` or the captured search responses.
 
 The same collection was checked through the production frontend on a temporary port:
 
-- The active-collection line showed `forgelogicworks-docs`, `local directory`, 1,126 documents and 16,612 passages.
+- The active-collection line showed `private-docs`, `local directory`, 1,126 documents and 16,612 passages.
 - The synthetic example-query groups were not rendered; the example panel showed the collection note instead.
 - A compare-all search rendered 15 result cards with relative source paths.
 - Opening a source document displayed its metadata and Markdown content; no raw `<script>` element was present.
@@ -355,17 +357,17 @@ Observed warm, single-run server timings from the six compare-all requests:
 | Hybrid total | 78.0–100.2 ms | 90.4 ms |
 | Compare-all total | 152.7–197.2 ms | 170.4 ms |
 
-These are local-process observations, not a controlled benchmark or labeled relevance measurement. No ForgeLogicWorks ground-truth labels, document content or copied source files are included in the repository.
+These are local-process observations, not a controlled benchmark or labeled relevance measurement. No private development collection ground-truth labels, document content or copied source files are included in the repository.
 
 ## 11. Limitations
 
 - Directory indexes are rebuilt in memory at every startup; there is no persisted directory index, incremental indexing or filesystem monitoring.
-- Large collections have correspondingly long startup times. The verification run took about 11.4 minutes to build the 1,126-document ForgeLogicWorks tree in memory.
+- Large collections have correspondingly long startup times. The verification run took about 11.4 minutes to build the 1,126-document private development collection tree in memory.
 - At Phase 10, segmentation used the existing token-based chunker with zero overlap for directory mode. Phase 11 later added configurable heading-aware chunking, overlap experiments and a labeled retrieval evaluation; see [Phase 11](11-heading-aware-chunking.md). Fixed 128/0 remains the Phase 10 comparison baseline.
 - Only `.md` and `.txt` are supported. PDF, Word, OCR and complex document pipelines are out of scope.
 - Only one collection is active per process. There is no multi-collection API or UI.
 - The browser cannot choose directories or browse files. Only files discovered by the backend are available.
-- Real-world acceptance is qualitative. No labeled ForgeLogicWorks ground truth is created or claimed.
+- Real-world acceptance is qualitative. No labeled private development collection ground truth is created or claimed.
 - The frontend renders a safe subset of Markdown; remote content and unsafe URLs are not treated as trusted. The focus is source-document viewing, not rich document publishing.
 - The embedding model, CPU-only inference, chunk limits and hybrid identifier grammar retain their existing limitations.
 
@@ -395,6 +397,6 @@ Phase 11 implemented the segmentation/evaluation items and added a labeled synth
 - **Directory acceptance collection:** 1,126 documents and 16,612 passages; 682,763.78 ms index build (about 11.4 minutes); 129.37 ms discovery; 414 unsupported file entries skipped.
 - **Tests:** 33 Rust tests passed; `cargo fmt --check` and Clippy with `-D warnings` passed; frontend typecheck, lint and production build passed; 11 fixture/unit tests passed; 2 real-backend integration tests passed; `npm ci` audited 432 packages with 0 vulnerabilities.
 - **Benchmark regression:** the synthetic Phase 09 benchmark metrics, per-query rankings and identifier outcomes are unchanged; only latency/setup timings differed. The committed benchmark file was not overwritten. The integration-regenerated `chapter-08` observations kept identical rankings and overlap counts; only timing samples changed.
-- **Real-world acceptance:** read-only and qualitative; relevant source material was present in the hybrid top five for all six queries, with stronger top-rank relevance for receipt reversal, stock-count approval and database restoration. Results are described in Section 10.
+- **Real-world acceptance:** read-only and qualitative; relevant source material was present in the hybrid top five for all six queries, with stronger top-rank relevance for PRIVATE-Q001, PRIVATE-Q004 and PRIVATE-Q005. Results are described in Section 10.
 - **Limitations:** see Section 11. The main ones are full in-memory rebuilds, no incremental indexing or filesystem watching, no persisted directory index, basic token segmentation, supported Markdown/text only, one active collection and no labeled real-world evaluation.
 - **Recommended Phase 11 scope:** the segmentation and evaluation work in Section 12, not additional infrastructure.

@@ -24,9 +24,9 @@ The complete implementation lives in `backend/src/chunking.rs`, with the directo
 The frozen Phase 10 reference is the repository state at `298077225cd0521357c43a51715dc601c09d16d4`:
 
 - Synthetic demonstration dataset: 48 documents and 48 passages, with 128 content tokens and 16-token overlap.
-- ForgeLogicWorks directory collection: 1,126 documents and 16,612 passages with fixed-token 128-token chunks and zero overlap.
-- Historical ForgeLogicWorks index build: approximately 11.4 minutes on the acceptance machine.
-- Historical ForgeLogicWorks query latency: semantic 70.8–92.6 ms, BM25 0.84–1.26 ms, hybrid 78.0–100.2 ms.
+- private development collection directory collection: 1,126 documents and 16,612 passages with fixed-token 128-token chunks and zero overlap.
+- Historical private development collection index build: approximately 11.4 minutes on the acceptance machine.
+- Historical private development collection query latency: semantic 70.8–92.6 ms, BM25 0.84–1.26 ms, hybrid 78.0–100.2 ms.
 - The six Phase 10 acceptance queries returned relevant hybrid top-five material for all six queries.
 
 Those measurements are historical observations, not performance targets. Phase 11 preserves the synthetic corpus, its persisted indexes, its chunking configuration and its benchmark. Experimental directory chunking is never applied to the synthetic dataset.
@@ -272,9 +272,9 @@ The Next.js interface keeps the existing search, comparison and document-browser
 
 The interface does not provide a browser-based chunking editor. Chunking is configured on the backend; the browser only displays the active configuration and passage context. Markdown rendering remains restricted by `skipHtml` and the safe URL transform.
 
-## 10. Real-world ForgeLogicWorks acceptance
+## 10. Real-world private development collection acceptance
 
-The existing read-only ForgeLogicWorks documentation tree was available on the acceptance machine. The selected Phase 11 candidate (`heading`, 128 content tokens, zero overlap) was indexed once in memory and queried through `/api/search/compare-all`. The Phase 10 baseline was the historical `fixed` 128/0 acceptance run recorded in [Phase 10](10-configurable-document-directory.md).
+The existing read-only private development collection documentation tree was available on the acceptance machine. The selected Phase 11 candidate (`heading`, 128 content tokens, zero overlap) was indexed once in memory and queried through `/api/search/compare-all`. The Phase 10 baseline was the historical `fixed` 128/0 acceptance run recorded in [Phase 10](10-configurable-document-directory.md).
 
 The Phase 11 code still produces exactly **16,612 passages** for the same tree with `DOCUMENT_CHUNK_STRATEGY=fixed` and 128/0, matching the Phase 10 count. The heading candidate produced **19,369 passages**.
 
@@ -291,28 +291,28 @@ The candidate startup line reported `chunking: heading; max tokens: 128; overlap
 
 ### Query observations
 
-Six prompt-derived queries were compared qualitatively. The historical baseline and the candidate both returned relevant material within the top five, but the top-ranked source and section shifted.
+Six anonymized historical private-collection queries were compared qualitatively. The historical baseline and the candidate both returned relevant material within the top five, but the top-ranked source and section shifted.
 
 | Query | Phase 10 hybrid top-ranked source | Phase 11 hybrid top-ranked section/source | Assessment |
 |---|---|---|---|
-| How do I reverse a receipt? | `uat/UAT-03-PROCUREMENT-RECEIVING.md` | `implementation/SLICE-041-reversals-material-returns.md`, **Receipt reversal** | The candidate's top passage was a 13-token tail containing one UI bullet; the full UAT procedure was candidate rank 2. Top-rank procedural context regressed, while the top five remained relevant. |
-| What happens when an inspection fails? | `implementation/SLICE-073-inspection-receiving.md` | `implementation/r7/R7-RECEIVING-INSPECTION-AND-ACCEPTANCE.md`, **Manufacturing inspection lifecycle** | The candidate's top passage discussed inspection gating and reinspection; the baseline's direct technical failure-handling passage was absent from the candidate hybrid top five. Mixed result at the top rank; the PRD remained at rank 2. |
-| How are user permissions assigned? | `implementation/r12/R12-OPERATIONAL-BASELINE.md` | `technical-guide/06-backend-architecture.md`, **6.3 Authentication and authorization** | Improvement in explanatory context: the candidate top passage names role-derived permissions and domain/site scope checks. The operational-baseline document dropped out of the top five. |
-| How do I approve a stock count? | `uat/v1/V1-SCREEN-INVENTORY.md` | `audit/authorization-audit-2026-12-07/AUTHORIZATION-FINDINGS-REGISTER.md`, **AUTH-R3A-F4 — Stock-count approve** | The direct inventory-screen procedure moved to candidate rank 2; an audit finding became rank 1. This is a top-rank relevance regression, with additional technical context. |
-| How do I restore the database? | `implementation/SLICE-018-full-stack-deployment-foundation.md` | `implementation/SLICE-018-full-stack-deployment-foundation.md`, **Backup and restore** | The top source was preserved and now carried its section heading and line range. The backup/restore runbook remained in the top five at rank 3. |
-| What work remains before production deployment? | `summary/SLICE-014-manufacturing-ui.md` | `release-readiness/RELEASE-READINESS-EXECUTIVE-SUMMARY.md`, **4. What must be completed before shipment?** | The candidate's top passage directly lists production-readiness blockers; the previous top summary remained at rank 3. This is an improvement for the question. |
+| PRIVATE-Q001 | `<private-collection>/PRIVATE-SOURCE-001` | `<private-collection>/PRIVATE-SOURCE-007`, **PRIVATE-SECTION-001** | The candidate top passage was a 13-token tail containing one non-procedural fragment; the complete private procedure was candidate rank 2. Top-rank procedural context regressed, while the top five remained relevant. |
+| PRIVATE-Q002 | `<private-collection>/PRIVATE-SOURCE-002` | `<private-collection>/PRIVATE-SOURCE-008`, **PRIVATE-SECTION-002** | The candidate top passage discussed a technical lifecycle; the baseline direct technical passage was absent from the candidate hybrid top five. Mixed result at the top rank; another private source remained at rank 2. |
+| PRIVATE-Q003 | `<private-collection>/PRIVATE-SOURCE-003` | `<private-collection>/PRIVATE-SOURCE-009`, **PRIVATE-SECTION-003** | Improvement in explanatory context: the candidate top passage described access roles and scope checks. The earlier private source dropped out of the top five. |
+| PRIVATE-Q004 | `<private-collection>/PRIVATE-SOURCE-004` | `<private-collection>/PRIVATE-SOURCE-010`, **PRIVATE-SECTION-004** | The direct private procedure moved to candidate rank 2; a private audit-style source became rank 1. This is a top-rank relevance regression, with additional technical context. |
+| PRIVATE-Q005 | `<private-collection>/PRIVATE-SOURCE-005` | `<private-collection>/PRIVATE-SOURCE-005`, **PRIVATE-SECTION-005** | The top source was preserved and now carried its section heading and line range. A second private recovery source remained in the top five at rank 3. |
+| PRIVATE-Q006 | `<private-collection>/PRIVATE-SOURCE-006` | `<private-collection>/PRIVATE-SOURCE-012`, **PRIVATE-SECTION-006** | The candidate top passage directly listed private readiness blockers; the previous private summary remained at rank 3. This is an improvement for the question. |
 
-Overall, heading-aware chunking improved section provenance and often surfaced more focused context, but top-rank usefulness was mixed. Some queries produced very short trailing passages or promoted technical audit notes over user procedures. Those are real limitations of the current boundary-only strategy, not hidden by the aggregate recall metrics.
+Overall, heading-aware chunking improved section provenance and often surfaced more focused context, but top-rank usefulness was mixed. Some queries produced very short trailing passages or promoted private audit-style sources over private procedures. Those are real limitations of the current boundary-only strategy, not hidden by the aggregate recall metrics.
 
 Identifier and isolation checks on the same collection:
 
-- `RR-P0-01` reported `identifier.mode=identifier_only`, `found=true`, and returned passages from `release-readiness/V1-RELEASE-FINDINGS-REGISTER.md`.
+- `PRIVATE-ID-001` reported `identifier.mode=identifier_only`, `found=true`, and returned passages from `<private-collection>/PRIVATE-SOURCE-011`.
 - `CAL-002` reported `found=false`, returned no hybrid results, and produced the explicit message `No exact identifier match for CAL-002 in the indexed collection.` The synthetic collection was not loaded.
 - No absolute filesystem paths appeared in `/api/info` or the captured search responses.
 
-A temporary production frontend was pointed at the candidate backend. It showed `forgelogicworks-docs · local directory · 1126 documents · 19369 passages`, hid the synthetic example buttons, and displayed `heading · 128 tokens · overlap 0` in **About this lab**. A compare-all search rendered 15 cards, all 15 with passage context; the first card displayed its heading path and `L17–L18 · 13 tokens`. Opening the result displayed **COMPLETE SOURCE DOCUMENT** and the safe source view.
+A temporary production frontend was pointed at the candidate backend. It showed `private-docs · local directory · 1126 documents · 19369 passages`, hid the synthetic example buttons, and displayed `heading · 128 tokens · overlap 0` in **About this lab**. A compare-all search rendered 15 cards, all 15 with passage context; the first card displayed its heading path and `L17–L18 · 13 tokens`. Opening the result displayed **COMPLETE SOURCE DOCUMENT** and the safe source view.
 
-These are single-session, qualitative observations on an unlabeled real collection; formal ForgeLogicWorks benchmarking remains Phase 13. Query latency observations from the same run are recorded below for completeness:
+These are single-session, qualitative observations on an unlabeled private collection; formal private-collection benchmarking remains Phase 13. Query latency observations from the same run are recorded below for completeness:
 
 | Measurement | Phase 10 baseline range / median | Phase 11 candidate range / median |
 |---|---:|---:|
@@ -471,13 +471,13 @@ This loop issues the same compare-all queries and prints the hybrid identifier r
 
 ```sh
 for q in \
-  "How do I reverse a receipt?" \
-  "What happens when an inspection fails?" \
-  "How are user permissions assigned?" \
-  "How do I approve a stock count?" \
-  "How do I restore the database?" \
-  "What work remains before production deployment?" \
-  "RR-P0-01" \
+  "PRIVATE-Q001" \
+  "PRIVATE-Q002" \
+  "PRIVATE-Q003" \
+  "PRIVATE-Q004" \
+  "PRIVATE-Q005" \
+  "PRIVATE-Q006" \
+  "PRIVATE-ID-001" \
   "CAL-002"
 do
   body=$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1], "top_k": 5}))' "$q")
@@ -510,7 +510,7 @@ Existing Phase 10 tests, synthetic ranking tests, startup acceptance tests, dire
 
 - The labeled collection is small and synthetic. The labels were authored during this task by inspecting the documents and were fixed before measurement; they were not independently cross-annotated. Its numbers are evidence for a local design decision, not general retrieval accuracy.
 - Document-level metrics are nearly saturated and should not be read as a large quality difference.
-- Heading-aware chunking creates more passages than the fixed baseline at 128/0 and requires more chunking work before embedding. On the large ForgeLogicWorks tree, the Phase 11 measurement showed a clear indexing-cost increase. Persistent indexes, caching and startup optimization are Phase 12 scope.
+- Heading-aware chunking creates more passages than the fixed baseline at 128/0 and requires more chunking work before embedding. On the large private development collection tree, the Phase 11 measurement showed a clear indexing-cost increase. Persistent indexes, caching and startup optimization are Phase 12 scope.
 - The heading-aware chunker does not add generated parent-heading text to the embedding input. Source heading lines remain in the passage text and the full heading path is stored as metadata. Evaluating context-injected embeddings is a future experiment.
 - Overlap is applied within a section for heading-aware mode. This preserves section identity and prevents cross-section identifier contamination, but it is not the same overlap behavior as fixed-token mode. The evaluation records the difference.
 - The small labeled collection has no plain-text document; plain-text fallback is covered by unit tests rather than by labeled retrieval experiments.
@@ -539,7 +539,7 @@ Passage quality evaluation on larger, independently labeled real documentation r
 - **Passage counts by configuration:** fixed 128/0: 57; fixed 128/16: 71; heading 128/0: 69; heading 128/16: 73; heading 254/32: 48.
 - **Retrieval quality by configuration:** see the passage-level and document-level tables in Section 8. The full per-query top-ten results are in `benchmarks/chapter-11-chunking.json`.
 - **Index build and latency:** on the labeled collection, index build ranged from 3,204 ms (fixed 128/0) to 4,648 ms (heading 254/32). The committed clean run's warm semantic medians ranged from 67.66 to 70.73 ms, hybrid medians from 68.91 to 71.07 ms and BM25 medians around 0.01 ms. Real-world acceptance used a single historical baseline and one selected candidate build.
-- **Real-world acceptance:** the candidate indexed 1,126 documents and 19,369 passages in 1,132,825.14 ms; the historical fixed baseline indexed 16,612 passages in 682,763.78 ms. The candidate top five contained relevant material for all six queries. Section context improved for several queries, including a better production-readiness top result and clearer authentication and restore explanations, but top-rank directness regressed for some how-to queries because of short trailing passages and technical-audit ranking. `RR-P0-01` was found; `CAL-002` was absent with no hybrid results. The frontend showed the active collection, heading 128/0, passage context and the complete document view.
+- **Real-world acceptance:** the candidate indexed 1,126 documents and 19,369 passages in 1,132,825.14 ms; the historical fixed baseline indexed 16,612 passages in 682,763.78 ms. The candidate top five contained relevant material for all six queries. Section context improved for several queries, including a better production-readiness top result and clearer authentication and restore explanations, but top-rank directness regressed for some how-to queries because of short trailing passages and technical-audit ranking. `PRIVATE-ID-001` was found; `CAL-002` was absent with no hybrid results. The frontend showed the active collection, heading 128/0, passage context and the complete document view.
 - **Observed improvements:** much stronger section-level recall/MRR across all retrieval methods; preserved document-level retrieval; useful section breadcrumbs and source locations; no cross-section identifier contamination; improved explanations for auth, restore and production-readiness queries in the acceptance sample.
 - **Observed regressions and risks:** heading-aware chunks can leave very short tail passages; some real-world user-procedure queries rank a technical or audit passage above the direct how-to passage; heading-aware indexing is slower and creates more passages; document-level metrics are saturated and do not prove broad generalization.
 - **Recommended default directory chunking:** heading-aware, 128 content tokens, zero overlap. This is now the directory-mode default. The synthetic demonstration remains on its preserved fixed 128/16 configuration.

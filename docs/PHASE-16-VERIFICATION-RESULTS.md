@@ -1,5 +1,7 @@
 # Phase 16 verification results
 
+> **Phase 16A update (2026-12-17).** Current-tree sanitization, history assessment and regression results are recorded in [Phase 16A verification results](PHASE-16A-VERIFICATION-RESULTS.md). This file remains the Phase 16 historical verification.
+
 **Starting revision:** `c01a450fab482a559eff96827b6fa141a2880849` (`main`), clean except the untracked Phase 16 prompt.  
 **Date:** 2026-12-16  
 **Phase 15B baseline:** 85 Rust tests, 4 Python tests, 12 frontend fixture/unit tests, 2 frontend integration tests.  

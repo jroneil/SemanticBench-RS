@@ -482,7 +482,7 @@ let tokens = offsets.len();
 
 ### 10.1 Baseline finding
 
-The Phase 11 heading-aware implementation was correct but dominated by tokenization. Its window-fitting helpers repeatedly tokenized the same section prefixes, retokenized the current window to count final tokens, and tokenized oversized pieces from their starts while searching for a split. On the ForgeLogicWorks tree the baseline heading run tokenized about **666.9 MB** of text through **98,849** tokenizer calls, with **24,533** fits checks and about **219.7 MB** of fit-check bytes. The fixed reference tokenized about **18.4 MB** through **34,376** calls. The baseline heading wall time was about **246.3 seconds**, compared with **11.56 seconds** for fixed 128/0 and a ratio near **21.3×**. The largest document contributed a disproportionate share because long sections repeatedly copied and tokenized the same prefix while checking candidate windows.
+The Phase 11 heading-aware implementation was correct but dominated by tokenization. Its window-fitting helpers repeatedly tokenized the same section prefixes, retokenized the current window to count final tokens, and tokenized oversized pieces from their starts while searching for a split. On the private development collection tree the baseline heading run tokenized about **666.9 MB** of text through **98,849** tokenizer calls, with **24,533** fits checks and about **219.7 MB** of fit-check bytes. The fixed reference tokenized about **18.4 MB** through **34,376** calls. The baseline heading wall time was about **246.3 seconds**, compared with **11.56 seconds** for fixed 128/0 and a ratio near **21.3×**. The largest document contributed a disproportionate share because long sections repeatedly copied and tokenized the same prefix while checking candidate windows.
 
 The chunker did not need to change passage boundaries. It needed to stop asking the tokenizer for the same information.
 
@@ -617,9 +617,11 @@ A separate public cache-backed process was started later after unrelated heavy w
 
 ### 11.3 Private real-world acceptance
 
-The read-only ForgeLogicWorks documentation collection was available on the acceptance machine. The tree was at Git revision `bac997027986a01f29fbb6df451dfb25d3fb3c8a` with no uncommitted changes; this is the same revision used for the Phase 11 acceptance. It contained **1,126 documents** and **6,120,020 source bytes**. Heading-aware chunking at 128/0 produced **19,369 passages**, matching the Phase 11 count; the fixed 128/0 chunk digest and passage count also match Phase 11. The source tree did not change between the Phase 11 and Phase 12 acceptances.
+The read-only private development collection documentation collection was available on the acceptance machine. The tree had no uncommitted changes and its content matched the Phase 11 acceptance. It contained **1,126 documents** and **6,120,020 source bytes**. Heading-aware chunking at 128/0 produced **19,369 passages**, matching the Phase 11 count; the fixed 128/0 chunk digest and passage count also match Phase 11. The source tree did not change between the Phase 11 and Phase 12 acceptances.
 
-The Phase 12 SHA-256 source fingerprint is `sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c`. The index ID is `b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3`, created 2026-12-15 16:00:31 UTC. The Phase 11 record did not contain a SHA-256 collection fingerprint, so no historical SHA equality is claimed; the unchanged tree revision, counts, passage content digest and retrieval algorithms are the cross-phase evidence.
+The Phase 11 record did not contain a SHA-256 collection fingerprint, so no historical SHA equality is claimed; the unchanged counts, passage content digest and retrieval algorithms are the cross-phase evidence.
+
+> **Sanitization note.** Historical private-collection references in this section use anonymous labels. Private source paths, query text, section headings, document descriptions and source-tree identity metadata were removed or generalized; the private collection is not distributed. All measured counts, ranks, timings and conclusions are preserved.
 
 | Observation | Measurement |
 |---|---:|
@@ -666,7 +668,7 @@ The warm process ran immediately after the cold build on the same machine. Its c
 - ranking/provenance signature: `9a49af599690a79f91acab02beb9ea79cc792b389a61e81d3c816c99c30e1e8f`;
 - score signature: `03e6d065b321769cfcaafde2d3bcd22d8c24022cb4885e483957c666b0fe12d5`.
 
-All six queries had five semantic, five BM25 and five hybrid results in both processes. `RR-P0-01` was found (`identifier_only`, `found=true`) with three hybrid results. `CAL-002` was absent (`identifier_only`, `found=false`) with zero hybrid results and the semantic results retained. The source tree and passage content are unchanged from Phase 11; the optimized chunk digest also matches Phase 11. A direct comparison with the historical prose table found the same top source path in 6/6 queries. Five section headings matched exactly; the sixth was the same source and section with an additional parenthetical qualifier present in the metadata but omitted from the historical prose table. No private source text, filenames, relative paths or absolute filesystem paths are included in the evidence.
+All six queries had five semantic, five BM25 and five hybrid results in both processes. `PRIVATE-ID-001` was found (`identifier_only`, `found=true`) with three hybrid results. `CAL-002` was absent (`identifier_only`, `found=false`) with zero hybrid results and the semantic results retained. The source tree and passage content are unchanged from Phase 11; the optimized chunk digest also matches Phase 11. A direct comparison with the historical prose table found the same top source path in 6/6 queries. Five section headings matched exactly; the sixth was the same source and section with an additional parenthetical qualifier present in the metadata but omitted from the historical prose table. No private source text, filenames, relative paths or absolute filesystem paths are included in the evidence.
 
 All six top-result provenance checks passed: each top passage's source document was retrievable, its relative path matched the result, its line range was within the document and the passage text was a substring of the complete source document. No absolute path violation was observed in `/api/info`, the search responses or the path fields of the returned document metadata.
 
@@ -676,7 +678,7 @@ The private acceptance used no private source paths in the committed evidence. T
 
 The public snapshot test, the cross-process persistence demonstration, the 11 persistence tests and the private acceptance compare retrieval behavior before and after persistence. The compared fields include document ID, passage ID, rank, score (within numeric tolerances where appropriate), title, relative path, heading path, source line range, token count, chunking strategy and identifier outcomes.
 
-The demonstration executes the same four queries against a built index and a separately spawned cache-only process. It compares semantic, BM25 and hybrid results and writes a baseline JSON containing source fingerprints, index ID, counts, result identifiers and passage hashes. The child process runs after the parent exits, so the comparison is a real process restart rather than an in-memory reload. The demonstration does not require ForgeLogicWorks.
+The demonstration executes the same four queries against a built index and a separately spawned cache-only process. It compares semantic, BM25 and hybrid results and writes a baseline JSON containing source fingerprints, index ID, counts, result identifiers and passage hashes. The child process runs after the parent exits, so the comparison is a real process restart rather than an in-memory reload. The demonstration does not require private development collection.
 
 The public snapshot test verifies that optimization did not change passage boundaries or metadata. The private aggregate hashes verify that the optimized public-facing chunker still produces the same content for the large collection. Retrieval parity is therefore checked at both the passage layer and the ranking layer.
 
@@ -808,7 +810,7 @@ Inspect does not require a model. `index rebuild` requires directory mode and lo
 
 ### 12.4 Complete persistence demonstration
 
-[`backend/examples/persistence_demo.rs`](../backend/examples/persistence_demo.rs) is a standalone cross-process demonstration. It copies the 10 public fictional documents into a temporary workspace, builds and persists an index, spawns a child process that loads the cache in `cache-only` mode and compares semantic, BM25 and hybrid results, modifies one copied source document, detects the stale cache, demonstrates cache-only refusal, and rebuilds. It cleans the temporary workspace at startup if one from a previous run with the same process ID exists and leaves the completed workspace for inspection. It has no ForgeLogicWorks dependency.
+[`backend/examples/persistence_demo.rs`](../backend/examples/persistence_demo.rs) is a standalone cross-process demonstration. It copies the 10 public fictional documents into a temporary workspace, builds and persists an index, spawns a child process that loads the cache in `cache-only` mode and compares semantic, BM25 and hybrid results, modifies one copied source document, detects the stale cache, demonstrates cache-only refusal, and rebuilds. It cleans the temporary workspace at startup if one from a previous run with the same process ID exists and leaves the completed workspace for inspection. It has no private development collection dependency.
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
@@ -859,7 +861,7 @@ To isolate chunking on a read-only source, pass the root directly. This example 
 ```sh
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline \
   --example profile_chunking -- \
-  --root "$PRIVATE_DOCS_ROOT" --dataset forgelogicworks-docs --chunk-only
+  --root "$PRIVATE_DOCS_ROOT" --dataset private-docs --chunk-only
 ```
 
 The output records the source fingerprint, source timings and the two chunking profiles without the source path. To verify aggregate output digests instead:
@@ -898,23 +900,23 @@ The fixture and integration browser procedures remain in [RUN-AND-TEST](RUN-AND-
 
 ### 12.8 Private acceptance procedure
 
-The ForgeLogicWorks collection is optional and read-only. It is not required for any public reproduction step. To repeat the Phase 12 private acceptance, an operator with access would use the same directory variables with an external cache and a local port:
+The private development collection is optional and read-only. It is not required for any public reproduction step. To repeat the Phase 12 private acceptance, an operator with access would use the same directory variables with an external cache and a local port:
 
 ```sh
 export HF_HOME="$PWD/reference-python/.cache/huggingface"
 export HF_HUB_OFFLINE=1
 export DOCUMENT_SOURCE=directory
 export DOCUMENT_ROOT=/path/to/private/docs
-export DATASET_NAME=forgelogicworks-docs
+export DATASET_NAME=private-docs
 export DOCUMENT_CHUNK_STRATEGY=heading
 export DOCUMENT_CHUNK_TOKENS=128
 export DOCUMENT_CHUNK_OVERLAP=0
-export DIRECTORY_INDEX_DIR=/tmp/private-directory-cache
+export DIRECTORY_INDEX_DIR=<embedding-cache>
 export DIRECTORY_INDEX_MODE=auto
 cargo run --release --manifest-path backend/Cargo.toml --locked --offline --bin semanticbench
 ```
 
-Use `/api/health`, `/api/info`, `index inspect`, the six acceptance queries, `RR-P0-01` and `CAL-002`. The collection's complete cache and document text are not published. Historical Phase 10/11 records and prompts retain some source paths, query text and collection metadata; they are not approved for redistribution without owner review (see Phase 16 privacy review). The benchmark artifact records only counts, identity hashes, aggregate signatures, timings, memory, footprint and pass/fail checks. A second process with `cache-only` repeats the startup and query comparison after the first process has exited.
+Use `/api/health`, `/api/info`, `index inspect`, the six acceptance queries, `PRIVATE-ID-001` and `CAL-002`. The collection's complete cache and document text are not published. Historical Phase 10/11 records and prompts use anonymous labels rather than private source paths, query text, section headings or collection identity metadata; the private collection remains non-public and is not approved for redistribution without owner review (see the Phase 16 privacy review). The benchmark artifact records only counts, identity hashes, aggregate signatures, timings, memory, footprint and pass/fail checks. A second process with `cache-only` repeats the startup and query comparison after the first process has exited.
 
 ## 13. Automated test coverage
 
@@ -999,9 +1001,9 @@ Phase 13 should begin only after owner review. Phase 12 stops here.
 - **Chunking summary:** private heading 128/0 wall time fell from 246,290.03 ms to 16,148.89 ms (about 15.25×), while fixed 128/0 remained about 11.6 s to 11.1 s. Heading tokenized bytes fell from 666,894,938 to 33,611,647 and tokenizer calls from 98,849 to 52,771. Public heading profiling fell from 96.06 ms to 65.80 ms; fixed remained within run variance. Public/private passage counts and all five public snapshot configurations matched their Phase 11/Phase 12 reference outputs.
 - **Persistence summary:** public cold/warm process medians were 3,818.99 ms / 152.79 ms (about 25×); private cold/warm process times were 896,630 ms / 2,280 ms. The private historical in-memory build was 1,132,825.14 ms, so the new cold observation was about 20.8% lower while the warm restart was about 497× faster than that historical build (the historical run was under concurrent load). Public index validation/load was 4.21 ms; the private warm cache load was 776.10 ms, with source fingerprinting at 23.32 ms and lifecycle initialization at 850.25 ms in the probe.
 - **Disk and memory summary:** public index 295,364 bytes; private index 70,701,410 bytes. Public cold/warm peaks were about 195 MiB; private cold/warm peaks were 550,452 KiB / 389,352 KiB. The private cold resident at readiness was 486,144 KiB and warm was 302,412 KiB. Representative queries increased resident memory without raising the observed peak. The cache was not compressed and no cache eviction policy was added.
-- **Retrieval parity:** public five-configuration snapshot exact; public fresh/loaded semantic, BM25, hybrid and provenance parity tests passed; cross-process demo matched; private cold/warm rankings, scores within normalized representation, provenance and identifier outcomes matched for all six queries. `RR-P0-01` was found and `CAL-002` was absent. Top source paths matched the Phase 11 record 6/6; one section-heading string differed only by a parenthetical qualifier omitted from the historical prose table.
+- **Retrieval parity:** public five-configuration snapshot exact; public fresh/loaded semantic, BM25, hybrid and provenance parity tests passed; cross-process demo matched; private cold/warm rankings, scores within normalized representation, provenance and identifier outcomes matched for all six queries. `PRIVATE-ID-001` was found and `CAL-002` was absent. Top source paths matched the Phase 11 record 6/6; one section-heading string differed only by a parenthetical qualifier omitted from the historical prose table.
 - **Regression checks:** Phase 9 non-timing output matched exactly. Phase 11 non-timing output matched except the expected +47-byte `semantic_index_json_bytes` difference per configuration caused by the longer SHA fingerprint string. Historical artifacts were not overwritten.
-- **Real-world acceptance:** 1,126 documents, 19,369 heading passages, 6,120,020 source bytes, 67.43 MiB cached index; cold 896,630 ms, warm 2,280 ms. The source tree was unchanged at `bac9970`; all six query results and provenance checks passed, and no private source content or sensitive path was published.
+- **Real-world acceptance:** 1,126 documents, 19,369 heading passages, 6,120,020 source bytes, 67.43 MiB cached index; cold 896,630 ms, warm 2,280 ms. The source content matched the Phase 11 acceptance; all six query results and provenance checks passed, and no private source content or sensitive path was published.
 - **Normal application:** restored to the synthetic demonstration on backend port 8080 and frontend port 3000 with 48 documents, 48 passages and fixed 128/16. The production frontend build was verified through fixture and integration tests and a final browser check.
 - **Observed improvements:** warm startup avoids embedding work; a matching source/config is validated rather than guessed; stale and corrupt indexes fail visibly without being silently reused; failed replacements preserve the current generation; chunking now avoids most repeated tokenizer work; the API and UI show why an index was loaded or built.
 - **Observed risks and limitations:** no incremental or watched updates; complete-generation rebuild on any source or model change; no partial component reuse; no reader lease; no cross-dataset eviction or quota; Windows pointer replacement is weaker than Unix; the cache contains source text and needs filesystem protection; the public full pipeline is embedding-dominated so its speedup is not a general throughput claim; the private acceptance is unlabeled and single-session.

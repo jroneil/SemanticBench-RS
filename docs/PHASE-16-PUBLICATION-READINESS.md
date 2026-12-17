@@ -1,5 +1,7 @@
 # Phase 16 publication readiness
 
+> **Phase 16A update (2026-12-17).** The current tree has been sanitized; historical Git commits still retain private references. See [Phase 16A release readiness](PHASE-16A-RELEASE-READINESS.md). This file remains the Phase 16 historical decision.
+
 **Decision date:** 2026-12-16  
 **Prepared revision:** Phase 16 working tree on `c01a450fab482a559eff96827b6fa141a2880849`; commit prepared separately.  
 **Decision:** Local educational use is ready. A formal public source release is **BLOCKED** by a confirmed privacy finding and pending product-owner/legal decisions. The repository is already public on GitHub; Phase 16 did not publish, push, tag, release, change visibility or upload anything.

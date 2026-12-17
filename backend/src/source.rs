@@ -867,7 +867,7 @@ mod tests {
         let vars = |key: &str| match key {
             "DOCUMENT_SOURCE" => Some("directory".to_owned()),
             "DOCUMENT_ROOT" => Some("project-docs".to_owned()),
-            "DATASET_NAME" => Some("forgelogicworks-docs".to_owned()),
+            "DATASET_NAME" => Some("private-docs".to_owned()),
             "DOCUMENT_EXCLUDE" => Some("drafts, generated,*.draft.md".to_owned()),
             _ => None,
         };
@@ -884,7 +884,7 @@ mod tests {
             panic!("expected directory source");
         };
         assert_eq!(document_root, PathBuf::from("/tmp/work/project-docs"));
-        assert_eq!(dataset_name, Some("forgelogicworks-docs".to_owned()));
+        assert_eq!(dataset_name, Some("private-docs".to_owned()));
         assert_eq!(
             exclude,
             vec![

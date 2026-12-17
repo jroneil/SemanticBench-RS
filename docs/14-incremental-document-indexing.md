@@ -501,7 +501,7 @@ query results are unchanged. Historical benchmark artifacts were not overwritten
 
 ## 21. Real-world acceptance
 
-The optional private ForgeLogicWorks acceptance was **not** run in Phase 14. The
+The optional private development collection acceptance was **not** run in Phase 14. The
 public dataset and generated benchmark were used instead. The earlier private
 acceptance remains a Phase 12/13 historical record; no new private source text,
 query text, titles, filenames, relative paths, absolute paths or unapproved

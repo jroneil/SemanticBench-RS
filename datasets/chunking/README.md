@@ -5,8 +5,7 @@ This directory contains a small, entirely fictional documentation collection and
 document chunking under the same embedding model, retrieval algorithms and
 relevance judgments.
 
-Larkspur Works is not a real company. No proprietary ForgeLogicWorks,
-ProcessLedger, PetBowlLogic or other real-world documentation is included.
+Larkspur Works is not a real company. No proprietary private development collection or other real-world documentation is included.
 
 ## Layout
 

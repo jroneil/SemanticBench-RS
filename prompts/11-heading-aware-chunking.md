@@ -1,5 +1,10 @@
 # Phase 11 — Heading-Aware Document Chunking and Retrieval Evaluation
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths,
+> query text, section headings and business-specific descriptions are not published; the
+> private collection is not distributed. All measured counts and conclusions are preserved.
+
 ## 1. Objective
 
 Improve SemanticBench's ability to retrieve meaningful passages from real-world documentation by introducing structure-aware document chunking and evaluating different chunk sizes and overlap strategies.
@@ -19,7 +24,7 @@ Starting reference revision:
 Phase 10 reported baseline:
 
 - Synthetic dataset: 48 documents and 48 passages.
-- ForgeLogicWorks directory: 1,126 documents and 16,612 passages.
+- private development collection directory: 1,126 documents and 16,612 passages.
 - Directory chunking: 128 tokens, zero overlap.
 - Synthetic chunking: 128 tokens, 16-token overlap.
 - Directory index build: approximately 11.4 minutes.
@@ -153,7 +158,7 @@ Cover:
 
 Define relevance judgments before evaluating the experimental strategies.
 
-Do not copy proprietary ForgeLogicWorks documentation into the public repository.
+Do not copy proprietary private development collection documentation into the public repository.
 
 ## 8. Conduct Controlled Chunking Experiments
 
@@ -217,20 +222,20 @@ Preserve the existing document browser, Markdown rendering safeguards and retrie
 
 Do not introduce a browser-based chunking configuration editor.
 
-## 11. Real-World ForgeLogicWorks Acceptance
+## 11. Real-World private development collection Acceptance
 
-If the existing ForgeLogicWorks documentation directory remains accessible, perform a read-only comparison using the Phase 10 acceptance queries:
+If the existing private development collection documentation directory remains accessible, perform a read-only comparison using the Phase 10 acceptance queries:
 
-- How do I reverse a receipt?
-- What happens when an inspection fails?
-- How are user permissions assigned?
-- How do I approve a stock count?
-- How do I restore the database?
-- What work remains before production deployment?
+- PRIVATE-Q001
+- PRIVATE-Q002
+- PRIVATE-Q003
+- PRIVATE-Q004
+- PRIVATE-Q005
+- PRIVATE-Q006
 
 Also repeat:
 
-- RR-P0-01 exact identifier search.
+- PRIVATE-ID-001 exact identifier search.
 - CAL-002 collection-isolation negative test.
 
 Compare the Phase 10 baseline with the best-performing Phase 11 candidate.
@@ -239,9 +244,9 @@ Inspect whether the retrieved passages contain more useful procedural context.
 
 Record improvements, regressions and unchanged results.
 
-Avoid rebuilding the entire ForgeLogicWorks collection for every experimental configuration. Use the small labeled dataset for configuration selection and limit full-directory acceptance to the selected candidate and any necessary baseline verification.
+Avoid rebuilding the entire private development collection for every experimental configuration. Use the small labeled dataset for configuration selection and limit full-directory acceptance to the selected candidate and any necessary baseline verification.
 
-Treat this as qualitative real-world acceptance. Formal ForgeLogicWorks benchmarking remains Phase 13.
+Treat this as qualitative real-world acceptance. Formal private development collection benchmarking remains Phase 13.
 
 ## 12. Automated Testing
 
@@ -315,7 +320,7 @@ Do not introduce:
 - Generative AI.
 - Chatbot functionality.
 - Vector database infrastructure.
-- Direct ForgeLogicWorks integration.
+- Direct private development collection integration.
 
 Persistent indexing and startup optimization belong to Phase 12.
 

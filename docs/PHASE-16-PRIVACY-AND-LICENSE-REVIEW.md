@@ -1,5 +1,7 @@
 # Phase 16 privacy and license review
 
+> **Phase 16A update (2026-12-17).** The current-tree private identities, paths, queries, identifiers and identifying metadata were replaced with anonymous placeholders and the public synthetic data was preserved. This report remains the Phase 16 historical P1/P2/P3 finding. Historical Git commits still contain the former private references; no history rewrite occurred. See [Phase 16A privacy remediation](PHASE-16A-PRIVACY-REMEDIATION.md) and [history assessment](PHASE-16A-HISTORY-ASSESSMENT.md).
+
 **Review date:** 2026-12-16  
 **Reviewed revision:** `c01a450fab482a559eff96827b6fa141a2880849` (`main`), plus the Phase 16 working-tree corrections.  
 **Status:** Privacy readiness is **BLOCKED** pending product-owner decisions. This document is not legal advice or a legal certification. Sensitive details are described, not reproduced.

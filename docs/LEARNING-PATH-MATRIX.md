@@ -34,7 +34,8 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 | Phase 15 — independent audit | [15](../prompts/15-independent-architecture-research-and-educational-audit.md), [15-continuation-01](../prompts/15-continuation-01.md), [15-continuation-02](../prompts/15-continuation-02.md) | Independent Codex review; after Phase 14C | [Audit index](audit/README.md) | **Audit concluded**; original findings preserved |
 | Phase 15A — approved audit remediation | [15a](../prompts/15a-audit-remediation.md) | Product-owner-approved remediation by DeepSeek | [Phase 15A closeout](audit/PHASE-15A-REMEDIATION-CLOSEOUT.md) | **Complete; independently verified by Phase 15B** |
 | Phase 15B — independent verification | [15b](../prompts/15b-independent-remediation-verification.md) | Independent Codex verification | [Phase 15B finding closure](audit/PHASE-15B-FINDING-CLOSURE.md) | **Complete; all six findings closed with documented limitations** |
-| Phase 16 — publication preparation | [16](../prompts/16-final-publication-preparation.md) | Product-owner-authorized preparation by DeepSeek | [Phase 16 publication readiness](PHASE-16-PUBLICATION-READINESS.md) | **Complete; publication remains subject to owner approval and privacy decisions** |
+| Phase 16 — publication preparation | [16](../prompts/16-final-publication-preparation.md) | Product-owner-authorized preparation by DeepSeek | [Phase 16 publication readiness](PHASE-16-PUBLICATION-READINESS.md) | **Complete; historical privacy and owner decisions remain** |
+| Phase 16A — privacy remediation and release closeout | [16a](../prompts/16a-privacy-remediation-and-release-closeout.md) | Owner-authorized current-tree sanitization by DeepSeek | [Phase 16A release readiness](PHASE-16A-RELEASE-READINESS.md) | **Current tree sanitized; history assessment complete; publication blocked on history decision** |
 
 ## Reading-order versus execution-order quick reference
 
@@ -49,5 +50,5 @@ Use it with the [root README](../README.md), [tutorial index](../tutorial/README
 - No `chapter-07`, `chapter-09`–`chapter-14` Git tags exist. Chapter 01–06 and 08 have tags.
 - No committed numbered Paper 01. Paper 05 (Phase 14A) is committed.
 - The tutorial chapters 09–14 are guided implementation studies, not from-scratch build chapters.
-- The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are complete; all six findings are closed with documented limitations. Phase 16 publication preparation is complete; publication remains subject to product-owner approval and the privacy review decision.
+- The independent Phase 15 audit, Phase 15A remediation and Phase 15B independent verification are complete; all six findings are closed with documented limitations. Phase 16 publication preparation and Phase 16A current-tree privacy remediation are complete; publication remains subject to the owner history decision and license/owner review.
 - Minimal `simple_hybrid`, `simple_directory` and `simple_contextual_enrichment` examples are available; they are teaching aids, not the full benchmarks or application paths.

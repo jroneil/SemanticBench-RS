@@ -10,7 +10,7 @@
       "strategy": "fixed"
     }
   ],
-  "dataset": "forgelogicworks-docs",
+  "dataset": "private-docs",
   "documents": 1126,
   "source_bytes": 6120020
 }

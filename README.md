@@ -2,7 +2,7 @@
 
 **A local, reproducible tutorial and reference implementation for Hugging Face embeddings, Rust Candle inference, semantic search, BM25, hybrid retrieval and practical AI architecture.**
 
-> **Status:** Chapters 01–14 are complete, including the Phase 09–14 guided implementation studies. The independent Phase 15 architecture, research and educational audit (Codex) has concluded. Phase 15A approved remediation (DeepSeek) and Phase 15B independent verification are complete; all six original audit findings are closed with documented limitations. Phase 16 publication preparation is complete; publication itself remains subject to product-owner approval. The application is intended for local educational and experimental use; public network deployment is outside the current scope. It remains a reference implementation, not a certified production search platform.
+> **Status:** Chapters 01–14 are complete, including the Phase 09–14 guided implementation studies. The independent Phase 15 architecture, research and educational audit (Codex) has concluded. Phase 15A approved remediation (DeepSeek) and Phase 15B independent verification are complete; all six original audit findings are closed with documented limitations. Phase 16A privacy remediation and release closeout is complete for the current tree; historical Git commits still contain prior private references. Publication remains subject to product-owner decisions. The application is intended for local educational and experimental use; public network deployment is outside the current scope. It remains a reference implementation, not a certified production search platform.
 
 SemanticBench-RS is an educational and experimental local AI information-retrieval application. It combines a pretrained neural embedding model with conventional software engineering: deterministic chunking, source provenance, lexical BM25, reciprocal-rank fusion, validated persistent indexes and incremental indexing. It runs on CPU with one pinned model and no paid inference service. The project exists to teach the technology, prove the results and keep the system small enough to understand.
 
@@ -246,7 +246,7 @@ npm run lint
 npm run build
 ```
 
-Browser fixture/integration tests need the documented servers and Chrome setup. The complete commands, test port pairs, expected output and troubleshooting are in [RUN-AND-TEST.md](docs/RUN-AND-TEST.md). The latest Phase 16 verification exercised a clean-room installation, the complete Rust and Python suites, the frontend fixture/integration suites, representative workflows, loopback listeners and the normal application; see the [Phase 16 verification results](docs/PHASE-16-VERIFICATION-RESULTS.md). Test counts and availability can change with dependencies and environment; use the current run, not an old count, as the evidence.
+Browser fixture/integration tests need the documented servers and Chrome setup. The complete commands, test port pairs, expected output and troubleshooting are in [RUN-AND-TEST.md](docs/RUN-AND-TEST.md). The latest Phase 16A verification exercised the sanitized current tree, public examples and retrieval, research arithmetic, documentation validation, Mermaid diagrams and a fresh checkout; see the [Phase 16A verification results](docs/PHASE-16A-VERIFICATION-RESULTS.md). Test counts and availability can change with dependencies and environment; use the current run, not an old count, as the evidence.
 
 Benchmark protocols and the experiment register are in [BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md). Public datasets have individual READMEs under [datasets/](datasets/). Some examples write the committed artifact path; run them on an isolated checkout or restore the artifact afterward. The historical benchmark files are not changed by this documentation reconciliation.
 
@@ -266,9 +266,9 @@ This is **not** the runtime AI. The finished application's runtime model is the 
 - Persistent/incremental indexes have storage and compatibility costs. Legacy source-identity entries remain without an automatic eviction policy; source revalidation is not filesystem snapshot isolation.
 - Local inference reduces hosted data movement but does not automatically make source directories, indexes, logs or backups secure. The default frontend and backend are unauthenticated loopback services; explicit network exposure is outside the supported configuration.
 - Timings are hardware-, cache- and configuration-specific. Process startup, library stages and pure embedding time are different measurements.
-- No numbered Paper 01 is committed. Paper 05 (Phase 14A) is committed; the independent Phase 15 audit and Phase 15B verification are complete, and Phase 16 publication preparation is complete.
+- No numbered Paper 01 is committed. Paper 05 (Phase 14A) is committed; the independent Phase 15 audit and Phase 15B verification are complete, Phase 16 publication preparation is complete, and Phase 16A sanitized the current tree. Historical commits still retain private references.
 
-The [Phase 15 audit](docs/audit/README.md), [Phase 15A closeout](docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md) and [Phase 15B finding closure](docs/audit/PHASE-15B-FINDING-CLOSURE.md) record the findings, approved remediation and independent closure; the historical [Phase 14C report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the earlier reconciliation.
+The [Phase 15 audit](docs/audit/README.md), [Phase 15A closeout](docs/audit/PHASE-15A-REMEDIATION-CLOSEOUT.md), [Phase 15B finding closure](docs/audit/PHASE-15B-FINDING-CLOSURE.md) and [Phase 16A release readiness](docs/PHASE-16A-RELEASE-READINESS.md) record the findings, remediation, independent closure and current release preparation; the historical [Phase 14C report](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md) records the earlier reconciliation.
 
 ## License and attribution
 
@@ -276,23 +276,23 @@ The [Phase 15 audit](docs/audit/README.md), [Phase 15A closeout](docs/audit/PHAS
 - **Author/project:** Joe ONeil / Joseph O'Neil, SemanticBench-RS.
 - **Pinned model:** `sentence-transformers/all-MiniLM-L6-v2`, model card license Apache-2.0 at the pinned repository; verify the model card and revision before redistribution or commercial use.
 - **Third-party notices:** see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for direct-dependency licensing, model/tokenizer provenance and remaining owner/legal decisions. Rust and frontend dependencies are pinned by `backend/Cargo.lock` and `frontend/semanticbench-ui/package-lock.json`; they retain their own licenses.
-- **Public datasets:** original fictional educational data committed with the repository; individual dataset READMEs describe provenance and scope. Historical private-acceptance summaries retain some private collection metadata and are **not** approved for redistribution without owner review; see the [Phase 16 privacy review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md).
+- **Public datasets:** original fictional educational data committed with the repository; individual dataset READMEs describe provenance and scope. The current tree replaces private-acceptance identities, paths, queries and metadata with anonymous placeholders; public synthetic data remains. Historical Git commits still retain the prior private references until the owner authorizes a history decision; see the [Phase 16A history assessment](docs/PHASE-16A-HISTORY-ASSESSMENT.md).
 - **External references:** Hugging Face, Candle, Tokenizers and the cited papers are linked from the research papers. Python is a development reference, not a runtime dependency.
 
 This is not legal advice. Verify model, dataset and dependency terms for your intended use.
 
 ## Publication preparation and release status
 
-Phase 16 completed clean-room installation, educational acceptance, privacy, license, dependency and documentation verification. The [Phase 16 publication readiness](docs/PHASE-16-PUBLICATION-READINESS.md) records the category decisions; the [privacy/license review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) records a **High-severity publication privacy blocker** (historical private-collection details in current public content and existing public history) plus unresolved owner/legal questions; [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) lists the remaining owner actions. [RELEASE-NOTES.md](RELEASE-NOTES.md) is a draft with no assigned release version.
+Phase 16 completed clean-room installation, educational acceptance, privacy, license, dependency and documentation verification. Phase 16A sanitized the current tree and records the remediation in [Phase 16A privacy remediation](docs/PHASE-16A-PRIVACY-REMEDIATION.md), the [history assessment](docs/PHASE-16A-HISTORY-ASSESSMENT.md) and [release readiness](docs/PHASE-16A-RELEASE-READINESS.md). The [Phase 16 privacy review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) remains the historical P1/P2/P3 finding; [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) lists the remaining owner actions. [RELEASE-NOTES.md](RELEASE-NOTES.md) is a draft with no assigned release version.
 
-The repository is already public on GitHub. Phase 16 did **not** publish, push, tag, create a release, change visibility, upload data/models or rewrite history. The privacy review treats historical private-collection metadata in public content as a blocker pending product-owner authorization or an explicit history-remediation decision. The application remains local and unauthenticated; public network deployment is outside scope.
+The repository is already public on GitHub. Phase 16A sanitized current-tree private references but did **not** rewrite history, push, tag, create a release, change visibility, upload data/models or publish. Private references remain in historical commits; formal public-source release is blocked until the owner decides the history question. Public synthetic datasets and measurements are preserved. The application remains local and unauthenticated; public network deployment is outside scope.
 
 ## Future research
 
 Potential future work, not required functionality of the completed application:
 
 - A committed Paper 01 (the unnumbered paraphrase study needs an editorial decision). Paper 05 (Phase 14A) is already committed.
-- Public source publication and external release by the product owner. Phase 16 preparation is complete; publication itself remains an owner decision.
+- Public source release decision by the product owner, including the remaining historical private-reference question. The current tree has been sanitized; history has not been rewritten.
 - Broad public collections and independent relevance judgments.
 - Additional models with explicit compatibility and re-embedding policies.
 - Finer-grained passage reuse and a justified adaptive rebuild policy.
@@ -300,4 +300,4 @@ Potential future work, not required functionality of the completed application:
 - Process-level incremental timing, query-latency benchmarks and more hardware coverage.
 - Security/data-protection guidance for local caches and operator logs.
 
-The completed application scope remains the implemented, documented and tested system. The [Phase 15 independent audit](docs/audit/README.md), [Phase 15B finding closure](docs/audit/PHASE-15B-FINDING-CLOSURE.md) and [Phase 16 publication readiness](docs/PHASE-16-PUBLICATION-READINESS.md) record the findings, independent closure and final publication preparation. The historical [Phase 14C handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available as the earlier record.
+The completed application scope remains the implemented, documented and tested system. The [Phase 15 independent audit](docs/audit/README.md), [Phase 15B finding closure](docs/audit/PHASE-15B-FINDING-CLOSURE.md), [Phase 16A release readiness](docs/PHASE-16A-RELEASE-READINESS.md) and [history assessment](docs/PHASE-16A-HISTORY-ASSESSMENT.md) record the findings, independent closure, current-tree sanitation and remaining historical decision. The historical [Phase 14C handoff](docs/TUTORIAL-AND-DOCUMENTATION-RECONCILIATION.md#10-phase-15-audit-handoff) remains available as the earlier record.

@@ -33,3 +33,7 @@ SB-AUD-003 remains **High** in the original audit; the product owner separately 
 ## Phase 16 publication preparation (separate from the audit)
 
 The audit and all six finding dispositions are closed with the documented limitations. Phase 16 is the owner-authorized publication preparation phase; it is not an audit re-run. The [Phase 16 publication readiness](../PHASE-16-PUBLICATION-READINESS.md), [verification results](../PHASE-16-VERIFICATION-RESULTS.md), [clean-install verification](../PHASE-16-CLEAN-INSTALL-VERIFICATION.md), [educational acceptance](../PHASE-16-EDUCATIONAL-ACCEPTANCE.md) and [privacy/license review](../PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) are separate records. It records a High publication privacy blocker pending owner/legal decisions. Publication itself remains subject to product-owner approval.
+
+## Phase 16A privacy remediation (separate from the audit)
+
+Phase 16A sanitized current-tree private references after the owner authorized removal and sanitization. It records a [privacy remediation](../PHASE-16A-PRIVACY-REMEDIATION.md), [history assessment](../PHASE-16A-HISTORY-ASSESSMENT.md), [verification results](../PHASE-16A-VERIFICATION-RESULTS.md) and [release readiness](../PHASE-16A-RELEASE-READINESS.md). Historical Git commits still retain prior private references; the original audit findings and all six finding closures remain historical records.

@@ -662,8 +662,8 @@
       ],
       "dataset": {
         "documents": 1126,
-        "fingerprint": "fnv1a64:d736354b34b292e5",
-        "id": "forgelogicworks-docs",
+        "fingerprint": "PRIVATE-LEGACY-FINGERPRINT",
+        "id": "private-docs",
         "source_bytes": 6120020,
         "source_timings": {
           "content_hash_ms": 5.769736999999992,
@@ -1084,8 +1084,8 @@
         ],
         "dataset": {
           "documents": 1126,
-          "fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
-          "id": "forgelogicworks-docs",
+          "fingerprint": "PRIVATE-FINGERPRINT",
+          "id": "private-docs",
           "source_bytes": 6120020,
           "source_timings": {
             "content_hash_ms": 5.758669999999996,
@@ -1351,7 +1351,7 @@
           "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
           "semantic_returned": 5
         },
-        "RR-P0-01": {
+        "PRIVATE-ID-001": {
           "found": true,
           "hybrid_returned": 3,
           "mode": "identifier_only",
@@ -1367,37 +1367,37 @@
         "queries_checked": 6,
         "per_query": [
           {
-            "label": "Q1",
+            "label": "PRIVATE-Q001",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": true,
             "hybrid_top_five_count": 5
           },
           {
-            "label": "Q2",
+            "label": "PRIVATE-Q002",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": true,
             "hybrid_top_five_count": 5
           },
           {
-            "label": "Q3",
+            "label": "PRIVATE-Q003",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": true,
             "hybrid_top_five_count": 5
           },
           {
-            "label": "Q4",
+            "label": "PRIVATE-Q004",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": false,
             "hybrid_top_five_count": 5
           },
           {
-            "label": "Q5",
+            "label": "PRIVATE-Q005",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": true,
             "hybrid_top_five_count": 5
           },
           {
-            "label": "Q6",
+            "label": "PRIVATE-Q006",
             "top_relative_path_matches_phase11": true,
             "top_section_heading_matches_phase11": true,
             "hybrid_top_five_count": 5
@@ -1409,13 +1409,13 @@
     }
   },
   "private_real_world_acceptance": {
-    "collection": "forgelogicworks-docs",
-    "source_tree_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
-    "source_tree_last_commit": "2026-12-11T15:53:42-05:00",
+    "collection": "private-docs",
+    "source_tree_revision": "PRIVATE-REVISION",
+    "source_tree_last_commit": "PRIVATE-COMMIT-TIMESTAMP",
     "source_tree_clean": true,
-    "phase_11_counts": "1126 documents / 19369 heading-128/0 passages; tree revision bac9970",
-    "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
-    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "phase_11_counts": "1126 documents / 19369 heading-128/0 passages; tree revision PRIVATE-REVISION",
+    "source_fingerprint": "PRIVATE-FINGERPRINT",
+    "index_id": "PRIVATE-INDEX-ID",
     "document_count": 1126,
     "passage_count": 19369,
     "chunking": "heading / 128 tokens / 0 overlap",
@@ -1429,7 +1429,7 @@
         "build_timestamp_unix_ms": 1797350431937,
         "compatibility": "missing",
         "disk_footprint_bytes": 70701410,
-        "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+        "index_id": "PRIVATE-INDEX-ID",
         "initialization_mode": "built",
         "initialization_ms": 896327.9914600002,
         "validation": "valid"
@@ -1445,7 +1445,7 @@
         "build_timestamp_unix_ms": 1797350431937,
         "compatibility": "compatible",
         "disk_footprint_bytes": 70701410,
-        "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+        "index_id": "PRIVATE-INDEX-ID",
         "initialization_mode": "loaded",
         "initialization_ms": 937.803119,
         "validation": "valid"
@@ -1519,7 +1519,7 @@
       "aggregate_equal": true,
       "per_query": [
         {
-          "label": "Q1",
+          "label": "PRIVATE-Q001",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1540,7 +1540,7 @@
           }
         },
         {
-          "label": "Q2",
+          "label": "PRIVATE-Q002",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1561,7 +1561,7 @@
           }
         },
         {
-          "label": "Q3",
+          "label": "PRIVATE-Q003",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1582,7 +1582,7 @@
           }
         },
         {
-          "label": "Q4",
+          "label": "PRIVATE-Q004",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1603,7 +1603,7 @@
           }
         },
         {
-          "label": "Q5",
+          "label": "PRIVATE-Q005",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1624,7 +1624,7 @@
           }
         },
         {
-          "label": "Q6",
+          "label": "PRIVATE-Q006",
           "semantic_count": 5,
           "bm25_count": 5,
           "hybrid_count": 5,
@@ -1657,7 +1657,7 @@
           "score_signature_sha256": "7ec810c8322d9dce4672e598d728b335fdff8176d01449afcfd3a434357369be",
           "semantic_returned": 5
         },
-        "RR-P0-01": {
+        "PRIVATE-ID-001": {
           "found": true,
           "hybrid_returned": 3,
           "mode": "identifier_only",
@@ -1802,7 +1802,7 @@
   "notes": [
     "The public harness records the clean implementation commit bdc0bf20056ba3ef2c65a84a49ca1fcad6ecbf85 with git_worktree_dirty=false.",
     "The public profile, public search-memory, public storage, Phase 9/11 regression and private acceptance measurements were collected during final verification on the same working-tree code before the implementation commit; no source-code changes occurred between those measurements and the commit. The clean public harness above is the post-commit reproducibility run.",
-    "The private acceptance used a read-only source tree at bac997027986a01f29fbb6df451dfb25d3fb3c8a with no uncommitted changes and an external temporary cache that was not committed.",
+    "The private acceptance used a read-only source tree at PRIVATE-REVISION with no uncommitted changes and an external temporary cache that was not committed.",
     "The source tree revision and dataset name are included; private document text, filenames, relative paths, absolute source paths and query text are not included.",
     "No Phase 9, Phase 10 or Phase 11 historical artifact was overwritten."
   ]

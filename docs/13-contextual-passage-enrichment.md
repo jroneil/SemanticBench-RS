@@ -1246,20 +1246,22 @@ the public candidate.
 
 ## 14. Real-world acceptance
 
-The optional read-only ForgeLogicWorks documentation collection was available.
-The source tree was at Git revision
-`bac997027986a01f29fbb6df451dfb25d3fb3c8a` with a clean worktree. The
-Phase 12 SHA-256 source fingerprint was
-`sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c`.
-The collection contained 1,126 documents, 6,120,020 source bytes and 19,369
-heading-128/0 passages. The fingerprint was checked against the persisted
-manifest before the query comparison.
+The optional read-only private development collection documentation collection was available
+with a clean worktree. The collection contained 1,126 documents, 6,120,020 source bytes and
+19,369 heading-128/0 passages. Source identity was checked against the persisted manifest
+before the query comparison.
+
+> **Sanitization note.** Historical private-collection references in this section use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SECTION-###`, `PRIVATE-SOURCE-###`). Private source paths,
+> query text, section headings, document descriptions and source-tree identity metadata were
+> removed or generalized; the private collection is not distributed. All measured counts, ranks,
+> timings and conclusions are preserved.
 
 Only the baseline A and the selected combined candidate F were evaluated. The
 six historical acceptance categories were used without publishing their query
-text: reverse receipt, inspection, authentication, stock count, backup and
-restore, and production readiness. The two requested identifier checks were
-`RR-P0-01` and `CAL-002`. The candidate was selected from the public-result
+text. They are labeled PRIVATE-Q001 through PRIVATE-Q006 in this guide. The two requested
+identifier checks were
+`PRIVATE-ID-001` and `CAL-002`. The candidate was selected from the public-result
 matrix, not from repeated tuning on these six queries.
 
 The sanitized evidence is committed as
@@ -1273,8 +1275,6 @@ relative paths and the private filesystem root.
 
 | Observation | Baseline A | Candidate F |
 |---|---|---|
-| Index ID | `735d2302a2751d8899bcabbd7e5f5cde62a79dcf06d3e319493c782c9f721a3a` | `c1f5349ddaa59d5b97d65a14a99fb63c68b895134ef6c94c07a3b85632426c38` |
-| Source fingerprint | `sha256:e007a4c2...` | `sha256:e007a4c2...` |
 | Documents | 1,126 | 1,126 |
 | Passages | 19,369 | 19,369 |
 | Persisted footprint | 70,701,757 bytes (67.43 MiB) | 99,117,584 bytes (94.52 MiB) |
@@ -1288,20 +1288,18 @@ benchmark. The public benchmark is the reproducible timing comparison.
 
 ### 14.2 Retrieval observations by category
 
-The private identity observations are:
+The anonymized private-acceptance observations are:
 
 | Observation | Baseline A | Candidate F |
 |---|---|---|
-| Index ID | `735d2302a2751d8899bcabbd7e5f5cde62a79dcf06d3e319493c782c9f721a3a` | `c1f5349ddaa59d5b97d65a14a99fb63c68b895134ef6c94c07a3b85632426c38` |
-| Source fingerprint | `sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c` | same |
 | Documents / passages | 1,126 / 19,369 | 1,126 / 19,369 |
 | Persisted footprint | 70,701,757 bytes (67.43 MiB) | 99,117,584 bytes (94.52 MiB) |
 | Initial build time | 884,951 ms | 1,058,918 ms |
 | Warm cache-only startup | 1,216.84 ms | 1,551.93 ms |
 | Cold/warm result, identifier and identity parity | true | true |
 
-The private cold and warm runs had identical query results, identifier outcomes,
-index IDs and source fingerprints. The F context was applied to 19,350 of
+The private cold and warm runs had identical query results, identifier outcomes
+and index identity. The F context was applied to 19,350 of
 19,369 passages in each channel; 19 passages had omitted context. Tail balancing
 marked 1,168 passages (584 adjusted span pairs). The private query medians for
 A were 86.09 ms semantic, 1.27 ms BM25 and 90.50 ms hybrid; F was 83.68 ms
@@ -1315,30 +1313,30 @@ The six-category hybrid comparison is:
 
 | Category | A hybrid top tokens | F hybrid top tokens | Hybrid top changed | Phase 10 direct source rank (A→F) | Phase 11 top source rank (A→F) | Outcome |
 |---|---:|---:|---|---|---|---|
-| Reverse receipt | 13 | 119 | yes | 2→1 | 1→2 | Improved: the 13-token tail is no longer hybrid top; the direct full procedure becomes rank 1 |
-| Inspection | 123 | 75 | yes | null→5 | 1→1 | Improved: the direct technical failure-handling source enters the hybrid top five at rank 5; the prior top source remains |
-| Authentication | 61 | 61 | no | null→null | 1→1 | Hybrid top unchanged; the semantic top changed and the previous semantic source left the top five |
-| Stock count | 64 | 64 | no | 2→null | 1→1 | Unchanged top-rank regression: the audit finding remains hybrid rank 1; the direct source leaves the top five |
-| Backup and restore | 51 | 51 | no | 1→1 | 1→1 | Hybrid top unchanged; the direct source ranks moved on semantic (3→4) and BM25 (1→3) |
-| Production readiness | 95 | 95 | no | 3→null | 1→1 | Hybrid top unchanged; the semantic top changed and the Phase 11 source moved to rank 2 |
+| PRIVATE-Q001 | 13 | 119 | yes | 2→1 | 1→2 | Improved: the 13-token tail is no longer hybrid top; the direct full procedure becomes rank 1 |
+| PRIVATE-Q002 | 123 | 75 | yes | null→5 | 1→1 | Improved: the direct technical failure-handling source enters the hybrid top five at rank 5; the prior top source remains |
+| PRIVATE-Q003 | 61 | 61 | no | null→null | 1→1 | Hybrid top unchanged; the semantic top changed and the previous semantic source left the top five |
+| PRIVATE-Q004 | 64 | 64 | no | 2→null | 1→1 | Unchanged top-rank regression: a secondary source remains hybrid rank 1; the direct source leaves the top five |
+| PRIVATE-Q005 | 51 | 51 | no | 1→1 | 1→1 | Hybrid top unchanged; the direct source ranks moved on semantic (3→4) and BM25 (1→3) |
+| PRIVATE-Q006 | 95 | 95 | no | 3→null | 1→1 | Hybrid top unchanged; the semantic top changed and the Phase 11 source moved to rank 2 |
 
-The reverse-receipt and inspection target regressions improved; the
-stock-count audit finding remained rank 1 and the direct source left the top
-five. Authentication, backup/restore and production readiness kept their prior
+The PRIVATE-Q001 and PRIVATE-Q002 target regressions improved; the
+PRIVATE-Q004 secondary source remained rank 1 and the direct source left the top
+five. PRIVATE-Q003, PRIVATE-Q005 and PRIVATE-Q006 kept their prior
 hybrid tops in this candidate run, with semantic and/or BM25 changes. These six
 categories are unlabeled and single-session, so the table describes observed
 acceptance behavior, not recall or MRR.
 
-The Phase 13 guide table originally printed the stock-count direct-source rank
+The Phase 13 guide table originally printed the PRIVATE-Q004 direct-source rank
 as `2→2`. The sanitized raw evidence records A rank 2 and F rank `null`, with
 `baseline_rank2_in_candidate_top5: false`; the F direct source is outside the
-top five while the audit finding remains rank 1. The entry was corrected in
+top five while a secondary source remains rank 1. The entry was corrected in
 Phase 13A from the raw evidence; the benchmark and raw artifacts were not
 changed.
 
 ### 14.3 Identifier checks
 
-`RR-P0-01` was found with `identifier_only` mode and the candidate returned
+`PRIVATE-ID-001` was found with `identifier_only` mode and the candidate returned
 the expected source-bearing hybrid results. `CAL-002` was absent, produced
 zero hybrid results and retained the semantic nearest results. The exact
 identifier outcomes were unchanged between cold and warm startup. The
@@ -1350,9 +1348,9 @@ not the private source identities.
 It verifies that the candidate can be built over a large real documentation
 tree, preserves source provenance and query-result parity, and does not turn a
 heading-only identifier into a false exact match. It also shows whether the
-three previously observed regressions (the short reverse-receipt tail, the
-stock-count audit result outranking the direct procedure and the missing
-inspection documentation in the hybrid top five) improved, stayed the same or
+three previously observed regressions (the short PRIVATE-Q001 tail, the
+PRIVATE-Q004 secondary result outranking the direct procedure and the missing
+PRIVATE-Q002 source in the hybrid top five) improved, stayed the same or
 worsened. It is a six-query, single-session, unlabeled acceptance, not a
 general relevance study. No private source content or paths are reproduced.
 
@@ -1605,13 +1603,12 @@ Verification at the tested revision `9b014aa`:
   completeness, duplicate counts, costs, timings and query-level results. The
   artifact was generated with a clean worktree and records
   `tested_git_revision: 9b014aa`.
-- **Private acceptance.** The source tree was clean at
-  `bac997027986a01f29fbb6df451dfb25d3fb3c8a`; the SHA-256 fingerprint matched
-  Phase 12; the A/F builds produced 19,369 passages; cold and warm query,
-  identifier and identity parity were true; `RR-P0-01` was found (three hybrid
-  results) and `CAL-002` was absent (zero hybrid results, semantic nearest
-  results retained). Reverse-receipt and inspection target regressions
-  improved; stock-count top-rank behavior did not. The sanitized file contains
+- **Private acceptance.** The source tree was clean; its source identity matched
+  the Phase 12 record; the A/F builds produced 19,369 passages; cold and warm
+  query, identifier and identity parity were true; `PRIVATE-ID-001` was found
+  (three hybrid results) and `CAL-002` was absent (zero hybrid results, semantic
+  nearest results retained). PRIVATE-Q001 and PRIVATE-Q002 target regressions
+  improved; PRIVATE-Q004 top-rank behavior did not. The sanitized file contains
   no private query text, source text, document titles, filenames, relative
   paths or absolute paths.
 - **Normal application.** The synthetic demonstration was restored on backend

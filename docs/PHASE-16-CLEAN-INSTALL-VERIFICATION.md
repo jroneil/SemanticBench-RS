@@ -1,5 +1,7 @@
 # Phase 16 clean-room installation verification
 
+> **Phase 16A update (2026-12-17).** Current-tree sanitization and the final Phase 16A verification are recorded separately in [Phase 16A verification results](PHASE-16A-VERIFICATION-RESULTS.md). This file remains the Phase 16 clean-room record.
+
 **Starting checkout:** `c01a450fab482a559eff96827b6fa141a2880849` (`main`), clean except the pre-existing untracked Phase 16 prompt.  
 **Verification date:** 2026-12-16  
 **Status:** Clean-room installation and representative workflows verified; two Python/documentation findings resolved and recorded. Fresh-download limits are stated below.
@@ -17,7 +19,7 @@
 ### Rust backend and model
 
 ```sh
-git clone --no-hardlinks /data/projects/SemanticBench-RS /tmp/phase16-clean-room
+git clone --no-hardlinks <project-root> /tmp/phase16-clean-room
 cd /tmp/phase16-clean-room
 cargo fetch --manifest-path backend/Cargo.toml --locked
 export HF_HOME="$PWD/reference-python/.cache/huggingface"

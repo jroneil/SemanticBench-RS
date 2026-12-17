@@ -1,5 +1,10 @@
 # SemanticBench-RS — Phase 12: Persistent Directory Indexes and Performance Optimization
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths,
+> query text, section headings and business-specific descriptions are not published; the
+> private collection is not distributed. All measured counts and conclusions are preserved.
+
 ## Objective
 
 Implement persistent directory indexes, reliable index validation, improved indexing performance and observable application startup.
@@ -69,7 +74,7 @@ Record:
 
 Use the public fictional chunking dataset for reproducible measurements.
 
-If the ForgeLogicWorks document tree remains available, use it as an optional read-only scalability workload.
+If the private development collection document tree remains available, use it as an optional read-only scalability workload.
 
 Do not modify the external document collection.
 
@@ -389,7 +394,7 @@ Use a small public fictional document collection.
 
 Provide complete source code or executable commands.
 
-The example must not require access to ForgeLogicWorks.
+The example must not require access to private development collection.
 
 ## 14. Verify retrieval correctness
 
@@ -497,7 +502,7 @@ Do not fabricate unavailable memory measurements.
 
 ## 17. Real-world scalability acceptance
 
-If the ForgeLogicWorks document collection remains available, perform a read-only acceptance test using the Phase 11 selected configuration:
+If the private development collection document collection remains available, perform a read-only acceptance test using the Phase 11 selected configuration:
 
 - Heading-aware chunking.
 - 128 content tokens.
@@ -521,7 +526,7 @@ Execute the same six real-world acceptance queries used in Phase 11.
 
 Verify that persistence and performance optimizations preserve their retrieval results.
 
-Repeat the RR-P0-01 and CAL-002 identifier checks.
+Repeat the PRIVATE-ID-001 and CAL-002 identifier checks.
 
 Verify complete-source document retrieval and passage provenance.
 

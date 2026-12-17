@@ -6,13 +6,13 @@
     "pointer_ms": 0.018931,
     "total_ms": 776.1046729999999
   },
-  "dataset": "forgelogicworks-docs",
+  "dataset": "private-docs",
   "documents": 1126,
   "index": {
     "build_timestamp_unix_ms": 1797350431937,
     "compatibility": "compatible",
     "disk_footprint_bytes": 70701410,
-    "index_id": "b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3",
+    "index_id": "PRIVATE-INDEX-ID",
     "initialization_mode": "loaded",
     "initialization_ms": 850.247354,
     "validation": "valid"
@@ -37,7 +37,7 @@
   },
   "passages": 19369,
   "source_bytes": 6120020,
-  "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+  "source_fingerprint": "PRIVATE-FINGERPRINT",
   "source_load": {
     "content_hash_ms": 5.740898000000014,
     "discovery_ms": 9.461839999999999,

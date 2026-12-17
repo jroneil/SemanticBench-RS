@@ -16,7 +16,7 @@ The tutorial downloads model weights rather than redistributing them. A differen
 ## Original data and images
 
 - **Synthetic manufacturing collection:** original, fictional educational documents and authored relevance labels under `datasets/manufacturing/`, covered by the root MIT License. The labels are authored and are not an independent annotation study.
-- **Public chunking collection:** original, fictional Pemberton/ForgeLogic-style educational documents under `datasets/chunking/`; covered by the root MIT License except where a dataset README states otherwise.
+- **Public chunking collection:** original, fictional Pemberton-style educational documents under `datasets/chunking/`; covered by the root MIT License except where a dataset README states otherwise.
 - **Screenshots and diagrams:** project screenshots under `docs/screenshots/` and generated Mermaid/chart material are original or rendered from the project's own code and synthetic data.
 - **Private acceptance material:** not distributed as a source tree. Historical records retain some private-collection metadata; the [Phase 16 privacy review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md) treats that disclosure as a publication blocker pending owner review. No private source tree is redistributed.
 

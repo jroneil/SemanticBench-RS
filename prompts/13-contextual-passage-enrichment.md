@@ -146,13 +146,13 @@ Evaluate the following context sources:
 
 Example source passage:
 
-"Select the receipt and enter the reversal reason before confirming."
+"Confirm the scheduled operation and record the outcome before continuing."
 
 Example contextual embedding input:
 
-"Receiving Operations > Receipt History > Reverse Receipt
+"Operations > History > Confirm operation
 
-Select the receipt and enter the reversal reason before confirming."
+Confirm the scheduled operation and record the outcome before continuing."
 
 The enriched input must remain distinct from the original source passage.
 
@@ -442,34 +442,27 @@ Distinguish measured computational costs from projected production implications.
 
 ## 17. Real-world acceptance
 
-If the read-only ForgeLogicWorks document collection remains available, evaluate the strongest justified candidate against the Phase 11/12 baseline.
+If the read-only private development collection document collection remains available, evaluate the strongest justified candidate against the Phase 11/12 baseline.
 
 Verify the source fingerprint before comparison.
 
-Use the same six real-world acceptance queries covering:
-
-- Authentication.
-- Backup and restore.
-- Production readiness.
-- Reverse receipt.
-- Stock count.
-- Inspection.
+Use the same six real-world acceptance queries, labeled PRIVATE-Q001 through PRIVATE-Q006.
 
 Pay particular attention to the previously observed regressions.
 
-### Reverse receipt
+### PRIVATE-Q001
 
-Investigate whether tail balancing prevents the 13-token trailing UI bullet from outranking the complete UAT procedure.
+Investigate whether tail balancing prevents the 13-token trailing list item from outranking the complete procedure.
 
-### Stock count
+### PRIVATE-Q004
 
-Investigate whether heading context improves retrieval of the direct operational procedure rather than the authorization audit finding.
+Investigate whether heading context improves retrieval of the direct procedural source rather than a secondary audit-style source.
 
-### Inspection
+### PRIVATE-Q002
 
-Investigate whether contextual enrichment restores relevant inspection documentation to the hybrid top five.
+Investigate whether contextual enrichment restores the relevant direct source to the hybrid top five.
 
-Repeat the existing identifier checks for RR-P0-01 and CAL-002.
+Repeat the existing identifier checks for PRIVATE-ID-001 and CAL-002.
 
 Record improvements, unchanged outcomes and regressions.
 

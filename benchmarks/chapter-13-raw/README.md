@@ -1,7 +1,7 @@
 # Phase 13 raw acceptance evidence
 
 `private-acceptance.json` is the sanitized, merged evidence from the optional
-read-only ForgeLogicWorks acceptance. It is not required for public
+read-only private development collection acceptance. It is not required for public
 reproduction.
 
 The file contains cold and cache-only results for the Phase 13 baseline A and
@@ -9,11 +9,11 @@ the combined candidate F. It records the source tree revision and SHA-256
 fingerprint, index identities, 1,126 documents and 19,369 passages, persisted
 footprint, startup timings, six category query signatures, top-five result
 counts and scores, historical direct-source ranks, context statistics,
-cold/warm parity and the `RR-P0-01` / `CAL-002` identifier checks.
+cold/warm parity and the `PRIVATE-ID-001` / `CAL-002` identifier checks.
 
 The committed evidence deliberately omits query text, source text, document
 titles, filenames, relative paths and the private filesystem root. The
-collection name `forgelogicworks-docs` and the public source fingerprint appear
+collection name `private-docs` and the public source fingerprint appear
 because they identify the acceptance configuration; they were already part of
 the Phase 12 evidence. Result signatures are SHA-256 hashes of normalized
 top-five result identifiers and scores.

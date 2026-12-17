@@ -1,12 +1,12 @@
 {
   "description": "Historical Phase 11 real-world acceptance values used by the Paper 03 figures. They are transcribed from the committed Phase 11 guide and Paper 02; the machine-readable chapter-11 benchmark does not contain the real-world acceptance records. The Phase 12 baseline profile re-measured the same source tree under Phase 12 conditions.",
   "sources": [
-    "docs/11-heading-aware-chunking.md (section 10, Real-world ForgeLogicWorks acceptance)",
+    "docs/11-heading-aware-chunking.md (section 10, Real-world private development collection acceptance)",
     "docs/whitepapers/02-document-structure-and-chunking-strategy.md",
     "docs/12-persistent-directory-indexes-and-performance.md",
     "benchmarks/chapter-12-persistence.json (baseline profile and Phase 11 regression)"
   ],
-  "source_tree_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
+  "source_tree_revision": "PRIVATE-REVISION",
   "documents": 1126,
   "source_bytes": 6120020,
   "fixed_passages": 16612,

@@ -1,5 +1,10 @@
 # Phase 11A — Document Structure and Chunking Strategy White Paper
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`). Private source paths, query text, section
+> headings and business-specific descriptions are not published; the private collection is
+> not distributed. All measured counts and conclusions are preserved.
+
 ## Objective
 
 Produce a standalone technical white paper documenting the experimental findings from Phase 11 of SemanticBench-RS.
@@ -276,7 +281,7 @@ Document the implemented metadata:
 
 ## 13. Real-world technical documentation evaluation
 
-Document the ForgeLogicWorks acceptance experiment.
+Document the private development collection acceptance experiment.
 
 Include the reported collection characteristics:
 
@@ -288,24 +293,24 @@ Compare the historical and candidate index build observations.
 
 Explain the difference between the controlled fictional evaluation and exploratory real-world acceptance.
 
-Discuss the six real-world acceptance queries and their observed results.
+Discuss the six real-world acceptance queries and their observed results. They are labeled PRIVATE-Q001 through PRIVATE-Q006.
 
 Include both improvements and regressions.
 
 Specifically examine:
 
-- Authentication documentation.
-- Backup and restore procedures.
-- Production-readiness documentation.
-- Reverse-receipt procedures.
-- Stock-count procedures.
-- Inspection documentation.
+- PRIVATE-Q001 operational procedure.
+- PRIVATE-Q002 source documentation.
+- PRIVATE-Q003 access-control documentation.
+- PRIVATE-Q004 approval procedure.
+- PRIVATE-Q005 recovery procedure.
+- PRIVATE-Q006 readiness documentation.
 
-Explain the reverse-receipt case where a 13-token trailing UI bullet ranked above the complete UAT procedure.
+Explain the PRIVATE-Q001 case where a 13-token trailing list item ranked above the complete procedure.
 
-Explain the stock-count case where an authorization audit finding ranked above the direct operational procedure.
+Explain the PRIVATE-Q004 case where a secondary audit-style source ranked above the direct procedural source.
 
-Explain the inspection-source regression.
+Explain the PRIVATE-Q002 source-coverage regression.
 
 Do not conceal unfavorable results.
 
@@ -384,7 +389,7 @@ Include the actual usage of:
 - HF_HOME
 - HF_HUB_OFFLINE
 
-Do not require access to the private ForgeLogicWorks repository to reproduce the controlled experiments.
+Do not require access to the private development collection repository to reproduce the controlled experiments.
 
 Clearly separate publicly reproducible experiments from private real-world observations.
 

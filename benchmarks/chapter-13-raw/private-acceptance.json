@@ -1,20 +1,20 @@
 {
-  "collection": "forgelogicworks-docs",
+  "collection": "private-docs",
   "generated_at_unix_ms": 1797355821117,
   "source_tree": {
-    "git_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
-    "expected_phase12_revision": "bac997027986a01f29fbb6df451dfb25d3fb3c8a",
+    "git_revision": "PRIVATE-REVISION",
+    "expected_phase12_revision": "PRIVATE-REVISION",
     "revision_matches_phase12": true,
     "worktree_clean": true
   },
-  "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
-  "expected_phase12_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+  "source_fingerprint": "PRIVATE-FINGERPRINT",
+  "expected_phase12_fingerprint": "PRIVATE-FINGERPRINT",
   "source_fingerprint_matches_phase12": true,
   "configurations": {
     "A": {
       "description": "Phase 13 baseline: heading 128/0, no tail balancing, no context",
       "index_id": "735d2302a2751d8899bcabbd7e5f5cde62a79dcf06d3e319493c782c9f721a3a",
-      "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+      "source_fingerprint": "PRIVATE-FINGERPRINT",
       "document_count": 1126,
       "passage_count": 19369,
       "counts": {
@@ -36,8 +36,8 @@
           "semantic_format_version": 2,
           "source": {
             "mode": "directory",
-            "dataset_id": "forgelogicworks-docs",
-            "fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+            "dataset_id": "private-docs",
+            "fingerprint": "PRIVATE-FINGERPRINT",
             "document_count": 1126,
             "source_bytes": 6120020,
             "inclusion": {
@@ -120,7 +120,7 @@
             "overlap": 0,
             "strategy": "heading"
           },
-          "collection_name": "forgelogicworks-docs",
+          "collection_name": "private-docs",
           "context_budget_policy": "preserve the full source passage; cap the heading prefix; drop a separate document title first, then drop outermost heading levels; omit context if no level fits; semantic input must be <=254 content tokens and <=256 tokens including specials",
           "context_enrichment": {
             "bm25": {
@@ -137,7 +137,7 @@
             "semantic_context_passages": 0,
             "tail_balanced_passages": 0
           },
-          "dataset_id": "forgelogicworks-docs",
+          "dataset_id": "private-docs",
           "dimensions": 384,
           "document_count": 1126,
           "index_build_ms": 884644.367773,
@@ -176,7 +176,7 @@
           "version": "0.1.0"
         },
         "startup": {
-          "source": "directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369",
+          "source": "directory; collection: private-docs; documents: 1126; passages: 19369",
           "chunking": "heading; max tokens: 128; overlap: 0",
           "tail_balancing": "false; minimum tail tokens: 32",
           "context_enrichment": "semantic none (budget 48); BM25 none (budget 48)",
@@ -196,7 +196,7 @@
         },
         "queries": [
           {
-            "id": "Q1",
+            "id": "PRIVATE-Q001",
             "category": "reverse_receipt",
             "returned_counts": {
               "semantic": 5,
@@ -303,7 +303,7 @@
             }
           },
           {
-            "id": "Q2",
+            "id": "PRIVATE-Q002",
             "category": "inspection",
             "returned_counts": {
               "semantic": 5,
@@ -410,7 +410,7 @@
             }
           },
           {
-            "id": "Q3",
+            "id": "PRIVATE-Q003",
             "category": "authentication",
             "returned_counts": {
               "semantic": 5,
@@ -517,7 +517,7 @@
             }
           },
           {
-            "id": "Q4",
+            "id": "PRIVATE-Q004",
             "category": "stock_count",
             "returned_counts": {
               "semantic": 5,
@@ -624,7 +624,7 @@
             }
           },
           {
-            "id": "Q5",
+            "id": "PRIVATE-Q005",
             "category": "backup_restore",
             "returned_counts": {
               "semantic": 5,
@@ -731,7 +731,7 @@
             }
           },
           {
-            "id": "Q6",
+            "id": "PRIVATE-Q006",
             "category": "production_readiness",
             "returned_counts": {
               "semantic": 5,
@@ -840,7 +840,7 @@
         ],
         "identifier_checks": [
           {
-            "identifier": "RR-P0-01",
+            "identifier": "PRIVATE-ID-001",
             "identifier_mode": "identifier_only",
             "found": true,
             "message": null,
@@ -890,7 +890,7 @@
             "overlap": 0,
             "strategy": "heading"
           },
-          "collection_name": "forgelogicworks-docs",
+          "collection_name": "private-docs",
           "context_budget_policy": "preserve the full source passage; cap the heading prefix; drop a separate document title first, then drop outermost heading levels; omit context if no level fits; semantic input must be <=254 content tokens and <=256 tokens including specials",
           "context_enrichment": {
             "bm25": {
@@ -907,7 +907,7 @@
             "semantic_context_passages": 0,
             "tail_balanced_passages": 0
           },
-          "dataset_id": "forgelogicworks-docs",
+          "dataset_id": "private-docs",
           "dimensions": 384,
           "document_count": 1126,
           "index_build_ms": 939.3735260000001,
@@ -946,7 +946,7 @@
           "version": "0.1.0"
         },
         "startup": {
-          "source": "directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369",
+          "source": "directory; collection: private-docs; documents: 1126; passages: 19369",
           "chunking": "heading; max tokens: 128; overlap: 0",
           "tail_balancing": "false; minimum tail tokens: 32",
           "context_enrichment": "semantic none (budget 48); BM25 none (budget 48)",
@@ -966,7 +966,7 @@
         },
         "queries": [
           {
-            "id": "Q1",
+            "id": "PRIVATE-Q001",
             "category": "reverse_receipt",
             "returned_counts": {
               "semantic": 5,
@@ -1073,7 +1073,7 @@
             }
           },
           {
-            "id": "Q2",
+            "id": "PRIVATE-Q002",
             "category": "inspection",
             "returned_counts": {
               "semantic": 5,
@@ -1180,7 +1180,7 @@
             }
           },
           {
-            "id": "Q3",
+            "id": "PRIVATE-Q003",
             "category": "authentication",
             "returned_counts": {
               "semantic": 5,
@@ -1287,7 +1287,7 @@
             }
           },
           {
-            "id": "Q4",
+            "id": "PRIVATE-Q004",
             "category": "stock_count",
             "returned_counts": {
               "semantic": 5,
@@ -1394,7 +1394,7 @@
             }
           },
           {
-            "id": "Q5",
+            "id": "PRIVATE-Q005",
             "category": "backup_restore",
             "returned_counts": {
               "semantic": 5,
@@ -1501,7 +1501,7 @@
             }
           },
           {
-            "id": "Q6",
+            "id": "PRIVATE-Q006",
             "category": "production_readiness",
             "returned_counts": {
               "semantic": 5,
@@ -1610,7 +1610,7 @@
         ],
         "identifier_checks": [
           {
-            "identifier": "RR-P0-01",
+            "identifier": "PRIVATE-ID-001",
             "identifier_mode": "identifier_only",
             "found": true,
             "message": null,
@@ -1656,7 +1656,7 @@
     "F": {
       "description": "Phase 13 combined candidate: tail balancing 32 plus semantic and BM25 heading hierarchy context",
       "index_id": "c1f5349ddaa59d5b97d65a14a99fb63c68b895134ef6c94c07a3b85632426c38",
-      "source_fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+      "source_fingerprint": "PRIVATE-FINGERPRINT",
       "document_count": 1126,
       "passage_count": 19369,
       "counts": {
@@ -1678,8 +1678,8 @@
           "semantic_format_version": 2,
           "source": {
             "mode": "directory",
-            "dataset_id": "forgelogicworks-docs",
-            "fingerprint": "sha256:e007a4c28c76068e9cab3b553ad65b86c696cb27018b4abbe82d2d2347f7b22c",
+            "dataset_id": "private-docs",
+            "fingerprint": "PRIVATE-FINGERPRINT",
             "document_count": 1126,
             "source_bytes": 6120020,
             "inclusion": {
@@ -1762,7 +1762,7 @@
             "overlap": 0,
             "strategy": "heading"
           },
-          "collection_name": "forgelogicworks-docs",
+          "collection_name": "private-docs",
           "context_budget_policy": "preserve the full source passage; cap the heading prefix; drop a separate document title first, then drop outermost heading levels; omit context if no level fits; semantic input must be <=254 content tokens and <=256 tokens including specials",
           "context_enrichment": {
             "bm25": {
@@ -1779,7 +1779,7 @@
             "semantic_context_passages": 19350,
             "tail_balanced_passages": 1168
           },
-          "dataset_id": "forgelogicworks-docs",
+          "dataset_id": "private-docs",
           "dimensions": 384,
           "document_count": 1126,
           "index_build_ms": 1058631.7613719997,
@@ -1818,7 +1818,7 @@
           "version": "0.1.0"
         },
         "startup": {
-          "source": "directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369",
+          "source": "directory; collection: private-docs; documents: 1126; passages: 19369",
           "chunking": "heading; max tokens: 128; overlap: 0",
           "tail_balancing": "true; minimum tail tokens: 32",
           "context_enrichment": "semantic heading-hierarchy (budget 48); BM25 heading-hierarchy (budget 48)",
@@ -1838,7 +1838,7 @@
         },
         "queries": [
           {
-            "id": "Q1",
+            "id": "PRIVATE-Q001",
             "category": "reverse_receipt",
             "returned_counts": {
               "semantic": 5,
@@ -1945,7 +1945,7 @@
             }
           },
           {
-            "id": "Q2",
+            "id": "PRIVATE-Q002",
             "category": "inspection",
             "returned_counts": {
               "semantic": 5,
@@ -2052,7 +2052,7 @@
             }
           },
           {
-            "id": "Q3",
+            "id": "PRIVATE-Q003",
             "category": "authentication",
             "returned_counts": {
               "semantic": 5,
@@ -2159,7 +2159,7 @@
             }
           },
           {
-            "id": "Q4",
+            "id": "PRIVATE-Q004",
             "category": "stock_count",
             "returned_counts": {
               "semantic": 5,
@@ -2266,7 +2266,7 @@
             }
           },
           {
-            "id": "Q5",
+            "id": "PRIVATE-Q005",
             "category": "backup_restore",
             "returned_counts": {
               "semantic": 5,
@@ -2373,7 +2373,7 @@
             }
           },
           {
-            "id": "Q6",
+            "id": "PRIVATE-Q006",
             "category": "production_readiness",
             "returned_counts": {
               "semantic": 5,
@@ -2482,7 +2482,7 @@
         ],
         "identifier_checks": [
           {
-            "identifier": "RR-P0-01",
+            "identifier": "PRIVATE-ID-001",
             "identifier_mode": "identifier_only",
             "found": true,
             "message": null,
@@ -2532,7 +2532,7 @@
             "overlap": 0,
             "strategy": "heading"
           },
-          "collection_name": "forgelogicworks-docs",
+          "collection_name": "private-docs",
           "context_budget_policy": "preserve the full source passage; cap the heading prefix; drop a separate document title first, then drop outermost heading levels; omit context if no level fits; semantic input must be <=254 content tokens and <=256 tokens including specials",
           "context_enrichment": {
             "bm25": {
@@ -2549,7 +2549,7 @@
             "semantic_context_passages": 19350,
             "tail_balanced_passages": 1168
           },
-          "dataset_id": "forgelogicworks-docs",
+          "dataset_id": "private-docs",
           "dimensions": 384,
           "document_count": 1126,
           "index_build_ms": 1280.4820779999998,
@@ -2588,7 +2588,7 @@
           "version": "0.1.0"
         },
         "startup": {
-          "source": "directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369",
+          "source": "directory; collection: private-docs; documents: 1126; passages: 19369",
           "chunking": "heading; max tokens: 128; overlap: 0",
           "tail_balancing": "true; minimum tail tokens: 32",
           "context_enrichment": "semantic heading-hierarchy (budget 48); BM25 heading-hierarchy (budget 48)",
@@ -2608,7 +2608,7 @@
         },
         "queries": [
           {
-            "id": "Q1",
+            "id": "PRIVATE-Q001",
             "category": "reverse_receipt",
             "returned_counts": {
               "semantic": 5,
@@ -2715,7 +2715,7 @@
             }
           },
           {
-            "id": "Q2",
+            "id": "PRIVATE-Q002",
             "category": "inspection",
             "returned_counts": {
               "semantic": 5,
@@ -2822,7 +2822,7 @@
             }
           },
           {
-            "id": "Q3",
+            "id": "PRIVATE-Q003",
             "category": "authentication",
             "returned_counts": {
               "semantic": 5,
@@ -2929,7 +2929,7 @@
             }
           },
           {
-            "id": "Q4",
+            "id": "PRIVATE-Q004",
             "category": "stock_count",
             "returned_counts": {
               "semantic": 5,
@@ -3036,7 +3036,7 @@
             }
           },
           {
-            "id": "Q5",
+            "id": "PRIVATE-Q005",
             "category": "backup_restore",
             "returned_counts": {
               "semantic": 5,
@@ -3143,7 +3143,7 @@
             }
           },
           {
-            "id": "Q6",
+            "id": "PRIVATE-Q006",
             "category": "production_readiness",
             "returned_counts": {
               "semantic": 5,
@@ -3252,7 +3252,7 @@
         ],
         "identifier_checks": [
           {
-            "identifier": "RR-P0-01",
+            "identifier": "PRIVATE-ID-001",
             "identifier_mode": "identifier_only",
             "found": true,
             "message": null,
@@ -3529,7 +3529,7 @@
   "identifier_checks": {
     "A": [
       {
-        "identifier": "RR-P0-01",
+        "identifier": "PRIVATE-ID-001",
         "identifier_mode": "identifier_only",
         "found": true,
         "message": null,
@@ -3569,7 +3569,7 @@
     ],
     "F": [
       {
-        "identifier": "RR-P0-01",
+        "identifier": "PRIVATE-ID-001",
         "identifier_mode": "identifier_only",
         "found": true,
         "message": null,
@@ -3626,7 +3626,7 @@
   },
   "notes": [
     "Query text, source text, document titles, filenames, relative paths and the private filesystem root are intentionally omitted.",
-    "RR-P0-01 and CAL-002 are the public identifier checks requested by the acceptance prompt.",
+    "PRIVATE-ID-001 and CAL-002 are the public identifier checks requested by the acceptance prompt.",
     "Result signatures are SHA-256 hashes of normalized top-five result identifiers and scores.",
     "Phase 10 and Phase 11 source ranks compare the historical direct source for the category against the current top five.",
     "Cold is a fresh auto build; warm is a cache-only process restart with the same source and compatibility identity."

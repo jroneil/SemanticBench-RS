@@ -23,6 +23,7 @@ The [Phase 15A verification results](audit/PHASE-15A-VERIFICATION-RESULTS.md) an
 | Phase 15 audit and Phase 15A remediation | [docs/audit/README.md](audit/README.md) |
 | Phase 15B verification | [docs/audit/README.md](audit/README.md) |
 | Phase 16 publication preparation | [docs/PHASE-16-PUBLICATION-READINESS.md](PHASE-16-PUBLICATION-READINESS.md) |
+| Phase 16A privacy remediation and release closeout | [docs/PHASE-16A-RELEASE-READINESS.md](PHASE-16A-RELEASE-READINESS.md) |
 
 ## Project-level documents
 
@@ -86,7 +87,7 @@ The per-prompt type, order, status and gap table is in [prompts/README.md](../pr
 - Implementation: `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `10`, `11`, `12`, `13`, `14`.
 - Follow-up/corrective/educational: `02A`, `03A`, `05A`, `08a`.
 - Research: `11a`, `12a`, `13a`, `14b` (Paper 00), `14a` (Paper 05, Phase 14A).
-- Audit and remediation: `15` (independent Codex audit), `15-continuation-01`, `15-continuation-02`, `15a` (Phase 15A remediation by DeepSeek), `15b` (independent Phase 15B verification), `16` (Phase 16 publication preparation).
+- Audit and remediation: `15` (independent Codex audit), `15-continuation-01`, `15-continuation-02`, `15a` (Phase 15A remediation by DeepSeek), `15b` (independent Phase 15B verification), `16` (Phase 16 publication preparation), `16a` (Phase 16A privacy remediation and release closeout).
 - Documentation reconciliation: `14c`.
 - Historical prompt: `09` is present as product-owner-restored content; historical provenance is not independently verified. The Phase 15B prompt is committed and Phase 16 preparation is recorded.
 - Historical alias: the Paper 00 prompt was committed at `00a` and is now tracked as `14b`; its content is unchanged.

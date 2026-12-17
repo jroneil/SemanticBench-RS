@@ -474,8 +474,8 @@ def build_figure_7(artifact: dict) -> None:
         ("Public cross-process", "Pass", "Pass", "Pass", "Pass", "4-query demonstration child"),
         ("Phase 9 regression", "Pass", "Pass", "Pass", "Pass", f"{reg['phase_9']['difference_count']} non-timing differences"),
         ("Phase 11 regression", "Pass", "Pass", "Pass", "Pass", "5 semantic_index_json_bytes +47 bytes"),
-        ("Private cold/warm", "Pass", "Pass", "Pass", "Pass", "Q1–Q6; 6/6 provenance"),
-        ("Private identifier checks", "Pass", "Pass", "Pass", "Pass", "RR-P0-01 found; CAL-002 absent"),
+        ("Private cold/warm", "Pass", "Pass", "Pass", "Pass", "PRIVATE-Q001..PRIVATE-Q006; 6/6 provenance"),
+        ("Private identifier checks", "Pass", "Pass", "Pass", "Pass", "PRIVATE-ID-001 found; CAL-002 absent"),
         ("Private Phase 11 tops", "Pass", "Pass", "Partial", "N/A", "paths 6/6; headings 5/6"),
     ]
     body = [
@@ -512,7 +512,7 @@ def build_figure_7(artifact: dict) -> None:
                 color = "#8a9a91"
             body.append(base.text(x + 8, y + 29, value, size=9.6, fill=color, weight="600" if col > 0 else "400"))
     body.append(base.text(40, 555, "The only non-timing difference in the historical regressions is the +47-byte semantic-index fingerprint representation (fnv1a64 to sha256); retrieval, rankings, counts and query results are unchanged.", size=10.2, fill=base.MUTED))
-    body.append(base.text(40, 575, "The private acceptance is sanitized and not independently reproducible. It uses Q1–Q6 labels and aggregate signatures; no private query text or paths are published.", size=10.2, fill=base.MUTED))
+    body.append(base.text(40, 575, "The private acceptance is sanitized and not independently reproducible. It uses PRIVATE-Q001..PRIVATE-Q006 labels and aggregate signatures; no private query text or paths are published.", size=10.2, fill=base.MUTED))
     body.append(base.footer(width, height, "Sources: benchmarks/chapter-12-persistence.json; benchmarks/chapter-12-raw/regression-*.json."))
     base.write_svg(
         "fig-03-7-retrieval-correctness.svg",

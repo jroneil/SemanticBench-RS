@@ -164,7 +164,7 @@ The completed phases change what the model sees, what is stored, how retrieval i
 
 **Document preparation.** Paper 02 reports that heading-aware 128/0 raised passage Recall@1 from 0.500 to 0.910 for semantic retrieval, 0.350 to 0.820 for BM25 and 0.430 to 0.870 for hybrid on a 10-document, 29-query collection; hybrid MRR@10 rose from 0.660 to 0.960. Chunking is not neutral; labels aligned with heading boundaries may favor heading-aware chunking, so this is not a universal win.
 
-**Contextual enrichment.** On an eight-document, 33-query collection, Phase 13 configuration F raised semantic passage MRR from 0.714 to 0.789, BM25 from 0.798 to 0.899 and hybrid from 0.724 to 0.842. F increased input tokens, persisted bytes and duplicate occurrences; a sanitized private acceptance had an unresolved stock-count regression.
+**Contextual enrichment.** On an eight-document, 33-query collection, Phase 13 configuration F raised semantic passage MRR from 0.714 to 0.789, BM25 from 0.798 to 0.899 and hybrid from 0.724 to 0.842. F increased input tokens, persisted bytes and duplicate occurrences; a sanitized private acceptance had an unresolved PRIVATE-Q004 regression.
 
 **Traditional retrieval.** BM25 and hybrid RRF complement semantic retrieval; the best method depends on passage boundaries, query type and labels.
 
@@ -238,7 +238,7 @@ SemanticBench-RS was developed in sequential phases with preserved prompts, Git 
 
 The method has concrete features: preserved prompts recording objectives and verification; sequential phases; identified revisions; automated tests; reproducible benchmarks; research documentation checked against committed evidence; and correction of inaccurate findings. The final Phase 14 suite passed 83 Rust tests, including 12 incremental tests, plus frontend fixture and real-backend integration tests.
 
-Corrections are worth naming. During Phase 13A preparation, a stock-count acceptance row reported the direct-source rank as `2→2`; the sanitized raw evidence recorded F's rank as `null`, with the baseline rank outside the candidate top five. The paper used the raw value and the guide was corrected. Phase 12/13 also recorded a 47-byte source-fingerprint representation difference rather than treating it as an exact match. These show discrepancies were detected and corrected against authoritative data, not that the process is infallible.
+Corrections are worth naming. During Phase 13A preparation, a PRIVATE-Q004 acceptance row reported the direct-source rank as `2→2`; the sanitized raw evidence recorded F's rank as `null`, with the baseline rank outside the candidate top five. The paper used the raw value and the guide was corrected. Phase 12/13 also recorded a 47-byte source-fingerprint representation difference rather than treating it as an exact match. These show discrepancies were detected and corrected against authoritative data, not that the process is infallible.
 
 The record includes owner review and automated verification; it does not document a formal independent peer-review process. The author remains responsible for scope, claims and release decisions, and human architectural judgment remains essential, because the hardest questions are about what a capability should be and what evidence makes a change acceptable.
 
@@ -268,7 +268,7 @@ SemanticBench-RS is an educational and experimental reference implementation, no
 
 - **Model coverage.** One runtime embedding model; its representation and training data may not suit every domain.
 - **Domain and labels.** Public collections are small synthetic manufacturing documents. Labels were authored, not independently cross-annotated; results do not establish general retrieval quality.
-- **Private limits.** The sanitized private acceptance is exploratory, unlabeled and limited to six queries; it was not rerun for Paper 00.
+- **Private limits.** The sanitized private acceptance uses anonymous labels; private source descriptions, section headings and identity metadata are not published. It is exploratory, unlabeled and limited to six queries; it was not rerun for Paper 00.
 - **Training-data uncertainty.** The pretrained model may have seen related data; the project cannot fully characterize that influence.
 - **Ambiguity and identifiers.** Embeddings can miss exact identifiers or return a semantically similar but operationally wrong passage. BM25 and exact constraints mitigate but do not solve ambiguity.
 - **Context trade-offs.** Context and tail balancing improved some configurations and regressed others; they increase tokens, storage and duplicate retrieval in some settings.

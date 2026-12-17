@@ -1,5 +1,10 @@
 # SemanticBench-RS — Phase 14: Incremental Document Indexing and Computational Reuse
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths,
+> query text, section headings and business-specific descriptions are not published; the
+> private collection is not distributed. All measured counts and conclusions are preserved.
+
 ## 1. Objective
 
 Implement and experimentally evaluate incremental document indexing for SemanticBench-RS.
@@ -736,7 +741,7 @@ Any future automatic selection policy should be justified by broader evidence.
 
 ## 24. Optional real-world acceptance
 
-Where the previously approved private ForgeLogicWorks documentation collection is available, conduct a limited read-only real-world acceptance experiment.
+Where the previously approved private development collection documentation collection is available, conduct a limited read-only real-world acceptance experiment.
 
 Do not modify the original source tree.
 

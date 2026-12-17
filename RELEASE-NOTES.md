@@ -1,6 +1,6 @@
 # SemanticBench-RS — initial public release notes (draft)
 
-**Status:** Draft for product-owner review. **No release version has been assigned**; the repository has no established release-versioning convention. This file is not a public announcement. Publication is blocked pending the privacy and owner/legal decisions in [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) and [Phase 16 publication readiness](docs/PHASE-16-PUBLICATION-READINESS.md).
+**Status:** Draft for product-owner review. **No release version has been assigned**; the repository has no established release-versioning convention. This file is not a public announcement. The current tree has been sanitized for Phase 16A, but historical commits still retain prior private references. Publication is blocked pending the owner history decision and the remaining license/owner checks in [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) and [Phase 16A release readiness](docs/PHASE-16A-RELEASE-READINESS.md).
 
 ## Educational objectives
 
@@ -42,7 +42,7 @@ Phase 16 verified a clean-room clone, a fresh isolated model download and the do
 - The optional BGE-small/E5-small models are future work, not implemented runtime choices. No GPU, distributed indexing, watcher, external vector database, ANN, RAG, fine-tuning or model training is implemented.
 - Synthetically authored labels and small collections limit general retrieval claims. Historical timings are hardware-dependent; no historical measurement was replaced. Private acceptance is not fully reproducible from public inputs.
 - The restored Phase 09 prompt is product-owner-supplied content whose historical provenance is not independently verified. The exact-identifier Unicode policy is deliberately conservative.
-- **Publication privacy:** historical private-collection details remain in current public documentation/public history (P1); owner authorization or a history-remediation decision is required. The repository is already public. See [privacy review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md).
+- **Publication privacy:** the current tree is sanitized, but historical commits still contain prior private references (P1). The repository is already public. The owner must decide on history remediation or acceptance. See [Phase 16A privacy remediation](docs/PHASE-16A-PRIVACY-REMEDIATION.md) and [history assessment](docs/PHASE-16A-HISTORY-ASSESSMENT.md).
 - License/attribution details require owner/legal confirmation; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Getting started

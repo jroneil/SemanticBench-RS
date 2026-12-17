@@ -1,12 +1,12 @@
 # Release checklist — product owner
 
-This is the remaining product-owner action list before a formal public source release or announcement. Phase 16 completed preparation; it did not publish, push, tag, create a release, change visibility or upload data/models. The repository is already public on GitHub. See [Phase 16 publication readiness](docs/PHASE-16-PUBLICATION-READINESS.md).
+This is the remaining product-owner action list before a formal public source release or announcement. Phase 16A sanitized the current tree; it did not publish, push, tag, create a release, change visibility, rewrite history or upload data/models. The repository is already public on GitHub, and historical commits still contain private references. See [Phase 16 publication readiness](docs/PHASE-16-PUBLICATION-READINESS.md).
 
 ## Must resolve before a formal release
 
-- [ ] **P1 privacy disclosure (High, blocker).** Decide whether existing public history and current records retain authorized private-collection details, or explicitly authorize a remediation plan. Do not rewrite history or delete historical evidence without authorization. The subject is described (not reproduced) in the [privacy review](docs/PHASE-16-PRIVACY-AND-LICENSE-REVIEW.md).
-- [ ] **P2 private collection metadata.** Confirm publication approval for collection name, source fingerprint, source-tree revision/timestamps and identifier-check outcomes in benchmarks/tests/readmes.
-- [ ] **P3 commit metadata.** Decide whether the personal author email and private-acceptance references in existing public history are acceptable.
+- [ ] **P1 privacy disclosure (High, blocker).** The current tree has been sanitized (see [Phase 16A remediation](docs/PHASE-16A-PRIVACY-REMEDIATION.md)), but private references remain in existing public Git history. The owner must decide whether to authorize filtered-history remediation or accept the historical exposure. Do not rewrite history or delete historical evidence without explicit authorization.
+- [ ] **P2 private collection metadata.** The current tree now uses anonymous collection labels and redacted metadata; confirm this satisfies the owner. Historical commits still retain the former metadata.
+- [ ] **P3 commit metadata.** Decide whether the personal author email and historical private-acceptance references in existing public history are acceptable or require history remediation.
 - [ ] **License/ownership.** Confirm MIT licensing authority for code/docs/data/AI-assisted material; confirm no employer/client restriction; choose a dataset license for a Hugging Face dataset; verify model/tokenizer/base-model terms.
 - [ ] **Brand assets.** Replace or clear the Next.js starter `favicon.ico`; confirm no unlicensed brand assets remain.
 - [ ] **Redistribution mode.** If distributing binaries, containers, weights or a Space, add applicable license texts/notices and verify MPL/LGPL/CC-BY/source-provision obligations.

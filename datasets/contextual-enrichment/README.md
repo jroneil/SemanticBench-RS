@@ -5,8 +5,7 @@ collection and 33 authored retrieval queries for Phase 13. It is separate from
 the Phase 11 `datasets/chunking/` collection, whose documents and relevance
 labels are preserved unchanged.
 
-Larkspur Works is a fictional company. No proprietary ForgeLogicWorks,
-ProcessLedger, PetBowlLogic or other real-world documentation is included.
+Larkspur Works is a fictional company. No proprietary private development collection or other real-world documentation is included.
 
 ## Purpose
 

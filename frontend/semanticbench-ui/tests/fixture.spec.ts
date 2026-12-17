@@ -429,8 +429,8 @@ test("directory collection hides synthetic examples and renders Markdown safely"
         model: "model",
         revision: "abc",
         dimensions: 384,
-        dataset_id: "forgelogicworks-docs",
-        collection_name: "forgelogicworks-docs",
+        dataset_id: "private-docs",
+        collection_name: "private-docs",
         source_type: "directory",
         supported_file_types: ["md", "txt"],
         document_count: 2,
@@ -568,7 +568,7 @@ test("directory collection hides synthetic examples and renders Markdown safely"
   );
   await page.reload();
   await expect(page.locator(".collection-line")).toContainText(
-    "forgelogicworks-docs",
+    "private-docs",
   );
   await expect(page.locator(".collection-line")).toContainText(
     "local directory",

@@ -1,10 +1,15 @@
 # Phase 10 — Configurable Document Directory
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-ID-###`). Private source paths, query text, section headings
+> and business-specific descriptions are not published; the private collection is not
+> distributed. All measured counts and conclusions are preserved.
+
 ## 1. Objective
 
 Extend SemanticBench from a fixed synthetic manufacturing dataset into a reusable local document retrieval application capable of indexing documents from a configurable filesystem directory.
 
-The immediate goal is to allow SemanticBench to search existing project documentation, including ForgeLogicWorks, ProcessLedger and PetBowlLogic, without requiring application code changes.
+The immediate goal is to allow SemanticBench to search existing project documentation, including private development collections and other local documentation sources, without requiring application code changes.
 
 Preserve the existing research capabilities and synthetic manufacturing dataset.
 
@@ -29,7 +34,7 @@ Support configuration equivalent to:
 ```dotenv
 DOCUMENT_SOURCE=directory
 DOCUMENT_ROOT=/path/to/project/docs
-DATASET_NAME=forgelogicworks-docs
+DATASET_NAME=private-docs
 ```
 
 Retain the original synthetic dataset as the default research source when directory mode is not selected.
@@ -181,16 +186,16 @@ Verify that existing synthetic dataset tests continue to pass.
 
 If an existing project documentation directory is available, perform a read-only acceptance test against it.
 
-Prefer ForgeLogicWorks documentation if accessible.
+Prefer private development collection documentation if accessible.
 
 Example queries:
 
-- How do I reverse a receipt?
-- What happens when an inspection fails?
-- How are user permissions assigned?
-- How do I approve a stock count?
-- How do I restore the database?
-- What work remains before production deployment?
+- PRIVATE-Q001
+- PRIVATE-Q002
+- PRIVATE-Q003
+- PRIVATE-Q004
+- PRIVATE-Q005
+- PRIVATE-Q006
 
 Inspect actual source documents to determine whether the returned passages are relevant.
 
@@ -236,7 +241,7 @@ Do not introduce:
 - Incremental indexing.
 - Filesystem monitoring.
 - Multiple simultaneously active collections.
-- Direct integration into ForgeLogicWorks.
+- Direct integration into private development collection.
 
 Keep SemanticBench independent, reusable and CPU-compatible.
 
@@ -300,7 +305,7 @@ Optional custom document collection:
 ```dotenv
 DOCUMENT_SOURCE=directory
 DOCUMENT_ROOT=/path/to/project/docs
-DATASET_NAME=forgelogicworks-docs
+DATASET_NAME=private-docs
 ```
 
 When directory mode is selected:

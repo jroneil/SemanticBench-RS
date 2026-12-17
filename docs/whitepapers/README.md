@@ -188,7 +188,7 @@ source; it stores embeddings, JSON documents/passages/BM25, metadata and source
 text, and is not compressed. Correctness checks include a byte-equivalent
 five-configuration snapshot, 58 tests, fresh/load and cross-process parity,
 sanitized private cold/warm parity for six queries, 6/6 provenance, and the
-`RR-P0-01`/`CAL-002` identifier outcomes. The Phase 9 regression is exact; the
+`PRIVATE-ID-001`/`CAL-002` identifier outcomes. The Phase 9 regression is exact; the
 Phase 11 regression differs only by +47 bytes in five semantic-index size
 estimates because the source fingerprint moved from FNV to SHA-256. The study
 is limited by a single CPU/model environment, single-run chunking profiles, no
@@ -269,11 +269,17 @@ increases embedding input tokens by 9.9%/18.6% and persisted bytes by
 counts are unchanged. Exact hybrid identifier accuracy remains 1.000 because
 the exact map reads only source evidence; context-only identifier matches
 remain visible. Context increases duplicate-document occurrences. A sanitized
-1,126-document acceptance improves reverse-receipt and inspection cases but
-does not resolve the stock-count audit-finding regression. The study is small,
+1,126-document acceptance improves PRIVATE-Q001 and PRIVATE-Q002 cases but
+does not resolve the PRIVATE-Q004 negative ranking. The study is small,
 authored and not independently annotated; it does not establish universal
 retrieval improvement or evaluate generative answer quality. See the paper for
 the full abstract, tables, negative findings and limitations.
+
+> **Sanitization note.** Private-collection references in Paper 04 and related artifacts use
+> anonymous labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source
+> descriptions, section headings, paths, query text and identity metadata were removed or
+> generalized; the private collection is not distributed. All measured counts, ranks, timings
+> and conclusions are preserved.
 
 ### Related tutorial and phase chapters
 
@@ -371,7 +377,7 @@ limitations.
 The complete commands are [Section 24 of the paper](05-incremental-indexing.md#24-reproducibility)
 and [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md). The public reproduction uses
 the pinned model cache, the public dataset and temporary source/cache paths. The
-private ForgeLogicWorks acceptance was not rerun and is not a public reproduction
+private development collection acceptance was not rerun and is not a public reproduction
 target. Timing values vary; structural and retrieval correctness should be
 compared by the benchmark rules. The chart generator reads the committed
 benchmark directly.
@@ -411,7 +417,7 @@ The Phase 13A paper is a documentation and research phase. It does not change
 retrieval algorithms, chunking, context enrichment, defaults, labels or the
 synthetic demonstration. See its verification section for the checked
 revisions, the 47-byte Phase 11 representation difference, relative-improvement
-rounding and the corrected stock-count acceptance row. The preserved Phase 13A
+rounding and the corrected PRIVATE-Q004 acceptance row. The preserved Phase 13A
 research prompt is [prompts/13a-contextual-passage-enrichment-whitepaper.md](../../prompts/13a-contextual-passage-enrichment-whitepaper.md).
 
 The Phase 12A paper is also retrospective documentation. It was published after

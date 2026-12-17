@@ -1,5 +1,10 @@
 # SemanticBench-RS — Phase 14A: Incremental Indexing Research White Paper
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths,
+> query text, section headings and business-specific descriptions are not published; the
+> private collection is not distributed. All measured counts and conclusions are preserved.
+
 ## 1. Objective
 
 Produce a comprehensive, technically accurate and reproducible research white paper based on the completed Phase 14 incremental document indexing implementation and experimental results.
@@ -752,7 +757,7 @@ Discuss the limitations of the experiments, including:
 - Most other scenarios measured once.
 - No statistical confidence intervals.
 - In-process rather than process-startup timing.
-- No Phase 14 private ForgeLogicWorks acceptance rerun.
+- No Phase 14 private development collection acceptance rerun.
 - No adaptive rebuild threshold.
 - No passage-level reuse inside modified documents.
 - No continuous filesystem watcher.

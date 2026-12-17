@@ -616,11 +616,11 @@ def build_figure_7() -> None:
     data = load_json(PRIVATE_PATH)
     width, height = 1000, 620
     categories = [
-        ("reverse_receipt", "Reverse\nreceipt"),
-        ("inspection", "Inspection"),
-        ("authentication", "Authentication"),
-        ("stock_count", "Stock\ncount"),
-        ("backup_restore", "Backup /\nrestore"),
+        ("reverse_receipt", "PRIVATE-Q001"),
+        ("inspection", "PRIVATE-Q002"),
+        ("authentication", "PRIVATE-Q003"),
+        ("stock_count", "PRIVATE-Q004"),
+        ("backup_restore", "PRIVATE-Q005"),
         ("production_readiness", "Production\nreadiness"),
     ]
     by_config = {cfg: {q["category"]: q for q in data["configurations"][cfg]["cold"]["queries"]} for cfg in ("A", "F")}
@@ -656,8 +656,8 @@ def build_figure_7() -> None:
             else:
                 body.append(rect(x - 5, y - 5, 10, 10, fill=color, radius=5))
                 body.append(text(x + 10, y + 4, str(rank), size=9, fill=MUTED))
-    body.append(text(40, 500, "Reverse receipt: A rank 2 -> F rank 1. Inspection: A not in top five -> F rank 5. Stock count: A and F both rank 2.", size=10.8, fill=INK))
-    body.append(text(40, 520, "The historical Phase 11 top source remains hybrid rank 1 for inspection, authentication, stock count, backup/restore and production readiness; reverse moves from 1 to 2.", size=10.2, fill=MUTED))
+    body.append(text(40, 500, "PRIVATE-Q001: A rank 2 -> F rank 1. PRIVATE-Q002: A not in top five -> F rank 5. PRIVATE-Q004: A and F both rank 2.", size=10.8, fill=INK))
+    body.append(text(40, 520, "The historical Phase 11 top source remains hybrid rank 1 for PRIVATE-Q002, PRIVATE-Q003, PRIVATE-Q004, PRIVATE-Q005 and PRIVATE-Q006; PRIVATE-Q001 moves from 1 to 2.", size=10.2, fill=MUTED))
     body.append(text(40, 540, "This is a six-query, single-session, unlabeled acceptance. It is not an independently reproducible public experiment and has no private text.", size=10.2, fill=MUTED))
     body.append(footer(width, height, "Source: benchmarks/chapter-13-raw/private-acceptance.json; sanitized evidence only."))
     write_svg(

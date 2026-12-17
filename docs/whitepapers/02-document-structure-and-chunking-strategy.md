@@ -54,7 +54,7 @@ Both matter, but they are not the same property. Numerically correct embeddings 
 
 The project's Phase 09 hybrid retrieval study is also relevant context. It combined semantic and BM25 rankings with reciprocal rank fusion and made exact identifiers a hard constraint on an 18-query exploratory set. In that earlier comparison, hybrid retrieval achieved Recall@1 = 0.864, Recall@5 = 0.939 and MRR@10 = 0.932, compared with semantic Recall@1 = 0.591 and BM25 Recall@1 = 0.682. Hybrid found every known identifier in the match set, while missing-identifier queries were not falsely reported as exact matches. Those results supported keeping the hybrid layer for the present study. They did not test document segmentation, because the earlier synthetic corpus represented each document as one passage.
 
-Phase 10 then added in-memory directory indexing with a fixed-token, 128-token, zero-overlap policy. Its acceptance run indexed a private ForgeLogicWorks documentation tree into 16,612 passages and evaluated a small set of qualitative queries. That phase made the directory, file-type, source-path and safety rules concrete, but it did not compare alternative segmentation policies. Phase 11 introduced configurable fixed-token and heading-aware chunking, the passage-context metadata, and the controlled evaluation used in this paper. This white paper (Phase 11A) is a standalone analysis of that evidence.
+Phase 10 then added in-memory directory indexing with a fixed-token, 128-token, zero-overlap policy. Its acceptance run indexed a private development collection documentation tree into 16,612 passages and evaluated a small set of qualitative queries. That phase made the directory, file-type, source-path and safety rules concrete, but it did not compare alternative segmentation policies. Phase 11 introduced configurable fixed-token and heading-aware chunking, the passage-context metadata, and the controlled evaluation used in this paper. This white paper (Phase 11A) is a standalone analysis of that evidence.
 
 ### 1.2 Scope and hypotheses
 
@@ -338,7 +338,7 @@ The sentence-transformer configuration publishes a 256-token maximum sequence le
 
 ### 5.2 Evaluation collection and labels
 
-The public evaluation collection is [`datasets/chunking/`](../../datasets/chunking/README.md). It contains 10 fictional Markdown documents and 29 queries. It was written for Phase 11 and is not a copy of ForgeLogicWorks or any other private documentation. The documents deliberately include nested headings, paragraphs, ordered and unordered lists, tables, fenced code blocks, exact identifiers, similar but unrelated procedures and long sections that require multiple passages.
+The public evaluation collection is [`datasets/chunking/`](../../datasets/chunking/README.md). It contains 10 fictional Markdown documents and 29 queries. It was written for Phase 11 and is not a copy of private development collection or any other private documentation. The documents deliberately include nested headings, paragraphs, ordered and unordered lists, tables, fenced code blocks, exact identifiers, similar but unrelated procedures and long sections that require multiple passages.
 
 Table 6 summarizes the query categories. Table 7 summarizes the label structure.
 
@@ -770,11 +770,11 @@ Provenance helps in three ways:
 
 Provenance is not a substitute for correctness. A precise line range can still point at a passage whose ranking is poor or whose content is obsolete. It also depends on source stability. A line range computed for one file revision can become misleading if the file changes. Phase 11's directory mode rebuilds in memory at startup, so it always uses the current files. A persisted directory index would need a source fingerprint and model/chunking configuration as part of its cache key to avoid serving stale metadata; that is Phase 12 work.
 
-## 10. Real-world technical documentation evaluation
+## 10. Private-collection technical documentation evaluation (sanitized)
 
 ### 10.1 What was accepted, and what was not measured
 
-The repository's Phase 11 acceptance also ran against a private, read-only ForgeLogicWorks technical documentation tree. That collection is not part of the public repository. The acceptance was exploratory: it used the six prompt-derived queries from Phase 10, the exact identifier `RR-P0-01`, and the `CAL-002` collection-isolation negative test. It did not have relevance labels, did not compute recall or MRR on that tree, and did not run a controlled paired comparison of every experimental configuration. This section reports what was observed; it does not claim a general real-world retrieval score.
+The repository's Phase 11 acceptance also ran against a private, read-only development documentation tree (private development collection). That collection is not part of the public repository. The acceptance was exploratory: it used the six prompt-derived queries from Phase 10, the exact identifier `PRIVATE-ID-001`, and the `CAL-002` collection-isolation negative test. It did not have relevance labels, did not compute recall or MRR on that tree, and did not run a controlled paired comparison of every experimental configuration. This section reports what was observed; it does not claim a general real-world retrieval score.
 
 The historical Phase 10 baseline had indexed the same tree with fixed-token 128/0 chunking. Phase 11's selected candidate used heading-aware 128/0. The fixed 128/0 count was re-verified with the Phase 11 code and still produced exactly 16,612 passages. The candidate produced 19,369 passages. Table 15 compares the reported observations.
 
@@ -787,7 +787,7 @@ The historical Phase 10 baseline had indexed the same tree with fixed-token 128/
 | In-memory index build | 682,763.78 ms | 1,132,825.14 ms |
 | Startup total, excluding discovery | 682,872.32 ms | 1,132,930.97 ms |
 
-*Table 15. ForgeLogicWorks collection and startup observations. The baseline is historical; only the candidate was built for this acceptance. The candidate build ran alongside other local verification work and is not a controlled performance comparison.*
+*Table 15. private development collection and startup observations. The baseline is historical; only the candidate was built for this acceptance. The candidate build ran alongside other local verification work and is not a controlled performance comparison.*
 
 The candidate had 2,757 more passages than the historical baseline, a 16.6% increase. Its measured in-memory index build was about 18.9 minutes versus the historical 11.4 minutes, a 66% increase, but those two builds were not performed under a controlled, identical-workload protocol. The candidate build in particular ran while other verification tasks were active. The meaningful comparison for the chunking cost is the separate chunking-only measurement in Section 11, not the full-tree wall-clock difference.
 
@@ -797,40 +797,40 @@ Each query was issued through the compare-all endpoint with top K = 5, and the r
 
 | Query theme | Baseline hybrid top source | Candidate hybrid top source | Observed change |
 |---|---|---|---|
-| How do I reverse a receipt? | Procurement receiving UAT procedure: a complete step-by-step reversal workflow | A receipt-reversal implementation document, section **Receipt reversal** | Regression at rank 1: the candidate's top passage was a 13-token trailing UI bullet; the complete UAT procedure was rank 2. Relevant material remained in the top five. |
-| What happens when an inspection fails? | Inspection-receiving implementation slice with direct failure handling | Receiving-inspection and acceptance implementation report, section **Manufacturing inspection lifecycle** | Mixed/regression: candidate top passage concerned lifecycle gating and reinspection; the baseline's direct inspection-failure source was absent from the candidate hybrid top five. |
-| How are user permissions assigned? | Operational-baseline implementation document discussing built-in role read domains | Backend architecture guide, section **6.3 Authentication and authorization** | Improvement in explanatory context: the candidate top passage described role-derived permissions and domain/site scope checks. The earlier top source fell out of the top five. |
-| How do I approve a stock count? | Inventory-screen UAT procedure documenting the operational approval workflow | Authorization findings register, section **Stock-count approve** | Regression at rank 1: an authorization audit finding ranked above the direct operational procedure, which moved to rank 2. |
-| How do I restore the database? | Deployment-foundation implementation slice with a recovery procedure | Same implementation slice, now section-labeled **Backup and restore** | Top source preserved; section provenance improved. The backup/restore runbook remained in the top five at rank 3. |
-| What work remains before production deployment? | Manufacturing UI summary | Release-readiness executive summary, section **What must be completed before shipment?** | Improvement: the candidate top passage directly listed production-readiness blockers; the earlier top summary moved to rank 3. |
+| PRIVATE-Q001 | Private source with a complete procedure | Private implementation source, section **PRIVATE-SECTION-001** | Regression at rank 1: the candidate top passage was a 13-token trailing fragment; the complete private procedure was rank 2. Relevant material remained in the top five. |
+| PRIVATE-Q002 | Private implementation source with direct technical handling | Private report, section **PRIVATE-SECTION-002** | Mixed/regression: candidate top passage concerned a technical lifecycle; the baseline direct technical source was absent from the candidate hybrid top five. |
+| PRIVATE-Q003 | Private operational source describing role domains | Private architecture source, section **PRIVATE-SECTION-003** | Improvement in explanatory context: the candidate top passage described access roles and scope checks. The earlier source fell out of the top five. |
+| PRIVATE-Q004 | Private procedure documenting an operational approval workflow | Private audit-style source, section **PRIVATE-SECTION-004** | Regression at rank 1: a private audit-style source ranked above the direct procedure, which moved to rank 2. |
+| PRIVATE-Q005 | Private implementation source with a recovery procedure | Same private source, now section-labeled **PRIVATE-SECTION-005** | Top source preserved; section provenance improved. A second private source remained in the top five at rank 3. |
+| PRIVATE-Q006 | Private summary | Private readiness summary, section **PRIVATE-SECTION-006** | Improvement: the candidate top passage directly listed private readiness blockers; the earlier summary moved to rank 3. |
 
-*Table 16. Descriptions of six real-world hybrid top-result observations. Historical Phase 10/11 records and prompts retain some private source paths and query text; full private document text is not reproduced. The private-collection material requires owner review before redistribution (see Phase 16 privacy review).*
+*Table 16. Anonymized descriptions of six historical private-collection hybrid top-result observations. The current tree uses generic private-source/query labels; the private collection is not distributed. Historical Git commits still retain former references (see Phase 16A history assessment).*
 
-The candidate's top five contained relevant material for all six queries under manual inspection. The more important nuance is at rank 1. Heading-aware chunking improved explanatory context for authentication and production readiness, and it preserved the restore source with better provenance. It also produced three unfavorable top-rank outcomes: a very short receipt-reversal tail ranked above the complete UAT procedure, an authorization audit finding ranked above the stock-count procedure, and the inspection query lost the historical direct implementation source from the hybrid top five.
+The candidate top five contained relevant material for all six anonymized queries under manual inspection. The more important nuance is at rank 1. Heading-aware chunking improved explanatory context for PRIVATE-Q003 and PRIVATE-Q006, and it preserved the PRIVATE-Q005 source with better provenance. It also produced three unfavorable top-rank outcomes: a very short tail ranked above the complete procedure for PRIVATE-Q001, a private audit-style source ranked above the direct procedure for PRIVATE-Q004, and PRIVATE-Q002 lost the historical direct implementation source from the hybrid top five.
 
 The reverse-receipt case deserves emphasis because it is easy to miss in aggregate metrics. The candidate's top-1 passage was a 13-token tail containing a single user-interface bullet from a longer receipt-reversal implementation section. The full procurement UAT procedure, which contains the step-by-step workflow, was rank 2. The tail was a valid slice of source text and a semantically plausible hit, but it was a worse answer to a "how do I" question than a complete procedure. A metric that counts any passage with the same heading path as relevant would treat the tail as a section hit if the heading path matched; a reader would still find it unhelpful. This is the clearest example in the acceptance of why passage length and context completeness matter separately from section recall.
 
 The stock-count case is a different failure mode. The candidate's top result was an authorization audit finding about stock-count approval; the direct inventory-screen procedure was rank 2. The audit finding may be useful to a developer or auditor, but an operator asking "how do I approve a stock count?" is better served by the operational screen procedure. Heading-aware chunking did not make the audit finding relevant by itself; it created a shorter, section-coherent passage that the semantic and lexical rankers preferred. The result is a reminder that chunk quality and query intent are not the same thing.
 
-The inspection case concerns coverage more than an individual fragment. The baseline's most direct inspection-receiving implementation source did not appear in the candidate hybrid top five. The candidate placed a receiving-inspection lifecycle report first and retained other inspection-related material, but the specific source that had been most useful previously dropped out. The acceptance does not establish whether that is a repeatable regression or an artifact of one query's ranking; it does mean the candidate cannot be described as an across-the-board improvement.
+The PRIVATE-Q002 case concerns coverage more than an individual fragment. The baseline most direct technical source did not appear in the candidate hybrid top five. The candidate placed a lifecycle report first and retained related material, but the specific source that had been most useful previously dropped out. The acceptance does not establish whether that is a repeatable regression or an artifact of one query's ranking; it does mean the candidate cannot be described as an across-the-board improvement.
 
-The authentication and production-readiness cases show why a short-passage strategy can sometimes be better. The candidate surfaced a technical-guide section stating that permissions are role-derived and domain/site scoped, and a release-readiness section that lists the work required before shipment. Those sections are more direct explanatory units than long implementation slices that mix several topics. The backup/restore query retained its top source, but the section label now made the recovery content easier to verify.
+The PRIVATE-Q003 and PRIVATE-Q006 cases show why a short-passage strategy can sometimes be better. The candidate surfaced a section describing access roles and scope and a readiness summary listing remaining work. Those sections are more direct explanatory units than long implementation slices that mix several topics. The PRIVATE-Q005 query retained its top source, and the section label made the recovery content easier to verify.
 
 ### 10.3 Identifier, isolation and UI checks
 
-The exact identifier `RR-P0-01` produced `identifier.mode=identifier_only`, `found=true` and passages from the expected release-findings register. The negative control `CAL-002` produced `found=false`, no hybrid results and the explicit message that no exact identifier match exists in the collection. This confirms that the collection was the ForgeLogicWorks directory and not the synthetic demonstration collection. No absolute filesystem paths appeared in `/api/info` or the captured search responses; public source paths are relative.
+The private identifier `PRIVATE-ID-001` produced `identifier.mode=identifier_only`, `found=true` and passages from the expected private source. The negative control `CAL-002` produced `found=false`, no hybrid results and the explicit message that no exact identifier match exists in the collection. This confirms that the collection was the private development collection and not the synthetic demonstration collection. No absolute filesystem paths appeared in `/api/info` or the captured search responses; public source paths are relative.
 
 A temporary production frontend pointed at the candidate backend displayed the collection name, 1,126 documents, 19,369 passages and the active chunking value `heading · 128 tokens · overlap 0`. A compare-all search rendered 15 result cards, all with passage-context metadata. The first card displayed a heading path and `L17–L18 · 13 tokens`; opening a result displayed the complete-source view. This verified the UI path for provenance, but it also made the tiny-tail problem visible to a human reader.
 
 This acceptance was qualitative, read-only and limited to six queries plus two identifier checks. It did not produce the labeled metrics required for a formal benchmark. That limitation is intentional: the public controlled collection is the source for numerical claims, and the private collection is evidence about behavior outside the controlled setting.
 
-A formal, labeled ForgeLogicWorks benchmark remains Phase 13 work.
+A formal, labeled private-collection benchmark remains Phase 13 work.
 
 ## 11. Computational performance and scalability
 
 ### 11.1 Where the time goes
 
-The first cost is passage generation. The Phase 11 acceptance measured chunking only on the same ForgeLogicWorks tree: approximately **10.6 seconds** for fixed-token 128/0 and **232.8 seconds** for heading-aware 128/0. The ratio is about **22.0×**.
+The first cost is passage generation. The Phase 11 acceptance measured chunking only on the same private development collection tree: approximately **10.6 seconds** for fixed-token 128/0 and **232.8 seconds** for heading-aware 128/0. The ratio is about **22.0×**.
 
 That ratio must be interpreted carefully. It was measured once, on one private tree, with a process that was not profiled. The heading-aware implementation performs Markdown parsing, section construction, block packing, boundary checks and tokenizer calls; the exact contribution of each component is not known. The fixed-window path tokenizes the document and checks candidate boundaries; the heading-aware path can perform multiple token checks per section and can revisit candidate boundaries. A profile is required before attributing the ratio to one of those steps. The ratio is also a property of the current implementation, not an unavoidable cost of structure-aware chunking.
 
@@ -849,7 +849,7 @@ The six-query real-world acceptance produced the following single-run observatio
 | Hybrid total | 78.00–100.23 / 90.41 ms | 81.94–99.82 / 92.17 ms |
 | Compare-all total | 152.70–197.24 / 170.44 ms | 151.95–174.50 / 168.41 ms |
 
-*Table 17. Single-run, six-query timing observations on the private ForgeLogicWorks collection. These are not controlled latency measurements.*
+*Table 17. Single-run, six-query timing observations on the private development collection. These are not controlled latency measurements.*
 
 The candidate did not show a large query-latency penalty in this sample; semantic and compare-all medians were slightly lower, while hybrid was slightly higher. The differences are small relative to the ranges and were measured in separate sessions. The dominant practical cost of the candidate is index construction, not per-query execution at this corpus size.
 
@@ -928,9 +928,9 @@ For this repository, the Phase 11 evaluation supported setting directory mode to
 
 ### 13.1 Public and private evidence
 
-The controlled experiments in Sections 6–9 are reproducible from the public repository. They require the pinned model, the 10 public fictional documents and the 29 public queries. They do not require the private ForgeLogicWorks collection.
+The controlled experiments in Sections 6–9 are reproducible from the public repository. They require the pinned model, the 10 public fictional documents and the 29 public queries. They do not require the private development collection.
 
-The ForgeLogicWorks acceptance in Section 10 is not reproducible without read-only access to that collection. It is reported as contextual evidence, not as a public benchmark. No private document text or complete private filesystem path is included in this paper or in the public chart artifacts.
+The private development collection acceptance in Section 10 is not reproducible without read-only access to that collection. It is reported as contextual evidence, not as a public benchmark. No private document text or complete private filesystem path is included in this paper or in the public chart artifacts.
 
 ### 13.2 Checkout and dependencies
 
@@ -1169,11 +1169,11 @@ PORT=13000 \
 npm run start
 ```
 
-Open `http://127.0.0.1:13000`, select **Compare all three**, and search for `RCV-204` or `How do I reverse a posted receipt?`. Expected: result cards show the relative source path, heading breadcrumb, one-based line range and token count; **About this lab** shows `heading · 128 tokens · overlap 0`; the synthetic example buttons are hidden. Clicking a result title opens the complete source document. This manual check is about the public collection; it is not the private ForgeLogicWorks acceptance.
+Open `http://127.0.0.1:13000`, select **Compare all three**, and search for `RCV-204` or `How do I reverse a posted receipt?`. Expected: result cards show the relative source path, heading breadcrumb, one-based line range and token count; **About this lab** shows `heading · 128 tokens · overlap 0`; the synthetic example buttons are hidden. Clicking a result title opens the complete source document. This manual check is about the public collection; it is not the private development collection acceptance.
 
 ### 13.10 Private real-world reproduction boundary
 
-The ForgeLogicWorks acceptance is not part of the public reproduction sequence. To repeat it, an operator would need read-only access to that tree and would use the same directory environment variables with `DOCUMENT_ROOT` pointing to it, heading 128/0, and the six queries plus `RR-P0-01` and `CAL-002`. The results in Section 10 are qualitative observations, not a public benchmark. The chart and table numbers in Sections 6–9 do not depend on that private collection.
+The private development collection acceptance is not part of the public reproduction sequence. To repeat it, an operator would need read-only access to that tree and would use the same directory environment variables with `DOCUMENT_ROOT` pointing to it, heading 128/0, and the six queries plus `PRIVATE-ID-001` and `CAL-002`. The results in Section 10 are qualitative observations, not a public benchmark. The chart and table numbers in Sections 6–9 do not depend on that private collection.
 
 ## 14. Threats to validity and limitations
 
@@ -1193,7 +1193,7 @@ The ForgeLogicWorks acceptance is not part of the public reproduction sequence. 
 - **Limited document formats.** The directory loader supports `.md` and `.txt` only. PDF, Word, HTML, OCR and complex document pipelines are out of scope. A format with implicit hierarchy but no Markdown headings would exercise different chunking decisions.
 - **Limited domains.** All public documents are fictional manufacturing and quality procedures. The exact categories and the amount of procedural structure may not represent legal, medical, software, financial or general enterprise corpora.
 - **Limited query types.** The 29 queries cover seven intended categories, but real users also issue ambiguous, multi-hop, comparative, typographical-error and conversational queries. Those were not systematically represented.
-- **Limited real-world query coverage.** The ForgeLogicWorks acceptance used six prompt-derived queries plus two identifier checks. There are no relevance labels, no category coverage analysis and no repeated trials. It is exploratory evidence about behavior, not an estimate of real-world retrieval quality.
+- **Limited real-world query coverage.** The private development collection acceptance used six prompt-derived queries plus two identifier checks. There are no relevance labels, no category coverage analysis and no repeated trials. It is exploratory evidence about behavior, not an estimate of real-world retrieval quality.
 - **No model for query intent.** Chunking and ranking can favor a technically relevant audit finding over a direct operational procedure, as the stock-count acceptance showed. The study did not test user-intent classification, task-aware ranking or result diversification.
 
 ### 14.3 Real-world, timing and operational evidence
@@ -1276,4 +1276,4 @@ The empirical claims in this paper are based on the following repository materia
 - Chart and diagram generator: [docs/whitepapers/charts/generate_chunking_charts.py](charts/generate_chunking_charts.py)
 - Worked-example chunk data: [chunks-receiving.json](charts/chunks-receiving.json) and [chunks-inspection.json](charts/chunks-inspection.json)
 - Operational run, test and environment guide: [docs/RUN-AND-TEST.md](../RUN-AND-TEST.md)
-The private ForgeLogicWorks documentation tree used for the Section 10 acceptance is not distributed as a source tree. Historical records and prompts retain some private source descriptors, identifiers and query text; they are not approved for redistribution without owner review. The Phase 16 privacy review records this as a blocker.
+The private development collection documentation tree used for the Section 10 acceptance is not distributed as a source tree. Historical records and prompts retain some private source descriptors, identifiers and query text; they are not approved for redistribution without owner review. The Phase 16 privacy review records this as a blocker.

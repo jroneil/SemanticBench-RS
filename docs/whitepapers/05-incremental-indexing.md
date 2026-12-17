@@ -304,7 +304,7 @@ The harness records timings for source preparation, model load, previous-index l
 
 Correctness is evaluated separately from timing. Structural fields use exact equality; embedding values use an absolute tolerance; semantic scores use `1e-6`; BM25 and hybrid scores use `1e-9`; exact identifier outcomes, index IDs, document/passage membership, source text, provenance and effective inputs are compared as exact values. The complete rebuild and incremental request are required to produce equal query results for the frozen queries, not merely similar timings. The 20-document fixture runs eight queries; the 100-document generated collection runs six. S12 and C1 use the Phase 13 contextual/tail configuration. S12 is an incompatible-metadata test (no alternate model weights were downloaded); S13 is a failure-path test.
 
-The benchmark does not rerun a private ForgeLogicWorks acceptance. It contains no private source content, titles, filenames, relative paths, query text or absolute paths. The earlier private acceptance remains a Phase 12/13 historical record and is not evidence for Phase 14 performance. This is an authored, small, deterministic workload designed to isolate reuse and correctness; it is not a production corpus or an independently annotated relevance benchmark.
+The benchmark does not rerun a private development collection acceptance. It contains no private source content, titles, filenames, relative paths, query text or absolute paths. The earlier private acceptance remains a Phase 12/13 historical record and is not evidence for Phase 14 performance. This is an authored, small, deterministic workload designed to isolate reuse and correctness; it is not a production corpus or an independently annotated relevance benchmark.
 
 ## 14. Scenario definitions
 
@@ -563,7 +563,7 @@ The chart generator is [`docs/whitepapers/charts/generate_incremental_indexing_c
 python3 docs/whitepapers/charts/generate_incremental_indexing_charts.py
 ```
 
-Expected results are: all 15 `correctness.all_equal` values true, index IDs equal, the same structural membership/provenance/input comparisons, maximum embedding difference at or below the configured tolerance, and the same query results. Exact timings, generation names, timestamps and sampled float values will vary. Do not compare raw timings for equality; compare the correctness fields, retrieval parity, index IDs, counts, storage and the documented tolerance rules. Do not claim a private ForgeLogicWorks acceptance: it was not rerun and is not a public reproduction target.
+Expected results are: all 15 `correctness.all_equal` values true, index IDs equal, the same structural membership/provenance/input comparisons, maximum embedding difference at or below the configured tolerance, and the same query results. Exact timings, generation names, timestamps and sampled float values will vary. Do not compare raw timings for equality; compare the correctness fields, retrieval parity, index IDs, counts, storage and the documented tolerance rules. Do not claim a private development collection acceptance: it was not rerun and is not a public reproduction target.
 
 ## 25. Threats to validity and limitations
 
@@ -574,7 +574,7 @@ The experimental evidence is limited by design and execution:
 - **One hardware environment.** The recorded machine is an Intel Xeon W-2135 with 12 parallel workers and Linux x86_64. No GPU, Windows, other CPU or large-memory configuration was tested. S12 and C1 use the same source/configuration but different complete-rebuild timings (869.15 vs 897.97 ms; 3.3%), illustrating run variability.
 - **Limited timing repetitions.** S0 and S2 use three samples; every other scenario uses one. There are no confidence intervals, significance tests or repeated full-matrix runs. The reported speedups are measurements, not statistical estimates.
 - **In-process timing.** The harness measures library operations; it does not measure process startup, HTTP serving or query latency. Paper 03's process-readiness measurements are separate and are not combined with these numbers. The OS page cache was not dropped, so cold/warm filesystem effects are not controlled.
-- **No private acceptance.** Phase 14 did not rerun the earlier private ForgeLogicWorks acceptance. The paper makes no private-performance or private-relevance claim.
+- **No private acceptance.** Phase 14 did not rerun the earlier private development collection acceptance. The paper makes no private-performance or private-relevance claim.
 - **No adaptive policy and a near-parity S11 point.** There is no automatic rebuild threshold; S11's 100% result is a single observed point, not an exact crossover or a policy. The Phase 14A verification rerun reversed the S11 ordering (1.08×), so even the direction of the small difference at 100% is timing-sensitive.
 - **Document-level reuse only.** Modified documents regenerate all their passages; there is no passage-level embedding reuse inside a modified document.
 - **No watcher, reader lease, eviction, quota or distributed indexing.** The implementation is a single-process candidate update with the existing build lock. Old source-identity entries remain. It has no continuous filesystem monitoring, cache eviction or concurrent-reader lease.

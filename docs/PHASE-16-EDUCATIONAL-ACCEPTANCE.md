@@ -1,5 +1,7 @@
 # Phase 16 educational acceptance
 
+> **Phase 16A update (2026-12-17).** Phase 16A sanitized private references in current historical prompts and acceptance records; see [Phase 16A privacy remediation](PHASE-16A-PRIVACY-REMEDIATION.md). This file remains the Phase 16 educational record.
+
 **Review basis:** exploratory first-time-learner reading of the public documentation, a clean-room installation, command/result checks and a chapter-by-chapter documentation review. This is an editorial/educational acceptance record, not an independent audit.
 
 **Assessment:** A developer who knows programming but is new to Rust, Hugging Face/Candle, embeddings or information retrieval can follow the intended progression with the documented limitations. The quick-start application run, the Python/Rust comparison and the public experiments are reachable. The tutorial is not a from-scratch build for Chapters 09–14, and the optional BGE/E5 models are future work, not supported runtime paths.

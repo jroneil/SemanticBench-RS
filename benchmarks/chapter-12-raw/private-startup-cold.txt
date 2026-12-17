@@ -1,7 +1,7 @@
 documents: discovered 1126 documents from 1126 candidate files in 13.64 ms; read 7.86 ms; normalize 114.66 ms; hash 5.80 ms; fingerprint 24.05 ms; source bytes 6120020; skipped empty 0, unsupported 414, hidden 0, excluded 0, symlinks 0
-index: no compatible persisted directory index was found; building b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3
-index: built directory index b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3 generation gen-1797350431528332902-1613815
-source: directory; collection: forgelogicworks-docs; documents: 1126; passages: 19369
+index: no compatible persisted directory index was found; building PRIVATE-INDEX-ID
+index: built directory index PRIVATE-INDEX-ID generation gen-1797350431528332902-1613815
+source: directory; collection: private-docs; documents: 1126; passages: 19369
 chunking: heading; max tokens: 128; overlap: 0
-index lifecycle: initialization built; compatibility missing; validation valid; id b1cc7bfeebdc505c3217d79c2849e9019f2eee7e6c3ab86566735c0bbd1c1ce3; created 2026-12-15 16:00:31 UTC; initialization 896327.99 ms; footprint 67.43 MiB
+index lifecycle: initialization built; compatibility missing; validation valid; id PRIVATE-INDEX-ID; created 2026-12-15 16:00:31 UTC; initialization 896327.99 ms; footprint 67.43 MiB
 startup: source 167.31 ms; model 101.64 ms; indexes 896327.99 ms; total 896604.48 ms; listening 127.0.0.1:18082

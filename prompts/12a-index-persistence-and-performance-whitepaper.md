@@ -1,5 +1,10 @@
 # SemanticBench-RS — Phase 12A: Index Persistence and Performance White Paper
 
+> **Sanitization note.** Historical private-collection references in this prompt use anonymous
+> labels (`PRIVATE-Q###`, `PRIVATE-SOURCE-###`, `PRIVATE-ID-###`). Private source paths,
+> query text, section headings and business-specific descriptions are not published; the
+> private collection is not distributed. All measured counts and conclusions are preserved.
+
 ## Objective
 
 Complete the missing third white paper in the SemanticBench-RS research series.
@@ -506,7 +511,7 @@ Do not modify historical artifacts to make comparisons appear identical.
 
 ## 20. Real-world scalability evaluation
 
-Present the sanitized Phase 12 ForgeLogicWorks acceptance results.
+Present the sanitized Phase 12 private development collection acceptance results.
 
 Include available measurements for:
 
@@ -600,7 +605,7 @@ Do not revert or modify the current Phase 13 application.
 
 Explain differences between reproducing Phase 12 and running the current application.
 
-Do not require access to private ForgeLogicWorks documents.
+Do not require access to private development collection documents.
 
 ## 24. Threats to validity
 

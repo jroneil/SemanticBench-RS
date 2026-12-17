@@ -73,8 +73,8 @@
   ],
   "dataset": {
     "documents": 1126,
-    "fingerprint": "fnv1a64:d736354b34b292e5",
-    "id": "forgelogicworks-docs",
+    "fingerprint": "PRIVATE-LEGACY-FINGERPRINT",
+    "id": "private-docs",
     "source_bytes": 6120020,
     "source_timings": {
       "content_hash_ms": 5.769736999999992,

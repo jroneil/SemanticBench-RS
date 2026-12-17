@@ -510,23 +510,23 @@ Explain why a performance optimization is only useful if it preserves the intend
 
 ## 21. Real-world technical documentation acceptance
 
-Present the sanitized ForgeLogicWorks acceptance findings.
+Present the sanitized private development collection acceptance findings.
 
 Discuss the three previously identified retrieval problems.
 
-### Reverse receipt
+### PRIVATE-Q001
 
 Explain how the short trailing passage problem was improved.
 
 Describe the actual outcome without claiming complete resolution unless the evidence supports it.
 
-### Inspection documentation
+### PRIVATE-Q002
 
-Explain how the direct inspection source was restored to the hybrid top five.
+Explain how the direct source was restored to the hybrid top five.
 
-### Stock count
+### PRIVATE-Q004
 
-Explain why the authorization audit finding remained ranked above the direct operational procedure.
+Explain why the secondary audit-style source remained ranked above the direct procedural source.
 
 Treat this negative result as an important research finding.
 
@@ -538,7 +538,7 @@ Discuss why passage balancing and contextual enrichment alone may be insufficien
 
 Document the identifier checks:
 
-- RR-P0-01 found.
+- PRIVATE-ID-001 found.
 - CAL-002 absent.
 
 Do not publish private query text, document text, titles, filenames, relative paths or absolute paths.
@@ -625,7 +625,7 @@ Use actual implemented configuration names and commands.
 
 Verify every command.
 
-Do not require access to private ForgeLogicWorks documents.
+Do not require access to private development collection documents.
 
 Clearly separate reproducible public findings from private exploratory observations.
 
@@ -644,7 +644,7 @@ Discuss:
 - Limited private acceptance query coverage.
 - Configuration selection bias.
 - Duplicate-document effects.
-- Unresolved stock-count ranking.
+- Unresolved PRIVATE-Q004 ranking.
 - Lack of statistical significance testing.
 - Lack of actual operational task-completion measurements.
 - Lack of generative answer-quality evaluation.
